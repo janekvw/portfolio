@@ -6,6 +6,9 @@ public record Project(
 		long id,
 		String title,
 		String description,
-		List<String> technologies
+		List<String> technologies,
+		String challenge,
+		String approach,
+		String outcome
 ) {
 }

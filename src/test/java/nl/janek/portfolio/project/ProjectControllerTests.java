@@ -1,6 +1,7 @@
 package nl.janek.portfolio.project;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @WebMvcTest(ProjectController.class)
 class ProjectControllerTests {
@@ -51,6 +53,45 @@ class ProjectControllerTests {
 		mockMvc.perform(get("/api/projects"))
 				.andExpect(status().isOk())
 				.andExpect(content().json("[]"));
+	}
+
+	@Test
+	void returnsTheRequestedProject() throws Exception {
+		ProjectEntity project = mock(ProjectEntity.class);
+		when(project.getId()).thenReturn(42L);
+		when(project.getTitle()).thenReturn("My website");
+		when(project.getDescription()).thenReturn("A personal website.");
+		when(project.getTechnologies()).thenReturn(List.of("Java", "Vue"));
+		when(project.getChallenge()).thenReturn("Learn the full development lifecycle.");
+		when(project.getApproach()).thenReturn("Build in small steps.\nTest each layer.");
+		when(project.getOutcome()).thenReturn("A database-backed website.");
+		when(projects.findById(42L)).thenReturn(Optional.of(project));
+
+		mockMvc.perform(get("/api/projects/42"))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+				.andExpect(content().json("""
+						{"id":42,"title":"My website","description":"A personal website.",
+						 "technologies":["Java","Vue"]}
+						"""))
+				.andExpect(jsonPath("$.challenge").value("Learn the full development lifecycle."))
+				.andExpect(jsonPath("$.approach").value("Build in small steps.\nTest each layer."))
+				.andExpect(jsonPath("$.outcome").value("A database-backed website."));
+	}
+
+	@Test
+	void returnsNotFoundForAnUnknownProject() throws Exception {
+		when(projects.findById(99L)).thenReturn(Optional.empty());
+
+		mockMvc.perform(get("/api/projects/99"))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void rejectsAnIdThatIsNotANumber() throws Exception {
+		mockMvc.perform(get("/api/projects/not-a-number"))
+				.andExpect(status().isBadRequest());
+		verifyNoInteractions(projects);
 	}
 
 }

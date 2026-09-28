@@ -50,11 +50,20 @@ class PortfolioApplicationTests {
 		ProjectEntity sample = projects.findAll().getFirst();
 		assertThat(sample.getId()).isPositive();
 		assertThat(sample.getTechnologies()).containsExactly("Java", "Spring Boot", "Vue", "PostgreSQL");
+		assertThat(sample.getChallenge()).isNull();
+		assertThat(sample.getApproach()).isNull();
+		assertThat(sample.getOutcome()).isNull();
 
 		jdbc.update("UPDATE projects SET title = ? WHERE id = ?", "My edited title", sample.getId());
+		jdbc.update("UPDATE projects SET challenge = ?, approach = ?, outcome = ? WHERE id = ?",
+				"Learn Spring", "Build incrementally.\nVerify each step.", "A working API", sample.getId());
 		seeder.run();
 		assertThat(projects.count()).isEqualTo(1);
 		assertThat(projects.findById(sample.getId()).orElseThrow().getTitle()).isEqualTo("My edited title");
+		ProjectEntity edited = projects.findById(sample.getId()).orElseThrow();
+		assertThat(edited.getChallenge()).isEqualTo("Learn Spring");
+		assertThat(edited.getApproach()).isEqualTo("Build incrementally.\nVerify each step.");
+		assertThat(edited.getOutcome()).isEqualTo("A working API");
 
 		ProjectEntity emptyTechnologies = projects.save(new ProjectEntity("Another project", "Description", List.of()));
 		assertThat(projects.findById(emptyTechnologies.getId()).orElseThrow().getTechnologies()).isEmpty();

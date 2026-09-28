@@ -73,6 +73,8 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
 The API is available at http://localhost:8080/api/projects.
+Get one project at `/api/projects/{id}`, using an ID from the list response.
+An unknown ID returns HTTP 404; a nonnumeric ID returns HTTP 400.
 The `dev` profile enables `DevelopmentProjectSeeder`. It inserts one sample project
 only when the projects table is empty, preserving existing rows and edits.
 If all projects are deleted, the next development startup seeds the table again.
@@ -93,5 +95,23 @@ npm run dev
 ```
 
 Open http://localhost:5173. Vite forwards `/api` requests to Spring on port 8080.
+Click a project title to open `/projects/{id}`. Vue Router selects the page, and
+the detail page fetches `/api/projects/{id}` from Spring. Unknown projects and
+unrecognized page URLs display a not-found view.
+
+### Project case studies
+
+Migration `V2__add_project_case_study.sql` adds optional `challenge`, `approach`,
+and `outcome` text columns. After Spring starts, refresh the projects table in
+your database client and edit these fields on an existing row. Save your edits,
+then refresh the project detail page. Empty or whitespace-only sections are hidden.
+Text is displayed as plain text with line breaks preserved; HTML is not rendered.
+The development seeder leaves these fields empty for you to write your own content.
+
+### Frontend hosting
+
+Production hosting must serve `index.html` for frontend routes such as
+`/projects/1`, while keeping `/api` requests routed to Spring and serving static
+assets normally. Vite already handles this frontend fallback in development.
 Use `npm run build` to generate the frontend in `frontend/dist/`.
 Stop either development server with Ctrl+C in its terminal.

@@ -26,6 +26,15 @@ public class ProjectEntity {
 	@Column(nullable = false, columnDefinition = "text[]")
 	private String[] technologies;
 
+	@Column(columnDefinition = "text")
+	private String challenge;
+
+	@Column(columnDefinition = "text")
+	private String approach;
+
+	@Column(columnDefinition = "text")
+	private String outcome;
+
 	// JPA needs a no-argument constructor to load entities from database rows.
 	protected ProjectEntity() {
 	}
@@ -50,5 +59,17 @@ public class ProjectEntity {
 
 	public List<String> getTechnologies() {
 		return List.of(technologies);
+	}
+
+	public String getChallenge() {
+		return challenge;
+	}
+
+	public String getApproach() {
+		return approach;
+	}
+
+	public String getOutcome() {
+		return outcome;
 	}
 }
