@@ -1,0 +1,64 @@
+# Daily startup (PowerShell in VS Code)
+
+## 1. Terminal 1: database, then backend
+
+Run each command in order. Wait for Docker to start and the database to be healthy
+before starting Spring.
+
+```powershell
+cd C:\Users\janek\Documents\Projects2026\portfolio
+docker desktop start
+docker compose up -d --wait
+mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
+```
+
+Leave this terminal running. Spring applies pending migrations automatically.
+The `dev` profile adds one sample project only if the projects table is empty.
+Existing rows and edits are preserved. Deleting every project allows the sample
+to be inserted again on the next development startup.
+
+## 2. Terminal 2: frontend
+
+Open a second VS Code terminal:
+
+```powershell
+cd C:\Users\janek\Documents\Projects2026\portfolio\frontend
+npm run dev
+```
+
+Leave this terminal running too.
+
+## 3. Open the website
+
+- Website: http://localhost:5173
+- API: http://localhost:8080/api/projects
+
+## Stop when finished (not part of startup)
+
+Press **Ctrl+C** in each running terminal to stop the frontend and backend.
+Then stop the database from the project root:
+
+```powershell
+cd C:\Users\janek\Documents\Projects2026\portfolio
+docker compose stop
+```
+
+Your database data is retained.
+
+## Only when needed
+
+Install frontend dependencies on first setup or after dependency changes
+(run from `frontend/`, before `npm run dev`):
+
+```powershell
+npm ci
+```
+
+Check database status (run from the project root):
+
+```powershell
+docker compose ps
+```
+
+If port 5173 or 8080 is already in use, check for an existing development server
+in another terminal and stop it with Ctrl+C before starting another.

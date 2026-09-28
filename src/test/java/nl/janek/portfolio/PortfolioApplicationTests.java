@@ -2,12 +2,62 @@ package nl.janek.portfolio;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import nl.janek.portfolio.project.DevelopmentProjectSeeder;
+import nl.janek.portfolio.project.ProjectEntity;
+import nl.janek.portfolio.project.ProjectRepository;
+import java.util.List;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
+@Import(PortfolioApplicationTests.DatabaseConfiguration.class)
 class PortfolioApplicationTests {
+
+	@Autowired
+	private ProjectRepository projects;
+
+	@Autowired
+	private JdbcTemplate jdbc;
+
+	@Autowired
+	private ApplicationContext context;
+
+	@TestConfiguration(proxyBeanMethods = false)
+	static class DatabaseConfiguration {
+		@Bean
+		@ServiceConnection
+		PostgreSQLContainer postgres() {
+			return new PostgreSQLContainer("postgres:18");
+		}
+	}
 
 	@Test
 	void contextLoads() {
+		assertThat(context.getBeansOfType(DevelopmentProjectSeeder.class)).isEmpty();
+	}
+
+	@Test
+	void seedsOnceAndReadsBackDatabaseEdits() {
+		DevelopmentProjectSeeder seeder = new DevelopmentProjectSeeder(projects);
+		seeder.run();
+		ProjectEntity sample = projects.findAll().getFirst();
+		assertThat(sample.getId()).isPositive();
+		assertThat(sample.getTechnologies()).containsExactly("Java", "Spring Boot", "Vue", "PostgreSQL");
+
+		jdbc.update("UPDATE projects SET title = ? WHERE id = ?", "My edited title", sample.getId());
+		seeder.run();
+		assertThat(projects.count()).isEqualTo(1);
+		assertThat(projects.findById(sample.getId()).orElseThrow().getTitle()).isEqualTo("My edited title");
+
+		ProjectEntity emptyTechnologies = projects.save(new ProjectEntity("Another project", "Description", List.of()));
+		assertThat(projects.findById(emptyTechnologies.getId()).orElseThrow().getTechnologies()).isEmpty();
 	}
 
 }

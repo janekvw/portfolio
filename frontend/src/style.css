@@ -1,0 +1,10 @@
+﻿/* Bulma handles layout and components; retain a visible keyboard focus ring. */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.box {
+  overflow-wrap: anywhere;
+}
