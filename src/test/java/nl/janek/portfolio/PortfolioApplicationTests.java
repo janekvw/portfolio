@@ -13,6 +13,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import nl.janek.portfolio.project.DevelopmentProjectSeeder;
 import nl.janek.portfolio.project.ProjectEntity;
 import nl.janek.portfolio.project.ProjectRepository;
+import nl.janek.portfolio.contact.ContactMessage;
+import nl.janek.portfolio.contact.ContactMessageRepository;
+import nl.janek.portfolio.contact.ContactRequest;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,6 +25,9 @@ class PortfolioApplicationTests {
 
 	@Autowired
 	private ProjectRepository projects;
+
+	@Autowired
+	private ContactMessageRepository messages;
 
 	@Autowired
 	private JdbcTemplate jdbc;
@@ -41,6 +47,18 @@ class PortfolioApplicationTests {
 	@Test
 	void contextLoads() {
 		assertThat(context.getBeansOfType(DevelopmentProjectSeeder.class)).isEmpty();
+	}
+
+	@Test
+	void storesContactMessageInMigratedDatabase() {
+		ContactMessage saved = messages.saveAndFlush(new ContactMessage(
+				new ContactRequest("Visitor", "visitor@example.com", "Hello!\nA second line.", "", "test")));
+		assertThat(saved.getId()).isPositive();
+		assertThat(jdbc.queryForMap("SELECT name, email, message, created_at FROM contact_messages WHERE id = ?", saved.getId()))
+				.containsEntry("name", "Visitor")
+				.containsEntry("email", "visitor@example.com")
+				.containsEntry("message", "Hello!\nA second line.")
+				.doesNotContainValue(null);
 	}
 
 	@Test

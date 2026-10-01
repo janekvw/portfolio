@@ -15,9 +15,9 @@ const year = new Date().getFullYear()
         </div>
         <div class="column">
           <nav aria-label="Footer navigation" class="is-flex is-flex-direction-column is-align-items-flex-start">
-            <RouterLink :to="{ name: 'home', hash: '#about' }" class="py-2">Get to know me</RouterLink>
-            <RouterLink :to="{ name: 'home', hash: '#projects' }" class="py-2">Explore my work</RouterLink>
-            <RouterLink :to="{ name: 'home', hash: '#now' }" class="py-2">What I'm learning</RouterLink>
+            <RouterLink :to="{ name: 'about' }" class="py-2">Get to know me</RouterLink>
+            <RouterLink :to="{ name: 'projects' }" class="py-2">Explore my work</RouterLink>
+            <RouterLink :to="{ name: 'contact' }" class="py-2">Get in touch</RouterLink>
           </nav>
         </div>
       </div>

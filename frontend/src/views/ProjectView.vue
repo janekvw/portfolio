@@ -52,7 +52,7 @@ onUnmounted(() => request?.abort())
 <template>
   <main class="section" :aria-busy="loading">
     <div class="container is-max-desktop">
-      <RouterLink :to="{ name: 'home', hash: '#projects' }" class="button is-text mb-6">
+      <RouterLink :to="{ name: 'projects' }" class="button is-text mb-6">
         <IconArrowLeft :size="20" class="mr-2" aria-hidden="true" /> Back to projects
       </RouterLink>
 

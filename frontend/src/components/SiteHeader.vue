@@ -1,21 +1,20 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
 import { onMounted, onUnmounted, ref } from 'vue'
-import { IconUser, IconBriefcase, IconSparkles, IconMail, IconSun, IconMoon } from '@tabler/icons-vue'
+import JanekWordmark from './JanekWordmark.vue'
+import { IconUser, IconBriefcase, IconHome, IconMail, IconSun, IconMoon } from '@tabler/icons-vue'
 
 const header = ref(null)
 const route = useRoute()
 const navigation = [
-  { label: 'About', hash: '#about', icon: IconUser },
-  { label: 'Work', hash: '#projects', icon: IconBriefcase },
-  { label: 'Now', hash: '#now', icon: IconSparkles },
-  { label: 'Contact', hash: '#contact', icon: IconMail },
+  { label: 'Home', name: 'home', icon: IconHome },
+  { label: 'About', name: 'about', icon: IconUser },
+  { label: 'Work', name: 'projects', icon: IconBriefcase },
+  { label: 'Contact', name: 'contact', icon: IconMail },
 ]
 
 function isSelected(item) {
-  if (route.hash === '#contact') return item.hash === '#contact'
-  if (route.name === 'project') return item.hash === '#projects'
-  return route.name === 'home' && route.hash === item.hash
+  return route.name === item.name || (route.name === 'project' && item.name === 'projects')
 }
 let resizeObserver
 const theme = ref(document.documentElement.dataset.theme)
@@ -55,14 +54,16 @@ onUnmounted(() => {
 <template>
   <header ref="header" class="site-header px-5 py-4">
     <div class="container is-max-desktop header-layout">
-      <RouterLink to="/" class="site-wordmark" aria-label="Janek — home">janek<span aria-hidden="true">.</span></RouterLink>
+      <RouterLink to="/" class="site-wordmark" aria-label="Janek - home">
+        <JanekWordmark />
+      </RouterLink>
       <nav aria-label="Main navigation" class="header-nav">
         <RouterLink
           v-for="item in navigation"
-          :key="item.hash"
-          :to="item.hash === '#contact' ? { hash: item.hash } : { name: 'home', hash: item.hash }"
+          :key="item.name"
+          :to="{ name: item.name }"
           :class="{ 'is-selected': isSelected(item) }"
-          :aria-current="isSelected(item) ? 'location' : undefined"
+          :aria-current="isSelected(item) ? 'page' : undefined"
         >
           <component :is="item.icon" :size="17" :stroke-width="1.7" aria-hidden="true" />
           {{ item.label }}

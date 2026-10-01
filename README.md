@@ -108,6 +108,61 @@ then refresh the project detail page. Empty or whitespace-only sections are hidd
 Text is displayed as plain text with line breaks preserved; HTML is not rendered.
 The development seeder leaves these fields empty for you to write your own content.
 
+### Contact messages
+
+The contact page posts JSON to `POST /api/contact`. Spring validates name (required,
+up to 100 characters), email (required, valid format, up to 254 characters), and
+message (required, up to 5000 characters). Values are trimmed before validation.
+Invalid input returns HTTP 400 with field errors; a saved message returns HTTP 201.
+
+Flyway migration `V3__create_contact_messages.sql` creates `contact_messages`.
+Messages are stored in PostgreSQL and then emailed to the configured fixed inbox. In your VS Code database client,
+refresh the tables and open `contact_messages` to read submissions, newest first
+by `created_at`. There is no public endpoint for reading messages.
+
+After adding this feature, restart Spring with the command in `STARTUP.md` so Maven
+loads the validation dependency and Flyway applies the migration. The normal
+frontend startup command is unchanged. Automated tests use an isolated database.
+
+Local email is captured by Mailpit at http://localhost:8025. Start it with
+`docker compose up -d --wait` alongside PostgreSQL. SMTP listens on localhost:1025;
+no real mailbox is involved. Mailpit messages are temporary; PostgreSQL is the
+persistent inbox. SMTP failure is logged with the saved message ID and still returns
+success, because the message was received in the database. Automatic mail retries
+are not implemented yet.
+
+Spam protection:
+- Five POST attempts per remote IP in a fixed 15-minute window, including invalid
+  submissions. Excess attempts return 429 and Retry-After. The limiter is in memory,
+  bounded to 10,000 IP entries, and resets on restart. Multiple backend instances
+  will require shared limits (for example Redis) or an edge rate limiter.
+- A hidden website honeypot silently discards filled-in submissions.
+- Cloudflare Turnstile tokens are verified server-side before saving or emailing.
+  Missing, invalid, expired, and reused production tokens are rejected. Verification
+  outages fail closed. Tokens are never stored in the database.
+
+The Spring dev profile and Vite development server use Cloudflare's public test
+keys. These exercise the integration but do NOT provide real bot protection.
+Internet access is required even locally. Never deploy with the dev profile.
+
+Before production, create a Turnstile widget restricted to your website hostname:
+- Build the frontend with `VITE_TURNSTILE_SITE_KEY` set to its public site key.
+- Set backend `TURNSTILE_SECRET_KEY` and `TURNSTILE_HOSTNAME` to its private secret
+  and your exact hostname (without protocol or path). Keep the secret out of Git
+  and frontend environment variables. Without a secret, submissions fail closed.
+- Set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_AUTH`, and
+  `MAIL_TLS` for your SMTP provider, plus `CONTACT_MAIL_FROM` and `CONTACT_MAIL_TO`.
+  Visitor addresses are used only as Reply-To, never as the sender or recipient.
+- Configure trusted proxy handling before deploying behind a reverse proxy. We
+  deliberately ignore forwarded headers now to prevent spoofed IP bypasses.
+  Locally Vite proxies requests, so local browsers share the proxy's IP quota.
+- Decide on message retention and notification retries before opening the inbox
+  publicly. An authenticated admin inbox can be added later.
+
+References: [Mailpit Docker setup](https://mailpit.axllent.org/docs/install/docker/),
+[Turnstile testing keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/),
+[server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+
 ### Frontend hosting
 
 Production hosting must serve `index.html` for frontend routes such as

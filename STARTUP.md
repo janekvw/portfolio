@@ -1,6 +1,6 @@
 # Daily startup (PowerShell in VS Code)
 
-## 1. Terminal 1: database, then backend
+## 1. Terminal 1: database and local email, then backend
 
 Run each command in order. Wait for Docker to start and the database to be healthy
 before starting Spring.
@@ -32,11 +32,20 @@ Leave this terminal running too.
 
 - Website: http://localhost:5173
 - API: http://localhost:8080/api/projects
+- Local email inbox (Mailpit): http://localhost:8025
+
+Submit the contact form to see the notification in Mailpit. Messages are also
+saved in the `contact_messages` database table. Local CAPTCHA uses Cloudflare's
+public test keys automatically, so no account setup is needed for development;
+it still needs internet access. These test keys do not block real bots.
+
+The form allows five attempts per IP every 15 minutes. Local requests through
+Vite share one IP quota. Restarting Spring resets this development limit.
 
 ## Stop when finished (not part of startup)
 
 Press **Ctrl+C** in each running terminal to stop the frontend and backend.
-Then stop the database from the project root:
+Then stop the database and Mailpit from the project root:
 
 ```powershell
 cd C:\Users\janek\Documents\Projects2026\portfolio
