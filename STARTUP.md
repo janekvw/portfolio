@@ -71,3 +71,24 @@ docker compose ps
 
 If port 5173 or 8080 is already in use, check for an existing development server
 in another terminal and stop it with Ctrl+C before starting another.
+
+## Languages
+
+Use the language selector in the navigation to switch between English and Dutch.
+The initial language follows the browser language; an explicit choice is saved
+in local storage and restored on the next visit. Unsupported languages fall back
+to English.
+
+Frontend translations live in `frontend/src/locales/en.json` and
+`frontend/src/locales/nl.json`. Keep the same keys in both files. Components use
+Vue I18n's `t('contact.heading')` to look up the current translation.
+`frontend/src/i18n.js` configures the languages and updates the document language.
+
+Contact submissions send an `Accept-Language` header. Spring resolves validation
+messages from `src/main/resources/messages.properties` (English) and
+`src/main/resources/messages_nl.properties` (Dutch). For example,
+`@NotBlank(message = "{contact.name.required}")` references a translation key.
+
+Project descriptions and other project content returned by the database remain
+in their stored language. These translation files cover the website interface;
+multilingual project content will need a separate data model change.

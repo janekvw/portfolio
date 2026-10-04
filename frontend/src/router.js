@@ -1,3 +1,5 @@
+import { watch } from 'vue'
+import i18n from './i18n'
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from './views/HomeView.vue'
 import AboutView from './views/AboutView.vue'
@@ -9,12 +11,12 @@ import NotFoundView from './views/NotFoundView.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'home', component: HomeView, meta: { title: 'Janek | Developer' } },
-    { path: '/about', name: 'about', component: AboutView, meta: { title: 'About | Janek' } },
-    { path: '/projects', name: 'projects', component: ProjectsView, meta: { title: 'Projects | Janek' } },
-    { path: '/contact', name: 'contact', component: ContactView, meta: { title: 'Contact | Janek' } },
-    { path: '/projects/:id', name: 'project', component: ProjectView, meta: { title: 'Project | Janek' } },
-    { path: '/:pathMatch(.*)*', component: NotFoundView, meta: { title: 'Page not found | Janek' } },
+    { path: '/', name: 'home', component: HomeView, meta: { title: 'titles.home' } },
+    { path: '/about', name: 'about', component: AboutView, meta: { title: 'titles.about' } },
+    { path: '/projects', name: 'projects', component: ProjectsView, meta: { title: 'titles.projects' } },
+    { path: '/contact', name: 'contact', component: ContactView, meta: { title: 'titles.contact' } },
+    { path: '/projects/:id', name: 'project', component: ProjectView, meta: { title: 'titles.project' } },
+    { path: '/:pathMatch(.*)*', component: NotFoundView, meta: { title: 'titles.notFound' } },
   ],
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return { ...savedPosition, behavior: 'instant' }
@@ -29,7 +31,11 @@ const router = createRouter({
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title
+  document.title = i18n.global.t(to.meta.title)
+})
+
+watch(i18n.global.locale, () => {
+  document.title = i18n.global.t(router.currentRoute.value.meta.title || 'titles.home')
 })
 
 export default router

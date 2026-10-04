@@ -1,0 +1,132 @@
+{
+  "common": {
+    "skip": "Skip to content",
+    "retry": "Try again",
+    "technologies": "Technologies",
+    "work": "Explore my work",
+    "territory": "My familiar territory",
+    "emailSoon": "Email · coming soon",
+    "linkedinSoon": "LinkedIn · coming soon"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "projects": "Work",
+    "contact": "Contact",
+    "main": "Main navigation",
+    "brand": "Janek - home",
+    "light": "Switch to light mode",
+    "dark": "Switch to dark mode",
+    "language": "Language"
+  },
+  "footer": {
+    "corner": "A little corner of the internet",
+    "building": "Always building.",
+    "curious": "Always curious.",
+    "navigation": "Footer navigation",
+    "about": "Get to know me",
+    "contact": "Get in touch",
+    "connect": "Let's connect.",
+    "details": "Contact details are coming soon.",
+    "channels": "Planned contact channels",
+    "note": "A personal site, made with care."
+  },
+  "home": {
+    "intro": "Janek / Developer & curious human",
+    "thoughtful": "Thoughtful",
+    "code": "code.",
+    "curious": "Curious mind.",
+    "description": "I build for the web. This is a home for my projects, ideas, and the details behind them.",
+    "aboutLink": "A little about me",
+    "aboutLabel": "01 / About",
+    "person": "The person",
+    "behind": "behind the code.",
+    "background": "I'm an experienced PHP and Laravel developer who enjoys understanding how the pieces fit together—from an API request to the infrastructure that keeps it running.",
+    "projectsIntro": "Here you'll find my projects and a closer look at the ideas and decisions behind them.",
+    "more": "More about me",
+    "workLabel": "02 / Work",
+    "workDescription": "A closer look at my projects and the decisions behind them.",
+    "allProjects": "View all projects",
+    "nowLabel": "03 / Now",
+    "nowHeading": "Following my curiosity.",
+    "nowDescription": "A few things that hold my attention.",
+    "development": "Development",
+    "connectionsHeading": "How the pieces fit together.",
+    "connections": "From APIs and databases to queues and deployment: the connections are as interesting to me as the individual parts.",
+    "building": "Building",
+    "placeHeading": "A place that feels like me.",
+    "place": "Shaping a personal space for my projects and ideas, with attention to the small details.",
+    "scenes": "Behind the scenes",
+    "storyHeading": "More than the finished result.",
+    "story": "Sharing the choices, challenges, and solutions that give each project its own story."
+  },
+  "projects": {
+    "heading": "On my workbench.",
+    "label": "Projects",
+    "description": "A selection of my work, with the story and decisions behind each project.",
+    "loading": "Loading projects…",
+    "error": "Projects could not be loaded. Please try again.",
+    "empty": "New projects are on the way.",
+    "closer": "Take a closer look",
+    "read": "Read about {title}"
+  },
+  "about": {
+    "label": "About me",
+    "heading": "The person behind the code.",
+    "intro": "I'm Janek, an experienced PHP and Laravel developer. I enjoy understanding how the pieces fit together, from the request entering an application to the infrastructure that keeps it running.",
+    "foundationHeading": "A familiar foundation.",
+    "foundation": "My background includes MVC applications, REST APIs, relational databases, queues, Redis, and GitLab CI/CD. Laravel is where much of that experience comes together.",
+    "workHeading": "Behind the work.",
+    "work": "This site brings my work and interests together. Alongside the finished projects, I share the thinking behind them: the problem, the approach, and the details that made a difference."
+  },
+  "project": {
+    "back": "Back to projects",
+    "loading": "Loading project…",
+    "notFound": "Project not found",
+    "missing": "This project may have been removed, or the link is incorrect.",
+    "unable": "Unable to load project",
+    "error": "This project could not be loaded. Please try again.",
+    "label": "Project",
+    "challenge": "The challenge",
+    "approach": "The approach",
+    "outcome": "The outcome"
+  },
+  "notFound": {
+    "heading": "Page not found",
+    "description": "There isn't a page at this address.",
+    "back": "Back to home"
+  },
+  "contact": {
+    "heading": "Let's start a conversation.",
+    "description": "A question, an interesting idea, or just a hello.",
+    "success": "Thanks! Your message has been received.",
+    "send": "Send a message",
+    "honeypot": "Leave this field empty",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "sending": "Sending...",
+    "submit": "Send message",
+    "elsewhere": "Elsewhere",
+    "details": "Public contact details will be added here soon.",
+    "check": "Please check the highlighted fields.",
+    "verify": "Please complete the verification again and retry.",
+    "rateLimit": "Too many attempts. Please try again in {minutes} minute(s).",
+    "error": "We couldn't confirm your message was received. Your text is still here; please try again in a moment."
+  },
+  "captcha": {
+    "unavailable": "Verification is unavailable. Please try again later.",
+    "failed": "Verification failed. Please retry.",
+    "loadError": "Verification could not load. Check your connection or content blocker and retry.",
+    "retry": "Retry verification"
+  },
+  "titles": {
+    "home": "Janek | Developer",
+    "about": "About | Janek",
+    "projects": "Projects | Janek",
+    "contact": "Contact | Janek",
+    "project": "Project | Janek",
+    "notFound": "Page not found | Janek",
+    "projectMissing": "Project not found | Janek"
+  }
+}

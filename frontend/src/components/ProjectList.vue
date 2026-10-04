@@ -1,7 +1,10 @@
 <script setup>
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { IconArrowUpRight } from '@tabler/icons-vue'
+
+const { t } = useI18n({ useScope: 'global' })
 
 const props = defineProps({ limit: { type: Number, default: 0 } })
 const projects = ref([])
@@ -17,7 +20,7 @@ async function loadProjects() {
     if (!response.ok) throw new Error(`Request failed: ${response.status}`)
     projects.value = await response.json()
   } catch {
-    error.value = 'Projects could not be loaded. Please try again.'
+    error.value = 'projects.error'
   } finally {
     loading.value = false
   }
@@ -28,14 +31,14 @@ onMounted(loadProjects)
 
 <template>
   <div :aria-busy="loading">
-        <p v-if="loading" role="status">Loading projects…</p>
+        <p v-if="loading" role="status">{{ t('projects.loading') }}</p>
         <div v-else-if="error" role="alert" class="notification is-danger is-light">
-          <p class="mb-4">{{ error }}</p>
+          <p class="mb-4">{{ t(error) }}</p>
           <button type="button" class="button is-danger is-outlined" @click="loadProjects">
-            Try again
+            {{ t('common.retry') }}
           </button>
         </div>
-        <p v-else-if="projects.length === 0">New projects are on the way.</p>
+        <p v-else-if="projects.length === 0">{{ t('projects.empty') }}</p>
         <div v-else class="columns is-multiline">
           <div v-for="project in (props.limit ? projects.slice(0, props.limit) : projects)" :key="project.id" :class="['column', projects.length === 1 ? 'is-full' : 'is-half-tablet']">
             <article class="box work-card">
@@ -45,13 +48,13 @@ onMounted(loadProjects)
                 </RouterLink>
               </h3>
               <p class="mb-4">{{ project.description }}</p>
-              <ul class="tags" aria-label="Technologies">
+              <ul class="tags" :aria-label="t('common.technologies')">
                 <li v-for="technology in project.technologies" :key="technology">
                   <span class="tag is-primary is-light">{{ technology }}</span>
                 </li>
               </ul>
-              <RouterLink :to="{ name: 'project', params: { id: project.id } }" class="is-inline-flex is-align-items-center mt-5 has-text-weight-semibold" :aria-label="`Read about ${project.title}`">
-                Take a closer look <IconArrowUpRight :size="20" class="ml-2" aria-hidden="true" />
+              <RouterLink :to="{ name: 'project', params: { id: project.id } }" class="is-inline-flex is-align-items-center mt-5 has-text-weight-semibold" :aria-label="t('projects.read', { title: project.title })">
+                {{ t('projects.closer') }} <IconArrowUpRight :size="20" class="ml-2" aria-hidden="true" />
               </RouterLink>
             </article>
           </div>

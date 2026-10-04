@@ -1,6 +1,9 @@
 <script setup>
-import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { loadTurnstile } from '../turnstile'
+
+const { t, locale } = useI18n({ useScope: 'global' })
 
 const emit = defineEmits(['token'])
 const container = ref(null)
@@ -10,28 +13,31 @@ const sitekey = import.meta.env.VITE_TURNSTILE_SITE_KEY ||
 let widget
 let api
 let disposed = false
+let initialization = 0
 
 async function initialize() {
+  const currentInitialization = ++initialization
   error.value = ''
   if (!sitekey) {
-    error.value = 'Verification is unavailable. Please try again later.'
+    error.value = 'captcha.unavailable'
     return
   }
   try {
     api = await loadTurnstile()
-    if (disposed) return
+    if (disposed || currentInitialization !== initialization) return
     widget = api.render(container.value, {
       sitekey,
+      language: locale.value,
       size: 'flexible',
       callback: (token) => { error.value = ''; emit('token', token) },
       'expired-callback': () => emit('token', ''),
       'error-callback': () => {
         emit('token', '')
-        error.value = 'Verification failed. Please retry.'
+        error.value = 'captcha.failed'
       },
     })
   } catch {
-    if (!disposed) error.value = 'Verification could not load. Check your connection or content blocker and retry.'
+    if (!disposed && currentInitialization === initialization) error.value = 'captcha.loadError'
   }
 }
 
@@ -46,6 +52,13 @@ function retry() {
   else initialize()
 }
 
+watch(locale, () => {
+  emit('token', '')
+  if (widget !== undefined) api.remove(widget)
+  widget = undefined
+  initialize()
+})
+
 defineExpose({ reset })
 onMounted(initialize)
 onBeforeUnmount(() => {
@@ -57,8 +70,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="my-4">
     <div ref="container"></div>
-    <p v-if="error" role="alert" class="help is-danger">{{ error }}
-      <button type="button" class="button is-small is-text" @click="retry">Retry verification</button>
+    <p v-if="error" role="alert" class="help is-danger">{{ t(error) }}
+      <button type="button" class="button is-small is-text" @click="retry">{{ t('captcha.retry') }}</button>
     </p>
   </div>
 </template>

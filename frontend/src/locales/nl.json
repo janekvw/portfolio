@@ -1,0 +1,132 @@
+{
+  "common": {
+    "skip": "Ga naar inhoud",
+    "retry": "Probeer opnieuw",
+    "technologies": "Technologieën",
+    "work": "Bekijk mijn werk",
+    "territory": "Mijn vertrouwde terrein",
+    "emailSoon": "E-mail · binnenkort",
+    "linkedinSoon": "LinkedIn · binnenkort"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "Over mij",
+    "projects": "Werk",
+    "contact": "Contact",
+    "main": "Hoofdnavigatie",
+    "brand": "Janek - home",
+    "light": "Schakel naar lichte modus",
+    "dark": "Schakel naar donkere modus",
+    "language": "Taal"
+  },
+  "footer": {
+    "corner": "Een eigen plekje op het internet",
+    "building": "Altijd aan het bouwen.",
+    "curious": "Altijd nieuwsgierig.",
+    "navigation": "Navigatie onderaan",
+    "about": "Leer mij kennen",
+    "contact": "Neem contact op",
+    "connect": "Laten we kennismaken.",
+    "details": "Contactgegevens volgen binnenkort.",
+    "channels": "Geplande contactmogelijkheden",
+    "note": "Een persoonlijke website, met zorg gemaakt."
+  },
+  "home": {
+    "intro": "Janek / Developer & nieuwsgierig mens",
+    "thoughtful": "Doordachte",
+    "code": "code.",
+    "curious": "Nieuwsgierige geest.",
+    "description": "Ik bouw voor het web. Hier krijgen mijn projecten, ideeën en de verhalen erachter een plek.",
+    "aboutLink": "Een beetje over mij",
+    "aboutLabel": "01 / Over mij",
+    "person": "De persoon",
+    "behind": "achter de code.",
+    "background": "Ik ben een ervaren PHP- en Laravel-developer. Ik ontdek graag hoe alles samenwerkt: van een API-request tot de infrastructuur die het draaiende houdt.",
+    "projectsIntro": "Hier vind je mijn projecten, met een kijkje in de ideeën en keuzes erachter.",
+    "more": "Meer over mij",
+    "workLabel": "02 / Werk",
+    "workDescription": "Een kijkje in mijn projecten en de keuzes erachter.",
+    "allProjects": "Bekijk alle projecten",
+    "nowLabel": "03 / Nu",
+    "nowHeading": "Mijn nieuwsgierigheid volgen.",
+    "nowDescription": "Een paar dingen die mij bezighouden.",
+    "development": "Ontwikkeling",
+    "connectionsHeading": "Hoe alles samenwerkt.",
+    "connections": "Van API’s en databases tot queues en deployment: de samenhang vind ik net zo interessant als de losse onderdelen.",
+    "building": "Bouwen",
+    "placeHeading": "Een plek die bij mij past.",
+    "place": "Een eigen plek maken voor mijn projecten en ideeën, met aandacht voor de kleine details.",
+    "scenes": "Achter de schermen",
+    "storyHeading": "Meer dan het eindresultaat.",
+    "story": "De keuzes, uitdagingen en oplossingen delen die elk project een eigen verhaal geven."
+  },
+  "projects": {
+    "heading": "Op mijn werkbank.",
+    "label": "Projecten",
+    "description": "Een selectie van mijn werk, met het verhaal en de keuzes achter elk project.",
+    "loading": "Projecten laden…",
+    "error": "De projecten konden niet worden geladen. Probeer het opnieuw.",
+    "empty": "Nieuwe projecten zijn onderweg.",
+    "closer": "Bekijk het project",
+    "read": "Lees over {title}"
+  },
+  "about": {
+    "label": "Over mij",
+    "heading": "De persoon achter de code.",
+    "intro": "Ik ben Janek, een ervaren PHP- en Laravel-developer. Ik ontdek graag hoe alles samenwerkt, van het request dat een applicatie binnenkomt tot de infrastructuur die het draaiende houdt.",
+    "foundationHeading": "Een vertrouwde basis.",
+    "foundation": "Mijn achtergrond omvat MVC-applicaties, REST-API’s, relationele databases, queues, Redis en GitLab CI/CD. In Laravel komt veel van die ervaring samen.",
+    "workHeading": "Achter het werk.",
+    "work": "Deze website brengt mijn werk en interesses samen. Naast de afgeronde projecten deel ik de gedachten erachter: het probleem, de aanpak en de details die het verschil maakten."
+  },
+  "project": {
+    "back": "Terug naar projecten",
+    "loading": "Project laden…",
+    "notFound": "Project niet gevonden",
+    "missing": "Dit project is mogelijk verwijderd, of de link klopt niet.",
+    "unable": "Project laden mislukt",
+    "error": "Dit project kon niet worden geladen. Probeer het opnieuw.",
+    "label": "Project",
+    "challenge": "De uitdaging",
+    "approach": "De aanpak",
+    "outcome": "Het resultaat"
+  },
+  "notFound": {
+    "heading": "Pagina niet gevonden",
+    "description": "Er is geen pagina op dit adres.",
+    "back": "Terug naar home"
+  },
+  "contact": {
+    "heading": "Laten we in gesprek gaan.",
+    "description": "Een vraag, een interessant idee of gewoon een groet.",
+    "success": "Bedankt! Je bericht is ontvangen.",
+    "send": "Stuur een bericht",
+    "honeypot": "Laat dit veld leeg",
+    "name": "Naam",
+    "email": "E-mail",
+    "message": "Bericht",
+    "sending": "Versturen...",
+    "submit": "Verstuur bericht",
+    "elsewhere": "Ook te vinden op",
+    "details": "Openbare contactgegevens volgen hier binnenkort.",
+    "check": "Controleer de gemarkeerde velden.",
+    "verify": "Voltooi de verificatie opnieuw en probeer het nogmaals.",
+    "rateLimit": "Te veel pogingen. Probeer het over {minutes} minuut/minuten opnieuw.",
+    "error": "We konden niet bevestigen dat je bericht is ontvangen. Je tekst staat er nog; probeer het zo nog eens."
+  },
+  "captcha": {
+    "unavailable": "Verificatie is niet beschikbaar. Probeer het later opnieuw.",
+    "failed": "Verificatie mislukt. Probeer het opnieuw.",
+    "loadError": "De verificatie kon niet worden geladen. Controleer je verbinding of contentblokker en probeer het opnieuw.",
+    "retry": "Probeer de verificatie opnieuw"
+  },
+  "titles": {
+    "home": "Janek | Developer",
+    "about": "Over mij | Janek",
+    "projects": "Projecten | Janek",
+    "contact": "Contact | Janek",
+    "project": "Project | Janek",
+    "notFound": "Pagina niet gevonden | Janek",
+    "projectMissing": "Project niet gevonden | Janek"
+  }
+}

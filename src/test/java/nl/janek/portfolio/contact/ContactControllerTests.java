@@ -52,6 +52,20 @@ class ContactControllerTests {
     }
 
     @Test
+    void returnsDutchValidationMessagesWhenRequested() throws Exception {
+        mvc.perform(post("/api/contact").header("Accept-Language", "nl")
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":" ","email":"invalid","message":" ","captchaToken":""}
+                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").value("Vul je naam in."))
+                .andExpect(jsonPath("$.errors.email").value("Vul een geldig e-mailadres in."))
+                .andExpect(jsonPath("$.errors.message").value("Vul een bericht in."))
+                .andExpect(jsonPath("$.errors.captchaToken").value("Voltooi de verificatie."));
+        verifyNoInteractions(messages, notification, captcha);
+    }
+
+    @Test
     void rejectsBlankFieldsAndInvalidEmail() throws Exception {
         mvc.perform(post("/api/contact").contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"  ","email":"not-an-email","message":" "}
