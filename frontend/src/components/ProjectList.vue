@@ -1,32 +1,38 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
-import { onMounted, ref } from 'vue'
+import { onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { IconArrowUpRight } from '@tabler/icons-vue'
 
-const { t } = useI18n({ useScope: 'global' })
+const { t, locale } = useI18n({ useScope: 'global' })
 
 const props = defineProps({ limit: { type: Number, default: 0 } })
 const projects = ref([])
 const loading = ref(true)
 const error = ref('')
+let request
 
 async function loadProjects() {
+  request?.abort()
+  const currentRequest = new AbortController()
+  request = currentRequest
   loading.value = true
   error.value = ''
 
   try {
-    const response = await fetch('/api/projects')
+    const response = await fetch('/api/projects', { headers: { 'Accept-Language': locale.value }, signal: currentRequest.signal })
     if (!response.ok) throw new Error(`Request failed: ${response.status}`)
-    projects.value = await response.json()
+    const data = await response.json()
+    if (!currentRequest.signal.aborted) projects.value = data
   } catch {
-    error.value = 'projects.error'
+    if (!currentRequest.signal.aborted) error.value = 'projects.error'
   } finally {
-    loading.value = false
+    if (!currentRequest.signal.aborted) loading.value = false
   }
 }
 
-onMounted(loadProjects)
+watch(locale, loadProjects, { immediate: true })
+onUnmounted(() => request?.abort())
 </script>
 
 <template>

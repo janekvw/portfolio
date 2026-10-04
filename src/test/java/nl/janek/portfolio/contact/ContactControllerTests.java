@@ -21,6 +21,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ContactController.class)
+@org.springframework.context.annotation.Import(nl.janek.portfolio.admin.AdminSecurity.class)
 class ContactControllerTests {
     @Autowired private MockMvc mvc;
     @MockitoBean private ContactCaptcha captcha;

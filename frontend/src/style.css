@@ -54,6 +54,7 @@ a { color: var(--site-accent); }
 [data-theme="light"] ::selection { color: white; }
 #app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 #main-content { flex: 1 0 auto; }
+.app-content { flex: 1 0 auto; }
 .site-header, .site-footer { flex-shrink: 0; }
 section[id], #contact, #main-content { scroll-margin-top: calc(var(--site-header-height, 100px) + 16px); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 5px; }
@@ -88,6 +89,38 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 .language-option.is-active { background: var(--site-surface); color: var(--site-accent); box-shadow: 0 1px 4px #0002; }
 .language-option:focus-visible { outline-offset: 2px; }
 .language-flag { display: block; flex-shrink: 0; width: 20px; height: 14px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px #0002; }
+.admin-login { padding-block: clamp(3rem, 10vh, 7rem); }
+.admin-card { background: var(--site-surface); color: var(--site-muted); border: 1px solid var(--site-border); box-shadow: none; }
+.admin-project-list { display: grid; gap: 0.5rem; }
+.admin-project-item { display: flex; flex-direction: column; gap: 0.35rem; width: 100%; padding: 1rem; text-align: left; border: 1px solid var(--site-border); border-radius: 8px; background: transparent; color: var(--site-muted); font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.admin-project-item:hover, .admin-project-item.is-active { background: var(--site-surface); border-color: var(--site-accent); color: var(--site-text); }
+.admin-layout { min-height: 100dvh; background: var(--site-background); }
+.admin-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; min-height: 80px; padding: 1rem 2rem; background: var(--site-surface); border-bottom: 1px solid var(--site-border); }
+.admin-brand { display: inline-flex; align-items: center; gap: 1rem; color: var(--site-text); }
+.admin-brand .janek-wordmark { width: 102px; }
+.admin-brand-divider { width: 1px; height: 24px; background: var(--site-border); }
+.admin-brand-label { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.01em; }
+.admin-toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+.admin-visit-site { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
+.admin-workspace { display: grid; grid-template-columns: 208px minmax(0, 1fr); min-height: calc(100dvh - 80px); }
+.admin-sidebar { display: flex; flex-direction: column; gap: 1rem; padding: 2rem 1rem; border-right: 1px solid var(--site-border); background: var(--site-surface); }
+.admin-menu-label { display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.75rem; font-size: 0.75rem; color: var(--site-muted); }
+.admin-menu-item { display: flex; align-items: center; gap: 0.65rem; padding: 0.85rem 0.75rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; color: var(--site-accent); background: var(--site-hover); }
+.admin-sidebar-note { display: flex; align-items: center; gap: 0.5rem; margin-top: auto; padding-inline: 0.75rem; font-size: 0.75rem; }
+.admin-content { min-width: 0; }
+.admin-layout .title { letter-spacing: -0.025em; }
+.admin-layout.is-login .admin-workspace { grid-template-columns: 1fr; }
+.admin-layout .admin-login { display: grid; align-content: center; min-height: calc(100dvh - 80px); }
+@media (max-width: 900px) {
+  .admin-workspace { grid-template-columns: 1fr; }
+  .admin-sidebar { padding: 1rem 1.5rem; border-right: 0; border-bottom: 1px solid var(--site-border); }
+  .admin-menu-label, .admin-sidebar-note { display: none; }
+  .admin-menu-item { width: fit-content; }
+}
+@media (max-width: 480px) {
+  .admin-toolbar { padding: 1rem 1.5rem; }
+  .admin-toolbar-actions { width: 100%; justify-content: space-between; gap: 1rem; }
+}
 .site-wordmark { display: inline-flex; align-items: center; justify-self: start; gap: 0.65rem; color: var(--site-text); }
 .site-wordmark:hover { color: var(--site-accent); }
 .eyebrow { font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--site-muted); }

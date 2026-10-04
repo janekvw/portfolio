@@ -1,5 +1,12 @@
 package nl.janek.portfolio;
 
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.http.MediaType;
+import com.jayway.jsonpath.JsonPath;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -19,9 +26,44 @@ import nl.janek.portfolio.contact.ContactRequest;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@SpringBootTest(properties = {"admin.username=owner", "admin.password=test-password-only"})
+@AutoConfigureMockMvc
 @Import(PortfolioApplicationTests.DatabaseConfiguration.class)
 class PortfolioApplicationTests {
+
+	@Autowired
+	private MockMvc mvc;
+
+	@Test
+	void adminSessionCreatesTranslatesAndDeletesAProject() throws Exception {
+		var csrfResult = mvc.perform(get("/api/admin/csrf"))
+				.andExpect(status().isOk()).andReturn();
+		var session = (MockHttpSession) csrfResult.getRequest().getSession();
+		String csrf = JsonPath.read(csrfResult.getResponse().getContentAsString(), "$.token");
+		mvc.perform(post("/api/admin/login")
+				.session(session).header("X-CSRF-TOKEN", csrf).param("username", "owner").param("password", "test-password-only"))
+				.andExpect(status().isNoContent());
+		String refreshed = mvc.perform(get("/api/admin/csrf").session(session))
+				.andReturn().getResponse().getContentAsString();
+		csrf = JsonPath.read(refreshed, "$.token");
+		var created = mvc.perform(post("/api/admin/projects")
+				.session(session).header("X-CSRF-TOKEN", csrf).contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"title":"Integration project","description":"English description","technologies":["Vue"],
+						 "titleNl":"Nederlands project","descriptionNl":"Nederlandse beschrijving"}
+						"""))
+				.andExpect(status().isCreated()).andReturn();
+		Number id = JsonPath.read(created.getResponse().getContentAsString(), "$.id");
+		try {
+			assertThat(projects.findById(id.longValue()).orElseThrow().getTitleNl()).isEqualTo("Nederlands project");
+			mvc.perform(get("/api/projects/" + id).header("Accept-Language", "nl"))
+					.andExpect(jsonPath("$.title").value("Nederlands project"));
+			mvc.perform(delete("/api/admin/projects/" + id)
+					.session(session).header("X-CSRF-TOKEN", csrf))
+					.andExpect(status().isNoContent());
+			assertThat(projects.existsById(id.longValue())).isFalse();
+		} finally { projects.deleteById(id.longValue()); }
+	}
 
 	@Autowired
 	private ProjectRepository projects;

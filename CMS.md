@@ -1,0 +1,64 @@
+# Private project CMS
+
+The CMS lives at `/admin`; the login page is `/admin/login`. It edits existing
+project records and their optional Dutch translations. Saving makes a change
+public immediately. Homepage and about content still live in the frontend
+translation files.
+
+## Authentication
+
+`admin/AdminSecurity.java` configures Spring Security, which runs a chain of
+Servlet filters before controllers. This plays the role of Laravel's session
+authentication and `auth` middleware. All `/api/admin/**` endpoints require the
+ADMIN role, except login and the CSRF-token endpoint. The Vue route guard is for
+navigation convenience; the server enforces access independently.
+
+For this single-owner version, an in-memory account is built from `ADMIN_USERNAME`
+and `ADMIN_PASSWORD`. BCrypt hashes the password when Spring starts. There is no
+public registration, user-management screen, or user database table. Adding
+other accounts later would mean changing account storage, not replacing the
+session login flow.
+
+Spring handles password checking, session fixation protection, and logout. An
+HttpOnly session cookie carries authentication; the frontend never stores an
+authentication token in local storage. Sessions expire after 30 minutes of
+inactivity. `AdminLoginRateLimitFilter` limits login attempts separately from
+contact submissions.
+
+`AdminSessionController` exposes the current username and a CSRF token.
+`frontend/src/admin-api.js` fetches a fresh CSRF token before every admin write,
+including login and logout, then sends it in the expected header. This is similar
+to Laravel's CSRF token, adapted to Vue requests. The token is not a login token.
+
+## Content
+
+`AdminProjectController` provides list, create, update, and delete endpoints under
+`/api/admin/projects`. `ProjectEditRequest` validates submitted fields, just as a
+Laravel Form Request would. `ProjectEntity.update()` applies validated changes,
+and `ProjectRepository` persists them through Spring Data JPA.
+
+Migration `V4__add_dutch_project_content.sql` adds nullable Dutch columns. Existing
+English content is preserved. The public `ProjectController` selects content
+using `Accept-Language`, falling back to English for each missing Dutch field.
+Technology names are shared between languages. Content is plain text and Vue
+escapes it when rendering.
+
+`AdminLayout.vue` provides a separate CMS toolbar and workspace navigation.
+Admin routes do not use the public site's header or footer. The website link
+opens the public site in another tab.
+
+`AdminLoginView.vue` handles login. `AdminProjectsView.vue` lists projects and
+edits both languages. It warns before discarding unsaved changes and keeps text
+available if saving fails or the session expires. Connection failures and
+unavailable API responses have specific messages, separate from invalid login
+or expired-session messages. A Vite 502 means its backend proxy cannot reach
+Spring; start the backend with the account configuration in `STARTUP.md`.
+
+## Checks
+
+Security tests cover anonymous access, role restrictions, CSRF, password login,
+session rotation, and logout. Controller tests cover validation and project
+changes. A PostgreSQL-backed integration test exercises actual session login,
+CSRF renewal, bilingual persistence, public translated output, and deletion.
+Frontend API regression tests run with `npm test` from `frontend/` and cover
+proxy/network failures, unexpected HTML, CSRF headers, and expired sessions.

@@ -25,6 +25,7 @@ async function loadProject() {
 
   try {
     const response = await fetch(`/api/projects/${encodeURIComponent(route.params.id)}`, {
+      headers: { 'Accept-Language': locale.value },
       signal: currentRequest.signal,
     })
     if (currentRequest.signal.aborted) return
@@ -52,7 +53,7 @@ watch(locale, () => {
 }, { flush: 'post' })
 
 // Vue reuses this component when only the URL's project ID changes.
-watch(() => route.params.id, loadProject, { immediate: true })
+watch([() => route.params.id, locale], loadProject, { immediate: true })
 onUnmounted(() => request?.abort())
 </script>
 

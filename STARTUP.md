@@ -33,6 +33,7 @@ Leave this terminal running too.
 - Website: http://localhost:5173
 - API: http://localhost:8080/api/projects
 - Local email inbox (Mailpit): http://localhost:8025
+- Private CMS: http://localhost:5173/admin (configure your account below)
 
 Submit the contact form to see the notification in Mailpit. Messages are also
 saved in the `contact_messages` database table. Local CAPTCHA uses Cloudflare's
@@ -89,6 +90,41 @@ messages from `src/main/resources/messages.properties` (English) and
 `src/main/resources/messages_nl.properties` (Dutch). For example,
 `@NotBlank(message = "{contact.name.required}")` references a translation key.
 
-Project descriptions and other project content returned by the database remain
-in their stored language. These translation files cover the website interface;
-multilingual project content will need a separate data model change.
+Project content is edited in the CMS, with separate English and Dutch fields.
+Public project requests send `Accept-Language`; empty Dutch fields fall back
+to English. Interface translations remain in the JSON files.
+
+## Private CMS account
+
+Before starting Spring in Terminal 1, set your username and password for that
+terminal session. The password prompt hides your input and keeps it out of shell
+history. Use at least 8 characters (at most 72 UTF-8 bytes).
+
+```powershell
+$env:ADMIN_USERNAME = 'janek'
+$cmsPassword = Read-Host 'Choose your CMS password' -AsSecureString
+$env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $cmsPassword).Password
+mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
+```
+
+Open http://localhost:5173/admin and sign in. You can create, edit, and delete
+projects, including English and Dutch introductions and case studies. Saving
+updates the public website immediately. There is no draft/publish step yet.
+
+The account is configured through environment variables and its password is
+hashed in memory at startup. No password is stored in the repository or database.
+Without `ADMIN_PASSWORD`, no account is created and the CMS remains locked.
+Set the variables again in a new terminal; restart Spring to change the password.
+Existing sessions also end when Spring restarts.
+
+Sessions expire after 30 minutes of inactivity. The login endpoint allows ten
+attempts per IP every 15 minutes. Local Vite requests share one IP quota, and
+restarting Spring resets this in-memory limit. Development sample-project
+seeding still runs when the projects table is empty.
+
+For deployment, serve the website and API on the same origin over HTTPS and set
+`SESSION_COOKIE_SECURE=true`. Store the account configuration in the deployment's
+secret settings. Multi-instance sessions and shared rate limiting can be added
+when the hosting setup needs them.
+
+See [CMS.md](CMS.md) for how the implementation fits together.

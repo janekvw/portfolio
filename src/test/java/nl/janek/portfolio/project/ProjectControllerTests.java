@@ -20,6 +20,7 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 @WebMvcTest(ProjectController.class)
+@org.springframework.context.annotation.Import(nl.janek.portfolio.admin.AdminSecurity.class)
 class ProjectControllerTests {
 
 	@Autowired
@@ -27,6 +28,22 @@ class ProjectControllerTests {
 
 	@MockitoBean
 	private ProjectRepository projects;
+
+	@Test
+	void selectsDutchContentAndFallsBackToEnglish() throws Exception {
+		ProjectEntity project = mock(ProjectEntity.class);
+		when(project.getId()).thenReturn(42L);
+		when(project.getTitle()).thenReturn("English title");
+		when(project.getTitleNl()).thenReturn("Nederlandse titel");
+		when(project.getDescription()).thenReturn("English fallback");
+		when(project.getTechnologies()).thenReturn(List.of("Vue"));
+		when(projects.findById(42L)).thenReturn(Optional.of(project));
+		mockMvc.perform(get("/api/projects/42").header("Accept-Language", "nl"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Nederlandse titel"))
+				.andExpect(jsonPath("$.description").value("English fallback"));
+		mockMvc.perform(get("/api/projects/42").header("Accept-Language", "en"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.title").value("English title"));
+	}
 
 	@Test
 	void returnsProjectsAsJson() throws Exception {

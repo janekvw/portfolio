@@ -7,10 +7,13 @@ import ProjectsView from './views/ProjectsView.vue'
 import ContactView from './views/ContactView.vue'
 import ProjectView from './views/ProjectView.vue'
 import NotFoundView from './views/NotFoundView.vue'
+import { adminSession } from './admin-api'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    { path: '/admin/login', name: 'admin-login', component: () => import('./views/AdminLoginView.vue'), meta: { title: 'admin.loginTitle', admin: true } },
+    { path: '/admin', name: 'admin-projects', component: () => import('./views/AdminProjectsView.vue'), meta: { title: 'admin.panelTitle', admin: true, requiresAdmin: true } },
     { path: '/', name: 'home', component: HomeView, meta: { title: 'titles.home' } },
     { path: '/about', name: 'about', component: AboutView, meta: { title: 'titles.about' } },
     { path: '/projects', name: 'projects', component: ProjectsView, meta: { title: 'titles.projects' } },
@@ -28,6 +31,15 @@ const router = createRouter({
     }
     return { top: 0, behavior: 'instant' }
   },
+})
+
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAdmin) return
+  try {
+    if (!await adminSession()) return { name: 'admin-login' }
+  } catch {
+    // The page handles service failures without redirecting users away from their work.
+  }
 })
 
 router.afterEach((to) => {
