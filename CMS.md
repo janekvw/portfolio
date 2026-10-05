@@ -1,9 +1,10 @@
-# Private project CMS
+# Private CMS
 
-The CMS lives at `/admin`; the login page is `/admin/login`. It edits existing
-project records and their optional Dutch translations. Saving makes a change
-public immediately. Homepage and about content still live in the frontend
-translation files.
+The CMS lives at `/admin`; the login page is `/admin/login`. Projects have optional
+Dutch translations and image galleries. Saving projects makes changes public
+immediately. The Journal workspace at `/admin/journal` supports bilingual entries,
+cover images, and private drafts. Homepage and about text still live in the
+frontend translation files.
 
 ## Authentication
 
@@ -43,6 +44,21 @@ using `Accept-Language`, falling back to English for each missing Dutch field.
 Technology names are shared between languages. Content is plain text and Vue
 escapes it when rendering.
 
+Migration V5 adds image metadata, ordered project/image associations, and journal
+entries. `ImageStorage` resizes uploads and writes files, similar to using Laravel's
+Filesystem with an image processor. PostgreSQL holds metadata, not image bytes.
+`MediaPicker.vue` shares uploads and the image library between both editors.
+
+`AdminJournalController` handles authenticated edits. `JournalController` exposes
+only published entries, selects translations per field, and returns paginated
+summaries without article bodies. Markdown rendering disables raw HTML and external
+inline images; uploaded images render with responsive variants and lazy loading.
+Server validation and the unique slug constraint apply independently of
+frontend checks. Image descriptions have English and optional Dutch versions.
+
+`@EntityGraph` fetches related image metadata together with project/journal queries,
+similar to Eloquent's `with()`. This avoids one additional query per cover on lists.
+
 `AdminLayout.vue` provides a separate CMS toolbar and workspace navigation.
 Admin routes do not use the public site's header or footer. The website link
 opens the public site in another tab.
@@ -62,3 +78,7 @@ changes. A PostgreSQL-backed integration test exercises actual session login,
 CSRF renewal, bilingual persistence, public translated output, and deletion.
 Frontend API regression tests run with `npm test` from `frontend/` and cover
 proxy/network failures, unexpected HTML, CSRF headers, and expired sessions.
+New tests cover image resizing, rejected files, cleanup after database failures,
+safe Markdown, journal pagination, draft visibility, bilingual publishing, and
+persisted project galleries. See [CONTENT.md](CONTENT.md) for the editing workflow
+and storage requirements.

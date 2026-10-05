@@ -1,5 +1,11 @@
 <template>
-  <svg class="janek-wordmark" viewBox="0 0 222 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <svg
+    class="janek-wordmark"
+    viewBox="0 0 222 60"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    focusable="false"
+  >
     <!-- Geometric capitals with an open A and a split diagonal in the K. -->
     <g fill="currentColor">
       <path d="M4 8H37V39L25 52H4V37H12V44H21L29 36V16H4Z" />
@@ -12,5 +18,9 @@
 </template>
 
 <style scoped>
-.janek-wordmark { display: block; width: clamp(148px, 18vw, 184px); height: auto; }
+.janek-wordmark {
+  display: block;
+  width: clamp(148px, 18vw, 184px);
+  height: auto;
+}
 </style>

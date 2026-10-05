@@ -3,7 +3,8 @@ import { useI18n } from 'vue-i18n'
 import { RouterView, useRoute } from 'vue-router'
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
-import AdminLayout from './components/AdminLayout.vue'
+import { defineAsyncComponent } from 'vue'
+const AdminLayout = defineAsyncComponent(() => import('./components/AdminLayout.vue'))
 
 const { t } = useI18n({ useScope: 'global' })
 const route = useRoute()
@@ -14,9 +15,9 @@ const route = useRoute()
   <SiteHeader v-if="!route.meta.admin" />
   <component :is="route.meta.admin ? AdminLayout : 'div'" class="app-content">
     <div id="main-content" tabindex="-1">
-      <RouterView v-slot="{ Component, route }">
+      <RouterView v-slot="{ Component, route: viewRoute }">
         <Transition name="page">
-          <component :is="Component" :key="route.path" />
+          <component :is="Component" :key="viewRoute.path" />
         </Transition>
       </RouterView>
     </div>

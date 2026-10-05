@@ -1,0 +1,23 @@
+// Compile the Bulma modules the site uses, instead of shipping the entire framework.
+@use 'bulma/sass/utilities';
+@use 'bulma/sass/base';
+@use 'bulma/sass/elements/box';
+@use 'bulma/sass/elements/button';
+@use 'bulma/sass/elements/content';
+@use 'bulma/sass/elements/icon';
+@use 'bulma/sass/elements/notification';
+@use 'bulma/sass/elements/tag';
+@use 'bulma/sass/elements/title';
+@use 'bulma/sass/form';
+@use 'bulma/sass/components/pagination';
+@use 'bulma/sass/components/tabs';
+@use 'bulma/sass/grid/columns';
+@use 'bulma/sass/layout/container';
+@use 'bulma/sass/layout/footer';
+@use 'bulma/sass/layout/hero';
+@use 'bulma/sass/layout/section';
+@use 'bulma/sass/helpers/flexbox';
+@use 'bulma/sass/helpers/spacing';
+@use 'bulma/sass/helpers/typography';
+@use 'bulma/sass/helpers/visibility';
+@use 'bulma/sass/themes';

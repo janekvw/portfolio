@@ -14,6 +14,11 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 
 Leave this terminal running. Spring applies pending migrations automatically.
 The `dev` profile adds one sample project only if the projects table is empty.
+It also adds a long illustrated journal entry only if the journal is empty:
+http://localhost:5173/journal/the-long-way-home. The sample has six illustrations
+and is published for local testing. Existing journal entries and edits are
+preserved. Set `JOURNAL_DEMO_ENABLED=false` before starting Spring to disable
+sample creation (also prevents it returning after deleting every journal entry).
 Existing rows and edits are preserved. Deleting every project allows the sample
 to be inserted again on the next development startup.
 
@@ -108,8 +113,16 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
 Open http://localhost:5173/admin and sign in. You can create, edit, and delete
-projects, including English and Dutch introductions and case studies. Saving
-updates the public website immediately. There is no draft/publish step yet.
+projects, including English and Dutch introductions, case studies, and image
+galleries. Saving projects updates the public website immediately. Use the
+Journal section at `/admin/journal` to write English/Dutch entries with a cover
+image and Markdown. Journal entries can be saved as private drafts or published.
+
+Images are stored in `uploads/` in the project root; descriptions and associations
+are stored in PostgreSQL. Keep both when making backups. Set
+`MEDIA_STORAGE_DIRECTORY` to use another storage location. Restart Spring after
+this update to apply migration V5, and run `npm ci` in `frontend/` for the new
+Markdown and Sass dependencies before restarting Vite.
 
 The account is configured through environment variables and its password is
 hashed in memory at startup. No password is stored in the repository or database.
@@ -128,3 +141,5 @@ secret settings. Multi-instance sessions and shared rate limiting can be added
 when the hosting setup needs them.
 
 See [CMS.md](CMS.md) for how the implementation fits together.
+See [CONTENT.md](CONTENT.md) for images, journal writing, and performance choices.
+See [QUALITY.md](QUALITY.md) for the Pint-style formatters and GitHub CI pipeline.

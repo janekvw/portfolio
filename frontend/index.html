@@ -7,10 +7,14 @@
     <script>
       // Apply the theme before rendering to avoid a flash of the wrong colors.
       let savedTheme
-      try { savedTheme = localStorage.getItem('site-theme') } catch {}
+      try {
+        savedTheme = localStorage.getItem('site-theme')
+      } catch {}
       document.documentElement.dataset.theme = ['light', 'dark'].includes(savedTheme)
         ? savedTheme
-        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light'
     </script>
     <meta name="description" content="Janek's developer portfolio and projects." />
     <title>Janek | Developer portfolio</title>

@@ -14,7 +14,9 @@ const errors = ref({})
 const error = ref('')
 const success = ref(false)
 const retryMinutes = ref(0)
-watch(locale, () => { errors.value = {} })
+watch(locale, () => {
+  errors.value = {}
+})
 
 async function sendMessage() {
   if (sending.value || !captchaToken.value) return
@@ -61,41 +63,108 @@ async function sendMessage() {
       <p class="is-size-5 mb-6">{{ t('contact.description') }}</p>
       <div class="columns is-variable is-8">
         <div class="column is-two-thirds">
-          <p v-if="success" role="status" class="notification is-success is-light">{{ t('contact.success') }}</p>
-          <p v-if="error" role="alert" class="notification is-danger is-light">{{ t(error, { minutes: retryMinutes }) }}</p>
+          <p v-if="success" role="status" class="notification is-success is-light">
+            {{ t('contact.success') }}
+          </p>
+          <p v-if="error" role="alert" class="notification is-danger is-light">
+            {{ t(error, { minutes: retryMinutes }) }}
+          </p>
           <form :aria-busy="sending" @submit.prevent="sendMessage">
             <fieldset :disabled="sending">
               <legend class="is-sr-only">{{ t('contact.send') }}</legend>
               <div class="contact-honeypot" aria-hidden="true" inert>
                 <label for="contact-website">{{ t('contact.honeypot') }}</label>
-                <input id="contact-website" v-model="form.website" name="website" type="text" tabindex="-1" autocomplete="off" maxlength="200" />
+                <input
+                  id="contact-website"
+                  v-model="form.website"
+                  name="website"
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="off"
+                  maxlength="200"
+                />
               </div>
               <div class="field">
                 <label class="label" for="contact-name">{{ t('contact.name') }}</label>
-                <div class="control"><input id="contact-name" v-model="form.name" :aria-invalid="errors.name ? true : undefined" :aria-describedby="errors.name ? 'name-error' : undefined" maxlength="100" name="name" class="input" type="text" autocomplete="name" required /></div>
+                <div class="control">
+                  <input
+                    id="contact-name"
+                    v-model="form.name"
+                    :aria-invalid="errors.name ? true : undefined"
+                    :aria-describedby="errors.name ? 'name-error' : undefined"
+                    maxlength="100"
+                    name="name"
+                    class="input"
+                    type="text"
+                    autocomplete="name"
+                    required
+                  />
+                </div>
                 <p v-if="errors.name" id="name-error" class="help is-danger">{{ errors.name }}</p>
               </div>
               <div class="field">
                 <label class="label" for="contact-email">{{ t('contact.email') }}</label>
-                <div class="control"><input id="contact-email" v-model="form.email" :aria-invalid="errors.email ? true : undefined" :aria-describedby="errors.email ? 'email-error' : undefined" maxlength="254" name="email" class="input" type="email" autocomplete="email" required /></div>
-                <p v-if="errors.email" id="email-error" class="help is-danger">{{ errors.email }}</p>
+                <div class="control">
+                  <input
+                    id="contact-email"
+                    v-model="form.email"
+                    :aria-invalid="errors.email ? true : undefined"
+                    :aria-describedby="errors.email ? 'email-error' : undefined"
+                    maxlength="254"
+                    name="email"
+                    class="input"
+                    type="email"
+                    autocomplete="email"
+                    required
+                  />
+                </div>
+                <p v-if="errors.email" id="email-error" class="help is-danger">
+                  {{ errors.email }}
+                </p>
               </div>
               <div class="field">
                 <label class="label" for="contact-message">{{ t('contact.message') }}</label>
-                <div class="control"><textarea id="contact-message" v-model="form.message" :aria-invalid="errors.message ? true : undefined" :aria-describedby="errors.message ? 'message-error' : undefined" maxlength="5000" name="message" class="textarea" rows="6" required></textarea></div>
-                <p v-if="errors.message" id="message-error" class="help is-danger">{{ errors.message }}</p>
+                <div class="control">
+                  <textarea
+                    id="contact-message"
+                    v-model="form.message"
+                    :aria-invalid="errors.message ? true : undefined"
+                    :aria-describedby="errors.message ? 'message-error' : undefined"
+                    maxlength="5000"
+                    name="message"
+                    class="textarea"
+                    rows="6"
+                    required
+                  ></textarea>
+                </div>
+                <p v-if="errors.message" id="message-error" class="help is-danger">
+                  {{ errors.message }}
+                </p>
               </div>
               <ContactCaptcha ref="captcha" @token="captchaToken = $event" />
               <p v-if="errors.captchaToken" class="help is-danger">{{ errors.captchaToken }}</p>
-              <button type="submit" class="button is-primary mt-4" :disabled="sending || !captchaToken" :class="{ 'is-loading': sending }">{{ t(sending ? 'contact.sending' : 'contact.submit') }} <IconMail :size="20" class="ml-2" aria-hidden="true" /></button>
+              <button
+                type="submit"
+                class="button is-primary mt-4"
+                :disabled="sending || !captchaToken"
+                :class="{ 'is-loading': sending }"
+              >
+                {{ t(sending ? 'contact.sending' : 'contact.submit') }}
+                <IconMail :size="20" class="ml-2" aria-hidden="true" />
+              </button>
             </fieldset>
           </form>
         </div>
         <aside class="column">
           <h2 class="title is-4">{{ t('contact.elsewhere') }}</h2>
           <p class="mb-4">{{ t('contact.details') }}</p>
-          <p class="is-flex is-align-items-center mb-3"><IconMail :size="20" class="mr-2" aria-hidden="true" /> {{ t('common.emailSoon') }}</p>
-          <p class="is-flex is-align-items-center"><IconBrandLinkedin :size="20" class="mr-2" aria-hidden="true" /> {{ t('common.linkedinSoon') }}</p>
+          <p class="is-flex is-align-items-center mb-3">
+            <IconMail :size="20" class="mr-2" aria-hidden="true" /> {{ t('common.emailSoon') }}
+          </p>
+          <p class="is-flex is-align-items-center">
+            <IconBrandLinkedin :size="20" class="mr-2" aria-hidden="true" />
+            {{ t('common.linkedinSoon') }}
+          </p>
         </aside>
       </div>
     </div>

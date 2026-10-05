@@ -18,12 +18,19 @@ const { t } = useI18n({ useScope: 'global' })
           <p>{{ t('about.foundation') }}</p>
           <h2 class="title is-3">{{ t('about.workHeading') }}</h2>
           <p>{{ t('about.work') }}</p>
-          <RouterLink :to="{ name: 'projects' }" class="button is-primary">{{ t('common.work') }} <IconArrowUpRight :size="20" class="ml-2" aria-hidden="true" /></RouterLink>
+          <RouterLink :to="{ name: 'projects' }" class="button is-primary"
+            >{{ t('common.work') }} <IconArrowUpRight :size="20" class="ml-2" aria-hidden="true"
+          /></RouterLink>
         </div>
         <aside class="column">
           <p class="eyebrow mb-4">{{ t('common.territory') }}</p>
           <div class="tags">
-            <span v-for="skill in ['PHP', 'Laravel', 'REST APIs', 'SQL', 'Redis', 'GitLab CI/CD']" :key="skill" class="tag is-light">{{ skill }}</span>
+            <span
+              v-for="skill in ['PHP', 'Laravel', 'REST APIs', 'SQL', 'Redis', 'GitLab CI/CD']"
+              :key="skill"
+              class="tag is-light"
+              >{{ skill }}</span
+            >
           </div>
         </aside>
       </div>

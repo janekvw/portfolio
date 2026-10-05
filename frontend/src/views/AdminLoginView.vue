@@ -26,7 +26,9 @@ async function login() {
   } catch (failure) {
     error.value = failure.status === 401 ? 'admin.invalidLogin' : adminErrorKey(failure)
     password.value = ''
-  } finally { sending.value = false }
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 
@@ -41,13 +43,36 @@ async function login() {
         <p v-if="error" class="notification is-danger is-light" role="alert">{{ t(error) }}</p>
         <div class="field">
           <label class="label" for="admin-username">{{ t('admin.username') }}</label>
-          <div class="control"><input id="admin-username" v-model="username" class="input" autocomplete="username" required :disabled="sending" /></div>
+          <div class="control">
+            <input
+              id="admin-username"
+              v-model="username"
+              class="input"
+              autocomplete="username"
+              required
+              :disabled="sending"
+            />
+          </div>
         </div>
         <div class="field mb-5">
           <label class="label" for="admin-password">{{ t('admin.password') }}</label>
-          <div class="control"><input id="admin-password" v-model="password" class="input" type="password" autocomplete="current-password" required :disabled="sending" /></div>
+          <div class="control">
+            <input
+              id="admin-password"
+              v-model="password"
+              class="input"
+              type="password"
+              autocomplete="current-password"
+              required
+              :disabled="sending"
+            />
+          </div>
         </div>
-        <button class="button is-primary is-fullwidth" :class="{ 'is-loading': sending }" :disabled="sending">
+        <button
+          class="button is-primary is-fullwidth"
+          :class="{ 'is-loading': sending }"
+          :disabled="sending"
+        >
           {{ t('admin.login') }} <IconArrowRight :size="18" class="ml-2" aria-hidden="true" />
         </button>
       </form>

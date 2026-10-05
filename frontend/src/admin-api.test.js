@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { adminRequest, adminSession, adminErrorKey } from './admin-api.js'
 
 const originalFetch = globalThis.fetch
-afterEach(() => { globalThis.fetch = originalFetch })
+afterEach(() => {
+  globalThis.fetch = originalFetch
+})
 
 test('proxy failures during CSRF loading retain their status and prevent writes', async () => {
   const requests = []
@@ -11,7 +13,7 @@ test('proxy failures during CSRF loading retain their status and prevent writes'
     requests.push(url)
     return new Response('', { status: 502 })
   }
-  await assert.rejects(adminRequest('login', { method: 'POST' }), error => {
+  await assert.rejects(adminRequest('login', { method: 'POST' }), (error) => {
     assert.equal(error.status, 502)
     assert.equal(adminErrorKey(error), 'admin.unavailable')
     return true
@@ -20,18 +22,21 @@ test('proxy failures during CSRF loading retain their status and prevent writes'
 })
 
 test('HTML responses from an unavailable API do not get treated as JSON', async () => {
-  globalThis.fetch = async () => new Response('<html>Website</html>', {
-    headers: { 'Content-Type': 'text/html' },
-  })
-  await assert.rejects(adminRequest('projects'), error => {
+  globalThis.fetch = async () =>
+    new Response('<html>Website</html>', {
+      headers: { 'Content-Type': 'text/html' },
+    })
+  await assert.rejects(adminRequest('projects'), (error) => {
     assert.equal(adminErrorKey(error), 'admin.apiUnavailable')
     return true
   })
 })
 
 test('network failures display a connection message', async () => {
-  globalThis.fetch = async () => { throw new TypeError('Failed to fetch') }
-  await assert.rejects(adminRequest('projects'), error => {
+  globalThis.fetch = async () => {
+    throw new TypeError('Failed to fetch')
+  }
+  await assert.rejects(adminRequest('projects'), (error) => {
     assert.equal(adminErrorKey(error), 'admin.unavailable')
     return true
   })

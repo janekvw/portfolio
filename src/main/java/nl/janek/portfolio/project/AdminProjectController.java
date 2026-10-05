@@ -1,9 +1,11 @@
 package nl.janek.portfolio.project;
 
-import java.util.List;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import jakarta.validation.Valid;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import nl.janek.portfolio.media.MediaImage;
+import nl.janek.portfolio.media.MediaImageRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -13,43 +15,72 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/admin/projects")
 public class AdminProjectController {
-    private final ProjectRepository projects;
+  private final ProjectRepository projects;
+  private final MediaImageRepository images;
 
-    public AdminProjectController(ProjectRepository projects) { this.projects = projects; }
+  public AdminProjectController(ProjectRepository projects, MediaImageRepository images) {
+    this.projects = projects;
+    this.images = images;
+  }
 
-    @GetMapping
-    public List<ProjectEntity> index() { return projects.findAll(Sort.by("id")); }
+  @GetMapping
+  public List<ProjectEntity> index() {
+    return projects.findAll(Sort.by("id"));
+  }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ProjectEntity create(@Valid @RequestBody ProjectEditRequest request) {
-        var project = new ProjectEntity(request.title(), request.description(), request.technologies());
-        project.update(request);
-        return projects.saveAndFlush(project);
-    }
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  public ProjectEntity create(@Valid @RequestBody ProjectEditRequest request) {
+    var project = new ProjectEntity(request.title(), request.description(), request.technologies());
+    project.update(request);
+    project.setImages(resolveImages(request));
+    return projects.saveAndFlush(project);
+  }
 
-    @PutMapping("/{id}")
-    public ProjectEntity update(@PathVariable long id, @Valid @RequestBody ProjectEditRequest request) {
-        var project = find(id);
-        project.update(request);
-        return projects.saveAndFlush(project);
-    }
+  @PutMapping("/{id}")
+  public ProjectEntity update(
+      @PathVariable long id, @Valid @RequestBody ProjectEditRequest request) {
+    var project = find(id);
+    project.update(request);
+    project.setImages(resolveImages(request));
+    return projects.saveAndFlush(project);
+  }
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable long id) { projects.delete(find(id)); }
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void delete(@PathVariable long id) {
+    projects.delete(find(id));
+  }
 
-    private ProjectEntity find(long id) {
-        return projects.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
-    }
+  private ProjectEntity find(long id) {
+    return projects
+        .findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
+  }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, Object> invalidFields(MethodArgumentNotValidException exception) {
-        Map<String, String> errors = new LinkedHashMap<>();
-        exception.getBindingResult().getFieldErrors().forEach(error ->
-                errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
-        return Map.of("errors", errors);
-    }
+  private List<MediaImage> resolveImages(ProjectEditRequest request) {
+    if (request.imageIds() == null) return List.of();
+    if (request.imageIds().stream().distinct().count() != request.imageIds().size())
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select each image once.");
+    return request.imageIds().stream()
+        .map(
+            id ->
+                images
+                    .findById(id)
+                    .orElseThrow(
+                        () ->
+                            new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image not found")))
+        .toList();
+  }
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  public Map<String, Object> invalidFields(MethodArgumentNotValidException exception) {
+    Map<String, String> errors = new LinkedHashMap<>();
+    exception
+        .getBindingResult()
+        .getFieldErrors()
+        .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+    return Map.of("errors", errors);
+  }
 }

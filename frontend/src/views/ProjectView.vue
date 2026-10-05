@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { IconArrowLeft } from '@tabler/icons-vue'
+import ResponsiveImage from '../components/ResponsiveImage.vue'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 
@@ -48,9 +49,15 @@ async function loadProject() {
   }
 }
 
-watch(locale, () => {
-  document.title = project.value ? `${project.value.title} | Janek` : t(notFound.value ? 'titles.projectMissing' : 'titles.project')
-}, { flush: 'post' })
+watch(
+  locale,
+  () => {
+    document.title = project.value
+      ? `${project.value.title} | Janek`
+      : t(notFound.value ? 'titles.projectMissing' : 'titles.project')
+  },
+  { flush: 'post' },
+)
 
 // Vue reuses this component when only the URL's project ID changes.
 watch([() => route.params.id, locale], loadProject, { immediate: true })
@@ -85,6 +92,12 @@ onUnmounted(() => request?.abort())
           </li>
         </ul>
         <p class="is-size-5 project-description">{{ project.description }}</p>
+        <section v-if="project.images?.length" class="mt-6" :aria-label="t('media.gallery')">
+          <figure v-for="(image, index) in project.images" :key="image.id" class="mb-5">
+            <ResponsiveImage :image="image" :eager="index === 0" class="project-image" />
+            <figcaption class="is-size-7 mt-2">{{ image.alt }}</figcaption>
+          </figure>
+        </section>
 
         <section v-if="project.challenge?.trim()" class="mt-6" aria-labelledby="challenge-heading">
           <h2 id="challenge-heading" class="title is-3">{{ t('project.challenge') }}</h2>
@@ -104,6 +117,10 @@ onUnmounted(() => request?.abort())
 </template>
 
 <style scoped>
-.project-detail { overflow-wrap: anywhere; }
-.project-description { white-space: pre-line; }
+.project-detail {
+  overflow-wrap: anywhere;
+}
+.project-description {
+  white-space: pre-line;
+}
 </style>

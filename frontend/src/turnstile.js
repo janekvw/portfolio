@@ -16,7 +16,8 @@ export function loadTurnstile() {
         clearTimeout(timer)
         resolve(window.turnstile)
       }
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=contactTurnstileReady'
+      script.src =
+        'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=contactTurnstileReady'
       script.async = true
       script.onerror = fail
       document.head.appendChild(script)

@@ -1,6 +1,8 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 
+defineOptions({ name: 'SiteStarfield' })
+
 const canvas = ref(null)
 let cleanup
 
@@ -22,7 +24,13 @@ onMounted(() => {
   const homepage = element.closest('.home-page')
   const hero = homepage.querySelector('.home-hero')
   const pointer = { x: 0, y: 0, id: null, strength: 0, hovering: false }
-  const birdFormation = [[0, 0], [-25, -14], [-25, 14], [-50, -28], [-50, 28]]
+  const birdFormation = [
+    [0, 0],
+    [-25, -14],
+    [-25, 14],
+    [-50, -28],
+    [-50, 28],
+  ]
   const fogLayer = document.createElement('canvas')
   const fogContext = fogLayer.getContext('2d')
   // A continuous, softly varying density field creates mist rather than dots.
@@ -47,11 +55,10 @@ onMounted(() => {
   const mist = dustContext.createImageData(640, 240)
   for (let y = 0; y < 240; y++) {
     for (let x = 0; x < 640; x++) {
-      const density = noise(x / 100, y / 80) * 0.65
-        + noise(x / 42, y / 34) * 0.25 + noise(x / 21, y / 17) * 0.1
+      const density =
+        noise(x / 100, y / 80) * 0.65 + noise(x / 42, y / 34) * 0.25 + noise(x / 21, y / 17) * 0.1
       const center = 120 + Math.sin(x / 130) * 22
-      const envelope = Math.sin(x / 640 * Math.PI) ** 1.2
-        * Math.exp(-(((y - center) / 76) ** 4))
+      const envelope = Math.sin((x / 640) * Math.PI) ** 1.2 * Math.exp(-(((y - center) / 76) ** 4))
       const index = (y * 640 + x) * 4
       mist.data[index] = 234 + density * 20
       mist.data[index + 1] = 243 + density * 10
@@ -87,10 +94,15 @@ onMounted(() => {
     drawBirds()
     for (const veil of dustVeils) {
       const veilWidth = Math.min(1000, Math.max(450, width * 0.65)) * veil.scale
-      const veilHeight = veilWidth * 300 / 640
-      const x = ((veil.start * (width + veilWidth) + elapsed * veil.speed) % (width + veilWidth)) - veilWidth
+      const veilHeight = (veilWidth * 300) / 640
+      const x =
+        ((veil.start * (width + veilWidth) + elapsed * veil.speed) % (width + veilWidth)) -
+        veilWidth
       const y = height * veil.y - veilHeight * 0.35
-      const proximity = Math.max(0, 1 - Math.hypot(pointer.x - (x + veilWidth / 2), pointer.y - (y + veilHeight / 2)) / 500)
+      const proximity = Math.max(
+        0,
+        1 - Math.hypot(pointer.x - (x + veilWidth / 2), pointer.y - (y + veilHeight / 2)) / 500,
+      )
       const breeze = proximity * pointer.strength * 140
       fogContext.globalAlpha = veil.opacity
       fogContext.drawImage(dustImage, x + breeze, y - breeze * 0.3, veilWidth, veilHeight)
@@ -98,7 +110,14 @@ onMounted(() => {
     fogContext.globalAlpha = 1
     if (pointer.strength > 0.01) {
       const radius = 160 + pointer.strength * 200
-      const clearing = fogContext.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, radius)
+      const clearing = fogContext.createRadialGradient(
+        pointer.x,
+        pointer.y,
+        0,
+        pointer.x,
+        pointer.y,
+        radius,
+      )
       clearing.addColorStop(0, `rgba(0,0,0,${Math.min(1, pointer.strength * 1.8)})`)
       clearing.addColorStop(0.55, `rgba(0,0,0,${Math.min(1, pointer.strength * 1.5)})`)
       clearing.addColorStop(1, 'rgba(0,0,0,0)')
@@ -113,7 +132,7 @@ onMounted(() => {
   function drawPlane() {
     if (motion.matches) return
     // A rare crossing, with a trail that remains briefly after the plane leaves.
-    const time = elapsed % 85 - 10
+    const time = (elapsed % 85) - 10
     const duration = Math.max(18, width / 65)
     if (time < 0 || time > duration + 7) return
     const skyTop = hero.getBoundingClientRect().top - element.getBoundingClientRect().top
@@ -123,16 +142,22 @@ onMounted(() => {
     const loopStart = duration * 0.42
     const loopDuration = 4
     const radius = Math.min(32, width * 0.06)
-    const straight = t => ({ x: -50 + t * speed, y: skyTop + 90 + Math.min(100, height * 0.1) - t * speed * 0.07, angle: -0.07 })
-    const position = t => {
+    const straight = (t) => ({
+      x: -50 + t * speed,
+      y: skyTop + 90 + Math.min(100, height * 0.1) - t * speed * 0.07,
+      angle: -0.07,
+    })
+    const position = (t) => {
       if (!loops || t <= loopStart) return straight(t)
       const entry = straight(loopStart)
       if (t >= loopStart + loopDuration) {
         // Catch up smoothly after the loop so the crossing still finishes on time.
         const remaining = duration - loopStart - loopDuration
-        return straight(loopStart + (t - loopStart - loopDuration) * (duration - loopStart) / remaining)
+        return straight(
+          loopStart + ((t - loopStart - loopDuration) * (duration - loopStart)) / remaining,
+        )
       }
-      const turn = (t - loopStart) / loopDuration * Math.PI * 2
+      const turn = ((t - loopStart) / loopDuration) * Math.PI * 2
       const localX = radius * Math.sin(turn)
       const localY = radius * (Math.cos(turn) - 1)
       return {
@@ -158,7 +183,7 @@ onMounted(() => {
       context.moveTo(oldest.x, oldest.y)
       const steps = Math.ceil((trailEnd - trailStart) / 0.035)
       for (let step = 1; step <= steps; step++) {
-        const point = position(trailStart + (trailEnd - trailStart) * step / steps)
+        const point = position(trailStart + ((trailEnd - trailStart) * step) / steps)
         context.lineTo(point.x, point.y)
       }
       context.strokeStyle = trail
@@ -226,7 +251,7 @@ onMounted(() => {
     const cycle = elapsed % 38
     const flightDuration = Math.max(14, width / 75)
     if (cycle <= flightDuration) {
-      const leadX = -30 + (width + 130) * cycle / flightDuration
+      const leadX = -30 + ((width + 130) * cycle) / flightDuration
       const leadY = skyTop + Math.min(160, hero.offsetHeight * 0.18) + Math.sin(cycle * 0.35) * 9
       birdFormation.forEach(([x, y], index) => bird(leadX + x, leadY + y, -index * 0.7))
     }
@@ -241,8 +266,11 @@ onMounted(() => {
       if (time > flight.duration) return
       const progress = time / flight.duration
       const x = -25 + (width + 50) * (flight.reverse ? 1 - progress : progress)
-      const y = skyTop + 30 + skyHeight * (flight.startY + (flight.endY - flight.startY) * progress)
-        + Math.sin(time * 0.6 + index) * 12
+      const y =
+        skyTop +
+        30 +
+        skyHeight * (flight.startY + (flight.endY - flight.startY) * progress) +
+        Math.sin(time * 0.6 + index) * 12
       bird(x, y, index * 2, 0.75, flight.reverse ? -0.18 : 0.15)
     })
     context.restore()
@@ -255,8 +283,11 @@ onMounted(() => {
     pointer.x = event.clientX - bounds.left
     pointer.y = event.clientY - bounds.top
     const heroBounds = hero.getBoundingClientRect()
-    pointer.hovering = pointer.x >= 0 && pointer.x <= width
-      && event.clientY >= Math.max(0, heroBounds.top) && event.clientY <= heroBounds.bottom
+    pointer.hovering =
+      pointer.x >= 0 &&
+      pointer.x <= width &&
+      event.clientY >= Math.max(0, heroBounds.top) &&
+      event.clientY <= heroBounds.bottom
     if (!pointer.hovering && document.documentElement.dataset.theme === 'light') releasePointer()
     if (pointer.x < 0 || pointer.x > width || pointer.y < 0 || pointer.y > height) releasePointer()
   }
@@ -264,14 +295,22 @@ onMounted(() => {
   function pressPointer(event) {
     if (motion.matches || event.pointerType !== 'mouse' || event.button !== 0) return
     // Keep controls and text selection independent of the decorative effect.
-    if (event.target.closest('a, button, input, textarea, select, p, h1, h2, h3, [contenteditable]')) return
+    if (
+      event.target.closest('a, button, input, textarea, select, p, h1, h2, h3, [contenteditable]')
+    )
+      return
     pointer.id = event.pointerId
     movePointer(event)
     event.preventDefault()
   }
 
-  function releasePointer() { pointer.id = null }
-  function leavePointer() { releasePointer(); pointer.hovering = false }
+  function releasePointer() {
+    pointer.id = null
+  }
+  function leavePointer() {
+    releasePointer()
+    pointer.hovering = false
+  }
   function handleScroll() {
     leavePointer()
     if (motion.matches) draw(0)
@@ -288,7 +327,7 @@ onMounted(() => {
     fogLayer.width = Math.round(width)
     fogLayer.height = Math.round(height)
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
-    stars = Array.from({ length: Math.min(100, Math.round(width * height / 6500)) }, () => ({
+    stars = Array.from({ length: Math.min(100, Math.round((width * height) / 6500)) }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       radius: 0.6 + Math.random() * 1.1,
@@ -304,17 +343,29 @@ onMounted(() => {
     context.clearRect(0, 0, width, height)
     const light = document.documentElement.dataset.theme === 'light'
     const color = light ? '100,139,166' : '190,221,240'
-    const targetStrength = pointer.id !== null ? 1 : (light && pointer.hovering ? 0.8 : 0)
+    const targetStrength = pointer.id !== null ? 1 : light && pointer.hovering ? 0.8 : 0
     pointer.strength += (targetStrength - pointer.strength) * (1 - Math.exp(-delta * 7))
     if (light) drawDaylight()
     if (pointer.strength > 0.01) {
       const glowRadius = light ? 260 : 190
-      const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, glowRadius)
+      const glow = context.createRadialGradient(
+        pointer.x,
+        pointer.y,
+        0,
+        pointer.x,
+        pointer.y,
+        glowRadius,
+      )
       const glowColor = light ? '91,168,223' : color
       glow.addColorStop(0, `rgba(${glowColor},${pointer.strength * (light ? 0.48 : 0.12)})`)
       glow.addColorStop(1, `rgba(${glowColor},0)`)
       context.fillStyle = glow
-      context.fillRect(pointer.x - glowRadius, pointer.y - glowRadius, glowRadius * 2, glowRadius * 2)
+      context.fillRect(
+        pointer.x - glowRadius,
+        pointer.y - glowRadius,
+        glowRadius * 2,
+        glowRadius * 2,
+      )
     }
     for (const star of light ? [] : stars) {
       const dx = pointer.x - star.x
@@ -322,8 +373,8 @@ onMounted(() => {
       const distance = Math.hypot(dx, dy)
       const force = Math.max(0, 1 - distance / 260) * pointer.strength * 190
       const divisor = Math.max(distance, 24)
-      star.vx += (light ? -dx : dx * 0.65 - dy) / divisor * force * delta
-      star.vy += (light ? -dy : dy * 0.65 + dx) / divisor * force * delta
+      star.vx += ((light ? -dx : dx * 0.65 - dy) / divisor) * force * delta
+      star.vy += ((light ? -dy : dy * 0.65 + dx) / divisor) * force * delta
       star.vx *= Math.exp(-delta * 2)
       star.vy *= Math.exp(-delta * 2)
       star.x = (star.x + delta * (star.speed + star.vx) + width) % width
@@ -414,7 +465,10 @@ onMounted(() => {
   resizeObserver.observe(element)
   heroObserver.observe(hero)
   visibilityObserver.observe(element)
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  })
   motion.addEventListener('change', updatePlayback)
   document.addEventListener('visibilitychange', updatePlayback)
   homepage.addEventListener('pointerdown', pressPointer)
@@ -455,6 +509,16 @@ onUnmounted(() => cleanup?.())
 
 <style scoped>
 /* The layer spans the page; the drawing buffer stays only one viewport tall. */
-.starfield-layer { position: absolute; inset: 0; pointer-events: none; }
-.starfield { position: sticky; top: 0; display: block; width: 100%; height: 100vh; }
+.starfield-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.starfield {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+}
 </style>
