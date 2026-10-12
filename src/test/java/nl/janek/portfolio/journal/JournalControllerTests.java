@@ -21,15 +21,30 @@ import org.springframework.test.web.servlet.MockMvc;
 class JournalControllerTests {
   @Autowired MockMvc mvc;
   @MockitoBean JournalRepository entries;
+  @MockitoBean JournalRevisionRepository revisions;
+  @MockitoBean nl.janek.portfolio.media.MediaImageRepository images;
 
   @Test
   void publicListIsPaginatedAndOmitsArticleBodies() throws Exception {
     var entry = mock(JournalEntry.class);
+    when(entry.getPublishedRevisionId()).thenReturn(null);
     when(entry.getId()).thenReturn(1L);
     when(entry.getSlug()).thenReturn("learning-spring");
     when(entry.getTitle()).thenReturn("Learning Spring");
     when(entry.getSummary()).thenReturn("Introduction");
     when(entry.getPublishedAt()).thenReturn(Instant.EPOCH);
+    when(entry.snapshot())
+        .thenReturn(
+            new JournalEditRequest(
+                "learning-spring",
+                "Learning Spring",
+                "Introduction",
+                "Body",
+                null,
+                null,
+                null,
+                null,
+                false));
     when(entries.findByPublishedTrue(any())).thenReturn(new PageImpl<>(List.of(entry)));
     mvc.perform(get("/api/journal"))
         .andExpect(status().isOk())
@@ -52,6 +67,7 @@ class JournalControllerTests {
   @Test
   void choosesDutchContentWithEnglishFallback() throws Exception {
     var entry = mock(JournalEntry.class);
+    when(entry.getPublishedRevisionId()).thenReturn(null);
     when(entry.getId()).thenReturn(1L);
     when(entry.getSlug()).thenReturn("learning-spring");
     when(entry.getTitle()).thenReturn("Learning Spring");
@@ -59,6 +75,18 @@ class JournalControllerTests {
     when(entry.getSummary()).thenReturn("English fallback");
     when(entry.getBody()).thenReturn("## English body");
     when(entry.getBodyNl()).thenReturn("## Nederlands verhaal");
+    when(entry.snapshot())
+        .thenReturn(
+            new JournalEditRequest(
+                "learning-spring",
+                "Learning Spring",
+                "English fallback",
+                "## English body",
+                "Spring leren",
+                null,
+                "## Nederlands verhaal",
+                null,
+                false));
     when(entries.findBySlugAndPublishedTrue("learning-spring")).thenReturn(Optional.of(entry));
     mvc.perform(get("/api/journal/learning-spring").header("Accept-Language", "nl"))
         .andExpect(status().isOk())

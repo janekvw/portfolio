@@ -46,6 +46,15 @@ public class JournalEntry {
   @Column(nullable = false)
   private Instant updatedAt;
 
+  @Version private long version;
+
+  @Column(unique = true, length = 160)
+  private String liveSlug;
+
+  private Long publishedRevisionId;
+  private Long scheduledRevisionId;
+  private Instant scheduledAt;
+
   public JournalEntry() {}
 
   public void update(JournalEditRequest request, MediaImage cover) {
@@ -57,8 +66,7 @@ public class JournalEntry {
     summaryNl = normalize(request.summaryNl());
     bodyNl = normalize(request.bodyNl());
     this.cover = cover;
-    if (request.published() && !published) publishedAt = Instant.now();
-    published = request.published();
+    updatedAt = Instant.now();
   }
 
   private String normalize(String value) {
@@ -126,5 +134,65 @@ public class JournalEntry {
 
   public Instant getUpdatedAt() {
     return updatedAt;
+  }
+
+  public long getVersion() {
+    return version;
+  }
+
+  public String getLiveSlug() {
+    return liveSlug;
+  }
+
+  public Long getPublishedRevisionId() {
+    return publishedRevisionId;
+  }
+
+  public Long getScheduledRevisionId() {
+    return scheduledRevisionId;
+  }
+
+  public Instant getScheduledAt() {
+    return scheduledAt;
+  }
+
+  public JournalEditRequest snapshot() {
+    return new JournalEditRequest(
+        slug,
+        title,
+        summary,
+        body,
+        titleNl,
+        summaryNl,
+        bodyNl,
+        cover == null ? null : cover.getId(),
+        false);
+  }
+
+  void publish(JournalRevision revision, Instant now) {
+    if (!published) publishedAt = now;
+    published = true;
+    liveSlug = revision.content().slug();
+    publishedRevisionId = revision.getId();
+    cancelSchedule();
+    updatedAt = now;
+  }
+
+  void schedule(JournalRevision revision, Instant at) {
+    scheduledRevisionId = revision.getId();
+    scheduledAt = at;
+    updatedAt = Instant.now();
+  }
+
+  void cancelSchedule() {
+    scheduledRevisionId = null;
+    scheduledAt = null;
+    updatedAt = Instant.now();
+  }
+
+  void unpublish() {
+    published = false;
+    liveSlug = null;
+    cancelSchedule();
   }
 }

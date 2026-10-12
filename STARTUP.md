@@ -116,13 +116,18 @@ Open http://localhost:5173/admin and sign in. You can create, edit, and delete
 projects, including English and Dutch introductions, case studies, and image
 galleries. Saving projects updates the public website immediately. Use the
 Journal section at `/admin/journal` to write English/Dutch entries with a cover
-image and Markdown. Journal entries can be saved as private drafts or published.
+image and the free Tiptap visual editor (no license key required). The journal
+workspace is wider and supports private drafts, revision history, restoration,
+and scheduled publishing. Saving a draft does not update the live story; use
+**Publish now** explicitly. See [CONTENT.md](CONTENT.md) for the workflow.
 
 Images are stored in `uploads/` in the project root; descriptions and associations
 are stored in PostgreSQL. Keep both when making backups. Set
 `MEDIA_STORAGE_DIRECTORY` to use another storage location. Restart Spring after
-this update to apply migration V5, and run `npm ci` in `frontend/` for the new
-Markdown and Sass dependencies before restarting Vite.
+this update to apply migration V6 (which preserves existing journal content),
+and run `npm ci` in `frontend/` to install the editor dependencies before
+restarting Vite. The backend must stay running for scheduled publication; it
+checks for due stories every 30 seconds.
 
 The account is configured through environment variables and its password is
 hashed in memory at startup. No password is stored in the repository or database.

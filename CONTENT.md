@@ -36,7 +36,14 @@ Open `/admin/journal` and choose **New entry**. Enter a unique URL name such as
 versions in the language tab; missing Dutch fields fall back to English per field.
 Optionally upload or select one cover image.
 
-Stories use Markdown. For example:
+The wider journal workspace uses Tiptap, a free MIT-licensed visual editor. No
+license key, cloud account, or paid extension is required. Use the toolbar for
+headings, bold/italic, lists, links, quotes, code blocks, undo/redo, and images.
+**Image** opens the existing upload/library picker; **Insert selected image**
+places it at the cursor. English and Dutch stories have separate editors.
+
+The stored format remains Markdown. **Markdown source** lets you edit it directly
+or preserve syntax outside the visual editor's supported features. For example:
 
 ````markdown
 ## What I learned
@@ -61,11 +68,30 @@ the upload/library API responses. Inline images use responsive variants and lazy
 loading; their metadata is fetched in one bounded batch before rendering the body.
 The development sample at `/journal/the-long-way-home` demonstrates this syntax.
 
-Leave **Publish on the website** unchecked to save a private draft. Check it and
-save to publish at `/journal/learning-spring`. Unchecking and saving hides the entry
-again. Editing an already published entry takes effect when saved. Changing the
-URL name changes its address without creating a redirect. Publishing after an
-unpublish sets a new publication date.
+**Save draft** creates a private revision. If the story is already published, its
+live version stays unchanged. **Publish now** saves and publishes the current
+content, including both languages and the cover. Publishing a changed URL name
+changes the public address; no redirect is created. **Unpublish** hides the story
+and cancels any schedule. Publishing after an unpublish sets a new publication date.
+
+**Revision history** lists twenty saved versions per page, with author and date.
+Choose one to compare it with the current draft. Green additions are in the
+current draft; red removals are in the selected revision. **Restore as draft**
+creates a new revision rather than rewriting history. The live and scheduled
+versions remain unchanged until you explicitly publish or replace the schedule.
+
+Choose a future local date/time and use **Save and schedule** to publish a fixed
+snapshot later. Later draft edits do not change that snapshot. **Cancel schedule**
+leaves any live story unchanged. The backend checks PostgreSQL every 30 seconds,
+processing up to twenty due entries per tick. It must be running to publish; overdue
+entries are picked up after restart. Publication may take longer with a backlog.
+A public URL conflict keeps a schedule pending until you choose an available URL
+and replace the schedule or cancel it.
+
+Every mutation includes the version loaded by the editor. If another tab or the
+publisher changes the entry, saving returns a conflict and preserves your text.
+Copy your unsaved changes, reopen the entry, then apply them to the latest version.
+This prevents one editor silently overwriting another.
 
 The public journal loads six summaries per page, then fetches an article body
 when opened. The editor lists twenty entries per page; the image library lists
@@ -79,7 +105,7 @@ twenty-four. This keeps responses bounded as content grows.
   The first cover on listing/detail pages loads eagerly with high priority so
   lazy loading does not delay the most visible image.
 - Image width and height reserve space before loading to reduce layout shifts.
-- Vue Router imports pages on demand. CMS, image picker, and Markdown code are
+- Vue Router imports pages on demand. CMS, rich editor, revision comparison, image picker, and Markdown code are
   separate chunks, so homepage visitors do not download the editor.
 - Image responses have a one-year public immutable cache lifetime. Uploads get
   new UUID URLs, so replacing an image does not reuse stale cached bytes.

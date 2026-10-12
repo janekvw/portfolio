@@ -26,10 +26,13 @@ import org.springframework.stereotype.Component;
 public class DevelopmentJournalSeeder implements CommandLineRunner {
   private final JournalRepository entries;
   private final ImageStorage storage;
+  private final JournalWorkflow workflow;
 
-  public DevelopmentJournalSeeder(JournalRepository entries, ImageStorage storage) {
+  public DevelopmentJournalSeeder(
+      JournalRepository entries, ImageStorage storage, JournalWorkflow workflow) {
     this.entries = entries;
     this.storage = storage;
+    this.workflow = workflow;
   }
 
   @Override
@@ -72,8 +75,8 @@ public class DevelopmentJournalSeeder implements CommandLineRunner {
             .getContentAsString(StandardCharsets.UTF_8);
     for (int index = 1; index < images.size(); index++)
       body = body.replace("${image" + index + "}", images.get(index).getUrl());
-    var entry = new JournalEntry();
-    entry.update(
+    workflow.save(
+        null,
         new JournalEditRequest(
             "the-long-way-home",
             "The long way home: a journal for testing performance",
@@ -84,8 +87,7 @@ public class DevelopmentJournalSeeder implements CommandLineRunner {
             null,
             images.getFirst().getId(),
             true),
-        images.getFirst());
-    entries.saveAndFlush(entry);
+        "development");
   }
 
   static byte[] illustration(int index, String label) throws Exception {

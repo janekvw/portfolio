@@ -3,7 +3,13 @@ package nl.janek.portfolio.journal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import nl.janek.portfolio.media.ImageResponse;
+import nl.janek.portfolio.media.MediaImage;
+import nl.janek.portfolio.media.MediaImageRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -14,9 +20,14 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/journal")
 public class JournalController {
   private final JournalRepository entries;
+  private final JournalRevisionRepository revisions;
+  private final MediaImageRepository images;
 
-  public JournalController(JournalRepository entries) {
+  public JournalController(
+      JournalRepository entries, JournalRevisionRepository revisions, MediaImageRepository images) {
     this.entries = entries;
+    this.revisions = revisions;
+    this.images = images;
   }
 
   @GetMapping
@@ -29,8 +40,37 @@ public class JournalController {
     var result =
         entries.findByPublishedTrue(
             PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "publishedAt", "id")));
+    var snapshots =
+        revisions
+            .findAllById(
+                result.getContent().stream()
+                    .map(JournalEntry::getPublishedRevisionId)
+                    .filter(Objects::nonNull)
+                    .toList())
+            .stream()
+            .collect(Collectors.toMap(JournalRevision::getId, Function.identity()));
+    var content =
+        result.getContent().stream()
+            .collect(
+                Collectors.toMap(
+                    JournalEntry::getId,
+                    entry ->
+                        snapshots.containsKey(entry.getPublishedRevisionId())
+                            ? snapshots.get(entry.getPublishedRevisionId()).content()
+                            : entry.snapshot()));
+    var covers =
+        images
+            .findAllById(
+                content.values().stream()
+                    .map(JournalEditRequest::coverId)
+                    .filter(Objects::nonNull)
+                    .toList())
+            .stream()
+            .collect(Collectors.toMap(MediaImage::getId, Function.identity()));
     return new JournalPage(
-        result.getContent().stream().map(entry -> summary(entry, locale)).toList(),
+        result.getContent().stream()
+            .map(entry -> summary(entry, content.get(entry.getId()), covers, locale))
+            .toList(),
         page,
         result.getTotalPages(),
         result.getTotalElements());
@@ -42,25 +82,35 @@ public class JournalController {
         entries
             .findBySlugAndPublishedTrue(slug)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    var revision =
+        entry.getPublishedRevisionId() == null
+            ? null
+            : revisions.findById(entry.getPublishedRevisionId()).orElseThrow();
+    var content = revision == null ? entry.snapshot() : revision.content();
+    var cover = content.coverId() == null ? null : images.findById(content.coverId()).orElse(null);
     return new JournalDetail(
         entry.getId(),
-        entry.getSlug(),
-        translated(entry.getTitle(), entry.getTitleNl(), locale),
-        translated(entry.getSummary(), entry.getSummaryNl(), locale),
-        translated(entry.getBody(), entry.getBodyNl(), locale),
+        content.slug(),
+        translated(content.title(), content.titleNl(), locale),
+        translated(content.summary(), content.summaryNl(), locale),
+        translated(content.body(), content.bodyNl(), locale),
         entry.getPublishedAt(),
-        entry.getUpdatedAt(),
-        ImageResponse.from(entry.getCover(), locale));
+        revision == null ? entry.getUpdatedAt() : revision.getCreatedAt(),
+        ImageResponse.from(cover, locale));
   }
 
-  private JournalSummary summary(JournalEntry entry, Locale locale) {
+  private JournalSummary summary(
+      JournalEntry entry,
+      JournalEditRequest content,
+      Map<java.util.UUID, MediaImage> covers,
+      Locale locale) {
     return new JournalSummary(
         entry.getId(),
-        entry.getSlug(),
-        translated(entry.getTitle(), entry.getTitleNl(), locale),
-        translated(entry.getSummary(), entry.getSummaryNl(), locale),
+        content.slug(),
+        translated(content.title(), content.titleNl(), locale),
+        translated(content.summary(), content.summaryNl(), locale),
         entry.getPublishedAt(),
-        ImageResponse.from(entry.getCover(), locale));
+        ImageResponse.from(covers.get(content.coverId()), locale));
   }
 
   private String translated(String english, String dutch, Locale locale) {

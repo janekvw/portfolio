@@ -27,10 +27,233 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-@SpringBootTest(properties = {"admin.username=owner", "admin.password=test-password-only"})
+@SpringBootTest(
+    properties = {
+      "admin.username=owner",
+      "admin.password=test-password-only",
+      "journal.publisher.interval-ms=3600000"
+    })
 @AutoConfigureMockMvc
 @Import(PortfolioApplicationTests.DatabaseConfiguration.class)
 class PortfolioApplicationTests {
+  @Autowired nl.janek.portfolio.journal.JournalWorkflow journalWorkflow;
+  @Autowired nl.janek.portfolio.journal.JournalRepository journalEntries;
+  @Autowired nl.janek.portfolio.journal.JournalRevisionRepository journalRevisions;
+
+  private nl.janek.portfolio.journal.JournalEditRequest journalContent(
+      String slug, String body, boolean publish, Long version, java.time.Instant at) {
+    return new nl.janek.portfolio.journal.JournalEditRequest(
+        slug,
+        "Journal title",
+        "Introduction",
+        body,
+        "Nederlandse titel",
+        null,
+        "Nederlands " + body,
+        null,
+        publish,
+        version,
+        at);
+  }
+
+  @Test
+  void draftEditsAndRestoresKeepThePublishedSnapshotPrivate() throws Exception {
+    var original =
+        journalWorkflow.save(
+            null, journalContent("revision-original", "Live story", true, null, null), "owner");
+    try {
+      var originalRevision = original.getPublishedRevisionId();
+      var originalVersion = original.getVersion();
+      var draft =
+          journalWorkflow.save(
+              original.getId(),
+              journalContent("revision-renamed", "Private changes", false, originalVersion, null),
+              "owner");
+      mvc.perform(get("/api/journal/revision-original"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.body").value("Live story"));
+      mvc.perform(get("/api/journal/revision-renamed")).andExpect(status().isNotFound());
+      assertThat(journalRevisions.countByEntryId(original.getId())).isEqualTo(2);
+      org.assertj.core.api.Assertions.assertThatThrownBy(
+              () ->
+                  journalWorkflow.save(
+                      original.getId(),
+                      journalContent(
+                          "revision-renamed", "Stale overwrite", false, originalVersion, null),
+                      "owner"))
+          .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+          .hasMessageContaining("409");
+      assertThat(journalRevisions.countByEntryId(original.getId())).isEqualTo(2);
+      var published =
+          journalWorkflow.save(
+              original.getId(),
+              journalContent("revision-renamed", "New live story", true, draft.getVersion(), null),
+              "owner");
+      mvc.perform(get("/api/journal/revision-original")).andExpect(status().isNotFound());
+      var restored =
+          journalWorkflow.restore(
+              original.getId(), originalRevision, published.getVersion(), "owner");
+      assertThat(restored.getBody()).isEqualTo("Live story");
+      assertThat(journalRevisions.countByEntryId(original.getId())).isEqualTo(4);
+      mvc.perform(get("/api/journal/revision-renamed"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.body").value("New live story"));
+    } finally {
+      journalEntries.deleteById(original.getId());
+    }
+    assertThat(journalRevisions.countByEntryId(original.getId())).isZero();
+  }
+
+  @Test
+  void scheduledPublishingUsesItsFixedRevisionAndCanBeCancelled() throws Exception {
+    var at = java.time.Instant.now().plusSeconds(3600);
+    var entry =
+        journalWorkflow.save(
+            null, journalContent("scheduled-story", "Scheduled version", false, null, at), "owner");
+    try {
+      var draft =
+          journalWorkflow.save(
+              entry.getId(),
+              journalContent(
+                  "scheduled-story", "Later private edit", false, entry.getVersion(), null),
+              "owner");
+      mvc.perform(get("/api/journal/scheduled-story")).andExpect(status().isNotFound());
+      journalWorkflow.publishDue(at.plusSeconds(1));
+      mvc.perform(get("/api/journal/scheduled-story"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.body").value("Scheduled version"));
+      mvc.perform(get("/api/journal/scheduled-story").header("Accept-Language", "nl"))
+          .andExpect(jsonPath("$.body").value("Nederlands Scheduled version"));
+      var live = journalEntries.findById(entry.getId()).orElseThrow();
+      assertThat(live.getBody()).isEqualTo("Later private edit");
+      assertThat(live.getScheduledAt()).isNull();
+      assertThat(live.getVersion()).isGreaterThan(draft.getVersion());
+      journalWorkflow.publishDue(at.plusSeconds(2));
+      assertThat(journalEntries.findById(entry.getId()).orElseThrow().getVersion())
+          .isEqualTo(live.getVersion());
+      var scheduled =
+          journalWorkflow.save(
+              entry.getId(),
+              journalContent("scheduled-story", "Cancelled version", false, live.getVersion(), at),
+              "owner");
+      var cancelled =
+          journalWorkflow.changeVisibility(entry.getId(), scheduled.getVersion(), false);
+      journalWorkflow.publishDue(at.plusSeconds(3));
+      assertThat(journalEntries.findById(entry.getId()).orElseThrow().getVersion())
+          .isEqualTo(cancelled.getVersion());
+      mvc.perform(get("/api/journal/scheduled-story"))
+          .andExpect(jsonPath("$.body").value("Scheduled version"));
+      org.assertj.core.api.Assertions.assertThatThrownBy(
+              () ->
+                  journalWorkflow.save(
+                      entry.getId(),
+                      journalContent(
+                          "scheduled-story",
+                          "Invalid date",
+                          false,
+                          cancelled.getVersion(),
+                          java.time.Instant.EPOCH),
+                      "owner"))
+          .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+          .hasMessageContaining("400");
+      assertThat(journalRevisions.countByEntryId(entry.getId())).isEqualTo(3);
+    } finally {
+      journalEntries.deleteById(entry.getId());
+    }
+  }
+
+  @Test
+  @org.springframework.security.test.context.support.WithMockUser(roles = "ADMIN")
+  void revisionEndpointsRequireMatchingEntryVersionAndCsrf() throws Exception {
+    var first =
+        journalWorkflow.save(
+            null, journalContent("history-first", "First", false, null, null), "owner");
+    var second =
+        journalWorkflow.save(
+            null, journalContent("history-second", "Second", true, null, null), "owner");
+    try {
+      mvc.perform(get("/api/admin/journal/" + first.getId() + "/revisions"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.items[0].number").value(1))
+          .andExpect(jsonPath("$.items[0].body").doesNotExist());
+      mvc.perform(
+              get(
+                  "/api/admin/journal/"
+                      + first.getId()
+                      + "/revisions/"
+                      + second.getPublishedRevisionId()))
+          .andExpect(status().isNotFound());
+      var path =
+          "/api/admin/journal/" + first.getId() + "/restore/" + second.getPublishedRevisionId();
+      mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{\"version\":0}"))
+          .andExpect(status().isForbidden());
+      mvc.perform(
+              post(path)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"version\":0}")
+                  .with(
+                      org.springframework.security.test.web.servlet.request
+                          .SecurityMockMvcRequestPostProcessors.csrf()))
+          .andExpect(status().isNotFound());
+      mvc.perform(
+              post("/api/admin/journal/" + first.getId() + "/unpublish")
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"version\":99}")
+                  .with(
+                      org.springframework.security.test.web.servlet.request
+                          .SecurityMockMvcRequestPostProcessors.csrf()))
+          .andExpect(status().isConflict())
+          .andExpect(jsonPath("$.code").value("stale_revision"));
+      mvc.perform(
+              delete("/api/admin/journal/" + first.getId() + "?version=0")
+                  .with(
+                      org.springframework.security.test.web.servlet.request
+                          .SecurityMockMvcRequestPostProcessors.csrf()))
+          .andExpect(status().isNoContent());
+      assertThat(journalRevisions.countByEntryId(first.getId())).isZero();
+    } finally {
+      if (journalEntries.existsById(first.getId())) journalEntries.deleteById(first.getId());
+      journalEntries.deleteById(second.getId());
+    }
+  }
+
+  @Test
+  void concurrentDraftSavesRejectOneStaleWriter() throws Exception {
+    var entry =
+        journalWorkflow.save(
+            null, journalContent("concurrent-story", "Initial", false, null, null), "owner");
+    try (var executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+      var ready = new java.util.concurrent.CountDownLatch(2);
+      var start = new java.util.concurrent.CountDownLatch(1);
+      java.util.concurrent.Callable<Integer> save =
+          () -> {
+            ready.countDown();
+            start.await();
+            try {
+              journalWorkflow.save(
+                  entry.getId(),
+                  journalContent("concurrent-story", "Changed", false, entry.getVersion(), null),
+                  "owner");
+              return 200;
+            } catch (org.springframework.web.server.ResponseStatusException failure) {
+              return failure.getStatusCode().value();
+            }
+          };
+      var first = executor.submit(save);
+      var second = executor.submit(save);
+      assertThat(ready.await(5, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+      start.countDown();
+      assertThat(
+              List.of(
+                  first.get(10, java.util.concurrent.TimeUnit.SECONDS),
+                  second.get(10, java.util.concurrent.TimeUnit.SECONDS)))
+          .containsExactlyInAnyOrder(200, 409);
+      assertThat(journalRevisions.countByEntryId(entry.getId())).isEqualTo(2);
+    } finally {
+      journalEntries.deleteById(entry.getId());
+    }
+  }
+
   @org.junit.jupiter.api.io.TempDir static java.nio.file.Path imageDirectory;
 
   @org.springframework.test.context.DynamicPropertySource
@@ -88,7 +311,7 @@ class PortfolioApplicationTests {
       mvc.perform(
               put("/api/admin/journal/" + id)
                   .contentType(MediaType.APPLICATION_JSON)
-                  .content(draft.replace("\"published\":false", "\"published\":true"))
+                  .content(draft.replace("\"published\":false", "\"published\":true,\"version\":0"))
                   .with(
                       org.springframework.security.test.web.servlet.request
                           .SecurityMockMvcRequestPostProcessors.csrf()))
@@ -126,9 +349,16 @@ class PortfolioApplicationTests {
         projects.deleteById(savedProject.getId());
       }
       mvc.perform(
-              put("/api/admin/journal/" + id)
+              post("/api/admin/journal/" + id + "/unpublish")
                   .contentType(MediaType.APPLICATION_JSON)
-                  .content(draft)
+                  .content(
+                      "{\"version\":"
+                          + context
+                              .getBean(nl.janek.portfolio.journal.JournalRepository.class)
+                              .findById(id.longValue())
+                              .orElseThrow()
+                              .getVersion()
+                          + "}")
                   .with(
                       org.springframework.security.test.web.servlet.request
                           .SecurityMockMvcRequestPostProcessors.csrf()))
@@ -148,6 +378,7 @@ class PortfolioApplicationTests {
   void protectsNewContentEndpoints() throws Exception {
     mvc.perform(get("/api/admin/journal")).andExpect(status().isUnauthorized());
     mvc.perform(get("/api/admin/images")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/api/admin/journal/1/revisions")).andExpect(status().isUnauthorized());
     mvc.perform(
             post("/api/admin/journal")
                 .contentType(MediaType.APPLICATION_JSON)

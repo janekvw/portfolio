@@ -11,7 +11,7 @@ class DevelopmentJournalSeederTests {
     var entries = mock(JournalRepository.class);
     var storage = mock(ImageStorage.class);
     when(entries.count()).thenReturn(1L);
-    new DevelopmentJournalSeeder(entries, storage).run();
+    new DevelopmentJournalSeeder(entries, storage, mock(JournalWorkflow.class)).run();
     verify(entries, never()).saveAndFlush(any());
     verifyNoInteractions(storage);
   }

@@ -56,31 +56,32 @@ investigating a difference between local and GitHub results.
 ## What happens on GitHub
 
 `.github/workflows/ci.yml` is the equivalent of a GitLab CI configuration. Once
-committed and pushed, GitHub discovers it automatically. Pushes and pull requests
-run two independent jobs on Ubuntu:
+committed and pushed, GitHub discovers it automatically. Automatic runs on pushes
+and pull requests are currently disabled. Use **Run workflow** in the repository's
+**Actions** tab to run two independent jobs on Ubuntu when needed:
 
 | Check | What it runs |
 | --- | --- |
 | Backend | Java 21, Maven wrapper, Spotless, tests including PostgreSQL integration, JAR packaging |
 | Frontend | Node 24, locked dependencies, Prettier, ESLint, frontend tests, production build |
 
-Dependency caches speed up subsequent runs without skipping checks. New pushes
+Dependency caches speed up subsequent runs without skipping checks. New manual runs
 cancel older runs for the same Git ref. Jobs have timeouts and read-only repository
 permissions. They require no deployment secrets. Test reports are kept for seven
 days, including when backend tests fail; successful frontend builds are also
 available as downloadable artifacts. Artifacts are outputs of a build, not a
 running website.
 
-Open your repository's **Actions** tab to inspect runs and logs. A pull request
-also shows the Backend and Frontend results. **Run workflow** is available for a
-manual run after this workflow exists on the default branch.
+Open your repository's **Actions** tab to inspect runs and logs. **Run workflow**
+is available after this workflow exists on the default branch. Run the local
+checks before pushing while automatic CI is disabled.
 
 CI verifies code; deployment is a separate step. Docker and Azure deployment can
 be added when the hosting setup is ready and understood.
 
 ## Make the checks enforceable
 
-After the first GitHub run, configure a rule for your default branch in repository
+When automatic CI is re-enabled, configure a rule for your default branch in repository
 Settings. Require pull requests and the **Backend** and **Frontend** status checks
 before merging. Apply the rule to administrators too if you want it to enforce
 your own workflow. As a solo developer, required checks are useful without
@@ -94,7 +95,8 @@ setting.
 
 `.github/dependabot.yml` asks GitHub to propose weekly updates for Maven, npm, and
 GitHub Actions dependencies, with at most three open update PRs per ecosystem.
-Those PRs go through the same CI checks. Review changes before merging.
+Those PRs do not trigger CI while automatic runs are disabled. Run the checks
+locally or start a manual workflow for their branch before merging.
 
 ## Editor setup
 

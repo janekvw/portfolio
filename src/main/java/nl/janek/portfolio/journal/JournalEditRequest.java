@@ -1,6 +1,7 @@
 package nl.janek.portfolio.journal;
 
 import jakarta.validation.constraints.*;
+import java.time.Instant;
 import java.util.UUID;
 
 public record JournalEditRequest(
@@ -12,4 +13,19 @@ public record JournalEditRequest(
     @Size(max = 2000) String summaryNl,
     @Size(max = 100000) String bodyNl,
     UUID coverId,
-    boolean published) {}
+    boolean published,
+    Long version,
+    Instant publishAt) {
+  public JournalEditRequest(
+      String slug,
+      String title,
+      String summary,
+      String body,
+      String titleNl,
+      String summaryNl,
+      String bodyNl,
+      UUID coverId,
+      boolean published) {
+    this(slug, title, summary, body, titleNl, summaryNl, bodyNl, coverId, published, null, null);
+  }
+}

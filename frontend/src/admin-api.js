@@ -24,7 +24,8 @@ export async function adminRequest(path, options = {}) {
   if (!response.ok) {
     const error = new Error('adminRequest')
     error.status = response.status
-    if (response.status === 400) error.details = await response.json().catch(() => ({}))
+    if ([400, 409].includes(response.status))
+      error.details = await response.json().catch(() => ({}))
     throw error
   }
   return response.status === 204 ? null : readJson(response)

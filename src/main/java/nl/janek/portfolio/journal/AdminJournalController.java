@@ -1,29 +1,34 @@
 package nl.janek.portfolio.journal;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import java.security.Principal;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import nl.janek.portfolio.media.MediaImage;
-import nl.janek.portfolio.media.MediaImageRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/admin/journal")
 public class AdminJournalController {
   private final JournalRepository entries;
-  private final MediaImageRepository images;
+  private final JournalWorkflow workflow;
+  private final JournalRevisionRepository revisions;
 
-  public AdminJournalController(JournalRepository entries, MediaImageRepository images) {
+  public AdminJournalController(
+      JournalRepository entries, JournalWorkflow workflow, JournalRevisionRepository revisions) {
     this.entries = entries;
-    this.images = images;
+    this.workflow = workflow;
+    this.revisions = revisions;
   }
 
   @GetMapping
@@ -40,7 +45,10 @@ public class AdminJournalController {
                         entry.getTitle(),
                         entry.getSlug(),
                         entry.isPublished(),
-                        entry.getUpdatedAt()))
+                        entry.getUpdatedAt(),
+                        entry.getVersion(),
+                        entry.getScheduledAt(),
+                        entry.getPublishedRevisionId()))
             .toList(),
         page,
         result.getTotalPages());
@@ -53,24 +61,68 @@ public class AdminJournalController {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public JournalEntry create(@Valid @RequestBody JournalEditRequest request) {
-    var entry = new JournalEntry();
-    entry.update(request, cover(request));
-    return entries.saveAndFlush(entry);
+  public JournalEntry create(@Valid @RequestBody JournalEditRequest request, Principal principal) {
+    return workflow.save(null, request, principal.getName());
   }
 
   @PutMapping("/{id}")
   public JournalEntry update(
-      @PathVariable long id, @Valid @RequestBody JournalEditRequest request) {
-    var entry = find(id);
-    entry.update(request, cover(request));
-    return entries.saveAndFlush(entry);
+      @PathVariable long id, @Valid @RequestBody JournalEditRequest request, Principal principal) {
+    return workflow.save(id, request, principal.getName());
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable long id) {
-    entries.delete(find(id));
+  public void delete(@PathVariable long id, @RequestParam Long version) {
+    workflow.delete(id, version);
+  }
+
+  @PostMapping("/{id}/unpublish")
+  public JournalEntry unpublish(@PathVariable long id, @Valid @RequestBody VersionRequest request) {
+    return workflow.changeVisibility(id, request.version(), true);
+  }
+
+  @PostMapping("/{id}/cancel-schedule")
+  public JournalEntry cancelSchedule(
+      @PathVariable long id, @Valid @RequestBody VersionRequest request) {
+    return workflow.changeVisibility(id, request.version(), false);
+  }
+
+  @GetMapping("/{id}/revisions")
+  public RevisionPage history(@PathVariable long id, @RequestParam(defaultValue = "0") int page) {
+    find(id);
+    if (page < 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    var result =
+        revisions.findByEntryId(
+            id, PageRequest.of(page, 20, Sort.by(Sort.Direction.DESC, "number")));
+    return new RevisionPage(
+        result.getContent().stream()
+            .map(
+                revision ->
+                    new RevisionSummary(
+                        revision.getId(),
+                        revision.getNumber(),
+                        revision.getAuthor(),
+                        revision.getKind(),
+                        revision.getCreatedAt()))
+            .toList(),
+        page,
+        result.getTotalPages());
+  }
+
+  @GetMapping("/{id}/revisions/{revisionId}")
+  public RevisionDetail revision(@PathVariable long id, @PathVariable long revisionId) {
+    var revision = workflow.revision(id, revisionId);
+    return new RevisionDetail(revision.getId(), revision.getNumber(), revision.content());
+  }
+
+  @PostMapping("/{id}/restore/{revisionId}")
+  public JournalEntry restore(
+      @PathVariable long id,
+      @PathVariable long revisionId,
+      @Valid @RequestBody VersionRequest request,
+      Principal principal) {
+    return workflow.restore(id, revisionId, request.version(), principal.getName());
   }
 
   private JournalEntry find(long id) {
@@ -79,11 +131,28 @@ public class AdminJournalController {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
   }
 
-  private MediaImage cover(JournalEditRequest request) {
-    if (request.coverId() == null) return null;
-    return images
-        .findById(request.coverId())
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image not found"));
+  public record VersionRequest(@NotNull Long version) {}
+
+  public record RevisionSummary(
+      long id, int number, String author, String kind, Instant createdAt) {}
+
+  public record RevisionPage(List<RevisionSummary> items, int page, int totalPages) {}
+
+  public record RevisionDetail(long id, int number, JournalEditRequest content) {}
+
+  @ExceptionHandler(ResponseStatusException.class)
+  public org.springframework.http.ResponseEntity<Map<String, String>> statusError(
+      ResponseStatusException exception) {
+    return org.springframework.http.ResponseEntity.status(exception.getStatusCode())
+        .body(
+            Map.of(
+                "code", exception.getReason() == null ? "request_failed" : exception.getReason()));
+  }
+
+  @ExceptionHandler(OptimisticLockingFailureException.class)
+  @ResponseStatus(HttpStatus.CONFLICT)
+  public Map<String, String> stale() {
+    return Map.of("code", "stale_revision");
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -100,11 +169,18 @@ public class AdminJournalController {
   @ExceptionHandler(DataIntegrityViolationException.class)
   @ResponseStatus(HttpStatus.CONFLICT)
   public Map<String, String> duplicateSlug() {
-    return Map.of("message", "Choose a unique journal URL.");
+    return Map.of("code", "duplicate_slug");
   }
 
   public record EntryPage(List<EntrySummary> items, int page, int totalPages) {}
 
   public record EntrySummary(
-      long id, String title, String slug, boolean published, Instant updatedAt) {}
+      long id,
+      String title,
+      String slug,
+      boolean published,
+      Instant updatedAt,
+      long version,
+      Instant scheduledAt,
+      Long publishedRevisionId) {}
 }
