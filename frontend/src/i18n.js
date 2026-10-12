@@ -2,6 +2,7 @@ import { createI18n } from 'vue-i18n'
 import { watch } from 'vue'
 import en from './locales/en.json'
 import nl from './locales/nl.json'
+import { resolveLocale } from './locale'
 
 let savedLocale
 try {
@@ -9,11 +10,10 @@ try {
 } catch {
   // Storage may be blocked; the selection still works for this visit.
 }
-const initialLocale = ['en', 'nl'].includes(savedLocale)
-  ? savedLocale
-  : navigator.language?.toLowerCase().startsWith('nl')
-    ? 'nl'
-    : 'en'
+const initialLocale = resolveLocale(
+  savedLocale,
+  navigator.languages?.length ? navigator.languages : [navigator.language],
+)
 
 const i18n = createI18n({
   legacy: false,
@@ -24,8 +24,10 @@ const i18n = createI18n({
 
 watch(
   i18n.global.locale,
-  (locale) => {
+  (locale, previousLocale) => {
     document.documentElement.lang = locale
+    // Only a language change is remembered; automatic detection isn't a manual choice.
+    if (previousLocale === undefined) return
     try {
       localStorage.setItem('site-language', locale)
     } catch {

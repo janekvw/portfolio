@@ -167,6 +167,7 @@ button:focus-visible {
   font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: -0.025em;
+  white-space: nowrap;
   transition: color 180ms;
 }
 .header-nav a svg {

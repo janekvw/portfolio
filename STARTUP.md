@@ -81,8 +81,10 @@ in another terminal and stop it with Ctrl+C before starting another.
 ## Languages
 
 Use the language selector in the navigation to switch between English and Dutch.
-The initial language follows the browser language; an explicit choice is saved
-in local storage and restored on the next visit. Unsupported languages fall back
+The initial language follows the first supported language in the browser's ordered
+preferences (including `nl-NL`, `nl-BE`, and English variants). An explicit choice
+is saved in local storage and restored on the next visit; automatic detection
+is not saved as a manual preference. Unsupported languages fall back
 to English.
 
 Frontend translations live in `frontend/src/locales/en.json` and
