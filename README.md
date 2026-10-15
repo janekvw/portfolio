@@ -4,6 +4,7 @@ A learning project using Java 21, Spring Boot, Vue 3, Vite, Bulma, and PostgreSQ
 
 For daily startup commands, see [STARTUP.md](STARTUP.md).
 For formatting, linting, and GitHub Actions checks, see [QUALITY.md](QUALITY.md).
+For responsive layouts and accessibility checks, see [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 ## Local development
 

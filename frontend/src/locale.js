@@ -1,5 +1,18 @@
 const supportedLocales = ['en', 'nl']
 
+export function initialLocale() {
+  let savedLocale
+  try {
+    savedLocale = localStorage.getItem('site-language')
+  } catch {
+    // Language detection also works when browser storage is unavailable.
+  }
+  return resolveLocale(
+    savedLocale,
+    navigator.languages?.length ? navigator.languages : [navigator.language],
+  )
+}
+
 export function resolveLocale(savedLocale, browserLanguages = []) {
   if (supportedLocales.includes(savedLocale)) return savedLocale
 

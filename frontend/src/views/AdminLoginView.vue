@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { IconLock, IconArrowRight } from '@tabler/icons-vue'
+import { IconLock, IconArrowRight } from '../icons.js'
 import { adminRequest, adminErrorKey } from '../admin-api'
 
 const { t } = useI18n()

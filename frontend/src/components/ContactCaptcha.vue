@@ -14,6 +14,8 @@ let widget
 let api
 let disposed = false
 let initialization = 0
+let size = 'flexible'
+let resizeObserver
 
 async function initialize() {
   const currentInitialization = ++initialization
@@ -28,7 +30,7 @@ async function initialize() {
     widget = api.render(container.value, {
       sitekey,
       language: locale.value,
-      size: 'flexible',
+      size,
       callback: (token) => {
         error.value = ''
         emit('token', token)
@@ -55,17 +57,32 @@ function retry() {
   else initialize()
 }
 
-watch(locale, () => {
+function recreate() {
   emit('token', '')
   if (widget !== undefined) api.remove(widget)
   widget = undefined
   initialize()
-})
+}
+watch(locale, recreate)
 
 defineExpose({ reset })
-onMounted(initialize)
+onMounted(() => {
+  size = container.value.clientWidth < 300 ? 'compact' : 'flexible'
+  initialize()
+  // Flexible Turnstile has a 300px minimum; use compact in narrow form columns.
+  resizeObserver = new ResizeObserver(([entry]) => {
+    if (disposed || entry.contentRect.width === 0) return
+    const nextSize = entry.contentRect.width < 300 ? 'compact' : 'flexible'
+    if (nextSize !== size) {
+      size = nextSize
+      recreate()
+    }
+  })
+  resizeObserver.observe(container.value)
+})
 onBeforeUnmount(() => {
   disposed = true
+  resizeObserver?.disconnect()
   if (widget !== undefined) api.remove(widget)
 })
 </script>

@@ -2,8 +2,9 @@
 import { onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { IconArrowUpRight } from '@tabler/icons-vue'
+import { IconArrowUpRight } from '../icons.js'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
+import { fetchPublicContent } from '../public-content'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -24,7 +25,7 @@ async function load() {
     ? Number(route.query.page || 0)
     : 0
   try {
-    const response = await fetch(`/api/journal?page=${requestedPage}&size=6`, {
+    const response = await fetchPublicContent(`/api/journal?page=${requestedPage}&size=6`, {
       headers: { 'Accept-Language': locale.value },
       signal: current.signal,
     })

@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconArrowDown, IconArrowUpRight } from '@tabler/icons-vue'
+import { IconArrowDown, IconArrowUpRight } from '../icons.js'
 import ProjectList from '../components/ProjectList.vue'
 import WolfArtwork from '../components/WolfArtwork.vue'
 import Starfield from '../components/Starfield.vue'
@@ -55,7 +55,7 @@ onUnmounted(() => {
     <header class="hero home-hero">
       <div class="hero-body">
         <div class="container is-max-desktop">
-          <div class="columns is-vcentered is-variable is-8">
+          <div class="columns is-vcentered is-variable is-8-widescreen">
             <div class="column is-three-fifths">
               <p class="eyebrow hero-intro mb-5">
                 <span class="status-dot" aria-hidden="true"></span> {{ t('home.intro') }}
@@ -87,7 +87,7 @@ onUnmounted(() => {
 
     <section id="about" class="section section-divider" aria-labelledby="about-heading">
       <div class="container is-max-desktop">
-        <div class="columns is-variable is-8">
+        <div class="columns is-variable is-8-widescreen">
           <div class="column is-one-third">
             <p class="eyebrow mb-3">{{ t('home.aboutLabel') }}</p>
             <h2 id="about-heading" class="title is-2">
@@ -131,7 +131,7 @@ onUnmounted(() => {
         <p class="eyebrow mb-3">{{ t('home.nowLabel') }}</p>
         <h2 id="now-heading" class="title is-2">{{ t('home.nowHeading') }}</h2>
         <p class="mb-6">{{ t('home.nowDescription') }}</p>
-        <div class="columns is-variable is-6 now-grid">
+        <div class="columns is-variable is-6-tablet now-grid">
           <div class="column">
             <p class="eyebrow mb-3">{{ t('home.development') }}</p>
             <h3 class="title is-4">{{ t('home.connectionsHeading') }}</h3>

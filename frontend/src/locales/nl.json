@@ -17,7 +17,13 @@
     "brand": "Janek - home",
     "light": "Schakel naar lichte modus",
     "dark": "Schakel naar donkere modus",
-    "language": "Taal"
+    "language": "Taal",
+    "menu": "Menu",
+    "closeMenu": "Menu sluiten",
+    "loading": "Pagina laden...",
+    "loadError": "Deze pagina kon niet worden geopend. Probeer het opnieuw of laad de pagina opnieuw.",
+    "reload": "Pagina herladen",
+    "dismiss": "Sluiten"
   },
   "footer": {
     "corner": "Een eigen plekje op het internet",

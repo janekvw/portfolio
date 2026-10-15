@@ -249,6 +249,15 @@ function addImage() {
   white-space: pre-wrap;
 }
 @media (max-width: 768px) {
+  .field.is-grouped {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .field.is-grouped .control {
+    flex-basis: 100%;
+    min-width: 0;
+    margin-right: 0;
+  }
   .journal-writing :deep(.tiptap) {
     padding: 1rem;
   }

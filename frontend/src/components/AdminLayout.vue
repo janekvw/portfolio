@@ -7,7 +7,7 @@ import {
   IconLock,
   IconLayoutDashboard,
   IconNotebook,
-} from '@tabler/icons-vue'
+} from '../icons.js'
 import JanekWordmark from './JanekWordmark.vue'
 
 const route = useRoute()

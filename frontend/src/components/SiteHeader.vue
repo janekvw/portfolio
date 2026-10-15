@@ -1,8 +1,12 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import JanekWordmark from './JanekWordmark.vue'
+import { trackHeaderViewport } from '../header-viewport'
+import { navigationStatus } from '../router'
+import { navigateFromHeader } from '../navigation'
+import { preloadPublicPage } from '../public-pages'
 import {
   IconUser,
   IconBriefcase,
@@ -11,12 +15,52 @@ import {
   IconSun,
   IconMoon,
   IconNotebook,
-} from '@tabler/icons-vue'
+  IconMenu2,
+  IconX,
+  IconChevronRight,
+} from '../icons.js'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 
 const header = ref(null)
 const route = useRoute()
+const menuOpen = ref(false)
+const menuButton = ref(null)
+function closeMenuWithEscape() {
+  if (!menuOpen.value) return
+  menuOpen.value = false
+  menuButton.value?.focus()
+}
+function handleKeydown(event) {
+  if (event.key === 'Escape' && menuOpen.value) {
+    event.preventDefault()
+    closeMenuWithEscape()
+  }
+}
+function closeMenuOutside(event) {
+  if (menuOpen.value && !header.value?.contains(event.target)) menuOpen.value = false
+}
+function closeMenuAfterTab(event) {
+  // Touch browsers may temporarily move focus outside before delivering click.
+  // Only keyboard Tab should dismiss the disclosure because focus left it.
+  if (event.key === 'Tab') closeMenuOutside({ target: document.activeElement })
+}
+function navigate(event, routerNavigate) {
+  return navigateFromHeader(
+    event,
+    routerNavigate,
+    () => {
+      menuOpen.value = false
+    },
+    navigationStatus,
+  )
+}
+watch(
+  () => route.fullPath,
+  () => {
+    menuOpen.value = false
+  },
+)
 const navigation = [
   { label: 'nav.home', name: 'home', icon: IconHome },
   { label: 'nav.about', name: 'about', icon: IconUser },
@@ -33,6 +77,7 @@ function isSelected(item) {
   )
 }
 let resizeObserver
+let stopTrackingViewport
 const theme = ref(document.documentElement.dataset.theme)
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
 let hasThemeChoice = false
@@ -60,6 +105,10 @@ function followSystemTheme(event) {
 }
 
 onMounted(() => {
+  stopTrackingViewport = trackHeaderViewport(header.value, window.visualViewport)
+  document.addEventListener('keydown', handleKeydown)
+  document.addEventListener('click', closeMenuOutside)
+  document.addEventListener('keyup', closeMenuAfterTab)
   systemTheme.addEventListener('change', followSystemTheme)
   // Keep anchor offsets accurate when navigation wraps on smaller screens.
   resizeObserver = new ResizeObserver(() => {
@@ -72,6 +121,10 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  stopTrackingViewport?.()
+  document.removeEventListener('keydown', handleKeydown)
+  document.removeEventListener('click', closeMenuOutside)
+  document.removeEventListener('keyup', closeMenuAfterTab)
   systemTheme.removeEventListener('change', followSystemTheme)
   resizeObserver?.disconnect()
   document.documentElement.style.removeProperty('--site-header-height')
@@ -79,77 +132,115 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header ref="header" class="site-header px-5 py-4">
+  <header ref="header" class="site-header" :class="{ 'is-menu-open': menuOpen }">
     <div class="container is-max-desktop header-layout">
-      <RouterLink to="/" class="site-wordmark" :aria-label="t('nav.brand')">
-        <JanekWordmark />
-      </RouterLink>
-      <nav :aria-label="t('nav.main')" class="header-nav">
-        <RouterLink
-          v-for="item in navigation"
-          :key="item.name"
-          :to="{ name: item.name }"
-          :class="{ 'is-selected': isSelected(item) }"
-          :aria-current="isSelected(item) ? 'page' : undefined"
+      <RouterLink v-slot="{ href, navigate: routerNavigate }" to="/" custom>
+        <a
+          :href="href"
+          class="site-wordmark"
+          :aria-label="t('nav.brand')"
+          :aria-disabled="navigationStatus.pending || undefined"
+          @click="navigate($event, routerNavigate)"
         >
-          <component :is="item.icon" :size="17" :stroke-width="1.7" aria-hidden="true" />
-          {{ t(item.label) }}
-        </RouterLink>
-      </nav>
-      <div class="header-controls is-flex is-align-items-center">
-        <div class="language-switch" role="group" :aria-label="t('nav.language')">
+          <JanekWordmark />
+        </a>
+      </RouterLink>
+      <button
+        ref="menuButton"
+        type="button"
+        class="button menu-toggle"
+        :aria-expanded="menuOpen"
+        :aria-label="t(menuOpen ? 'nav.closeMenu' : 'nav.menu')"
+        aria-controls="site-menu-panel"
+        @click.stop="menuOpen = !menuOpen"
+      >
+        <span class="menu-toggle-icon" aria-hidden="true">
+          <IconMenu2 v-show="!menuOpen" :size="20" />
+          <IconX v-show="menuOpen" :size="20" />
+        </span>
+        <span>{{ t('nav.menu') }}</span>
+      </button>
+      <div id="site-menu-panel" class="header-panel">
+        <p class="mobile-menu-label">{{ t('nav.main') }}</p>
+        <nav id="site-navigation" :aria-label="t('nav.main')" class="header-nav">
+          <RouterLink
+            v-for="item in navigation"
+            v-slot="{ href, navigate: routerNavigate }"
+            :key="item.name"
+            :to="{ name: item.name }"
+            custom
+          >
+            <a
+              :href="href"
+              :class="{ 'is-selected': isSelected(item) }"
+              :aria-current="isSelected(item) ? 'page' : undefined"
+              :aria-disabled="navigationStatus.pending || undefined"
+              @pointerenter="preloadPublicPage(item.name)"
+              @focus="preloadPublicPage(item.name)"
+              @pointerdown="preloadPublicPage(item.name)"
+              @click="navigate($event, routerNavigate)"
+            >
+              <component :is="item.icon" :size="17" :stroke-width="1.7" aria-hidden="true" />
+              <span>{{ t(item.label) }}</span>
+              <IconChevronRight class="mobile-nav-arrow" :size="18" aria-hidden="true" />
+            </a>
+          </RouterLink>
+        </nav>
+        <div id="site-controls" class="header-controls is-align-items-center">
+          <div class="language-switch" role="group" :aria-label="t('nav.language')">
+            <button
+              type="button"
+              class="language-option"
+              :class="{ 'is-active': locale === 'en' }"
+              :aria-pressed="locale === 'en'"
+              aria-label="English"
+              title="English"
+              lang="en"
+              @click="locale = 'en'"
+            >
+              <svg class="language-flag" viewBox="0 0 60 40" aria-hidden="true" focusable="false">
+                <rect width="60" height="40" fill="#21468b" />
+                <path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="9" />
+                <path
+                  d="m0 0 30 20m30 20L30 20M60 0 30 20M0 40l30-20"
+                  stroke="#cf142b"
+                  stroke-width="3"
+                />
+                <path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13" />
+                <path d="M30 0v40M0 20h60" stroke="#cf142b" stroke-width="7" />
+              </svg>
+              <span>EN</span>
+            </button>
+            <button
+              type="button"
+              class="language-option"
+              :class="{ 'is-active': locale === 'nl' }"
+              :aria-pressed="locale === 'nl'"
+              aria-label="Nederlands"
+              title="Nederlands"
+              lang="nl"
+              @click="locale = 'nl'"
+            >
+              <svg class="language-flag" viewBox="0 0 60 40" aria-hidden="true" focusable="false">
+                <rect width="60" height="40" fill="#21468b" />
+                <rect width="60" height="26.667" fill="#fff" />
+                <rect width="60" height="13.333" fill="#ae1c28" />
+              </svg>
+              <span>NL</span>
+            </button>
+          </div>
           <button
             type="button"
-            class="language-option"
-            :class="{ 'is-active': locale === 'en' }"
-            :aria-pressed="locale === 'en'"
-            aria-label="English"
-            title="English"
-            lang="en"
-            @click="locale = 'en'"
+            class="theme-toggle"
+            :class="{ 'is-dark': theme === 'dark' }"
+            :aria-label="t(theme === 'dark' ? 'nav.light' : 'nav.dark')"
+            :title="t(theme === 'dark' ? 'nav.light' : 'nav.dark')"
+            @click="toggleTheme"
           >
-            <svg class="language-flag" viewBox="0 0 60 40" aria-hidden="true" focusable="false">
-              <rect width="60" height="40" fill="#21468b" />
-              <path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="9" />
-              <path
-                d="m0 0 30 20m30 20L30 20M60 0 30 20M0 40l30-20"
-                stroke="#cf142b"
-                stroke-width="3"
-              />
-              <path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13" />
-              <path d="M30 0v40M0 20h60" stroke="#cf142b" stroke-width="7" />
-            </svg>
-            <span>EN</span>
-          </button>
-          <button
-            type="button"
-            class="language-option"
-            :class="{ 'is-active': locale === 'nl' }"
-            :aria-pressed="locale === 'nl'"
-            aria-label="Nederlands"
-            title="Nederlands"
-            lang="nl"
-            @click="locale = 'nl'"
-          >
-            <svg class="language-flag" viewBox="0 0 60 40" aria-hidden="true" focusable="false">
-              <rect width="60" height="40" fill="#21468b" />
-              <rect width="60" height="26.667" fill="#fff" />
-              <rect width="60" height="13.333" fill="#ae1c28" />
-            </svg>
-            <span>NL</span>
+            <IconSun :size="17" aria-hidden="true" />
+            <IconMoon :size="17" aria-hidden="true" />
           </button>
         </div>
-        <button
-          type="button"
-          class="theme-toggle"
-          :class="{ 'is-dark': theme === 'dark' }"
-          :aria-label="t(theme === 'dark' ? 'nav.light' : 'nav.dark')"
-          :title="t(theme === 'dark' ? 'nav.light' : 'nav.dark')"
-          @click="toggleTheme"
-        >
-          <IconSun :size="17" aria-hidden="true" />
-          <IconMoon :size="17" aria-hidden="true" />
-        </button>
       </div>
     </div>
   </header>

@@ -99,6 +99,10 @@ twenty-four. This keeps responses bounded as content grows.
 
 ## Performance choices
 
+- `frontend/src/icons.js` imports individual Tabler icons. Add new icons there
+  instead of importing the package-wide entry in components: that entry made
+  Vite serve a roughly 15 MB development module including source maps. Production
+  builds already remove unused icons through tree-shaking.
 - `ResponsiveImage.vue` provides `srcset` and `sizes`: the browser chooses a
   suitable image size for the screen and pixel density.
 - Below-the-fold images use native `loading="lazy"` and asynchronous decoding.
@@ -107,6 +111,16 @@ twenty-four. This keeps responses bounded as content grows.
 - Image width and height reserve space before loading to reduce layout shifts.
 - Vue Router imports pages on demand. CMS, rich editor, revision comparison, image picker, and Markdown code are
   separate chunks, so homepage visitors do not download the editor.
+- Header links preload their public page module on pointer hover, keyboard focus,
+  or pointer press. Opening a page does not wait for a decorative fade-in.
+  Content requests and images retain their own loading states and lazy loading.
+- The initial public content request starts alongside the application modules.
+  Its first view consumes the same response, avoiding a second request. Locale,
+  URL, and a ten-second limit must match; later visits request fresh CMS content.
+  Home's canvas code and CMS authentication code load only where needed.
+- Vite warms common public modules when starting the development server, reducing
+  the transform work needed for a first visit. This does not eagerly download
+  those pages into the visitor's browser.
 - Image responses have a one-year public immutable cache lifetime. Uploads get
   new UUID URLs, so replacing an image does not reuse stale cached bytes.
 - Spring compresses eligible API responses above 1 KB. Vite produces minified,
@@ -121,6 +135,15 @@ and choosing suitable variants also reduce bytes for images that must load right
 away. These changes are foundations, not a measured page-speed score. Check the
 production build with representative images in browser DevTools/Lighthouse and
 measure loading, layout shifts, and transferred bytes before adding more machinery.
+
+On 15 October 2026, instrumented first visits to `/journal` in local Chrome found
+the journal text ready in approximately 574ms before these startup changes and
+401ms afterward in development. The production build measured approximately
+223ms before and 148ms afterward. The journal API request started at 502ms versus
+207ms in development, and 176ms versus 67ms in production. Separate browser
+origins avoided reusing earlier asset caches. These are individual local runs,
+not a cross-browser benchmark or a measurement of image decoding/LCP. They
+demonstrate the removed request waterfall; actual timings vary by environment.
 
 Backend checks: `mvn -B test` (Docker required for PostgreSQL integration tests).
 Frontend checks, from `frontend/`: `npm test` and `npm run build`.

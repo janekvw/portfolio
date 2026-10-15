@@ -2,8 +2,9 @@
 import { useI18n } from 'vue-i18n'
 import { onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { IconArrowLeft } from '@tabler/icons-vue'
+import { IconArrowLeft } from '../icons.js'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
+import { fetchPublicContent } from '../public-content'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 
@@ -25,10 +26,13 @@ async function loadProject() {
   project.value = null
 
   try {
-    const response = await fetch(`/api/projects/${encodeURIComponent(route.params.id)}`, {
-      headers: { 'Accept-Language': locale.value },
-      signal: currentRequest.signal,
-    })
+    const response = await fetchPublicContent(
+      `/api/projects/${encodeURIComponent(route.params.id)}`,
+      {
+        headers: { 'Accept-Language': locale.value },
+        signal: currentRequest.signal,
+      },
+    )
     if (currentRequest.signal.aborted) return
     if (response.status === 404 || response.status === 400) {
       notFound.value = true

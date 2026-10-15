@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { IconBrandLinkedin, IconMail } from '@tabler/icons-vue'
+import { IconBrandLinkedin, IconMail } from '../icons.js'
 
 const { t } = useI18n({ useScope: 'global' })
 

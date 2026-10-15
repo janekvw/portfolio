@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, computed, ref, reactive } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { IconPlus, IconLogout, IconDeviceFloppy, IconTrash } from '@tabler/icons-vue'
+import { IconPlus, IconLogout, IconDeviceFloppy, IconTrash } from '../icons.js'
 import { adminRequest, adminErrorKey } from '../admin-api'
 import MediaPicker from '../components/MediaPicker.vue'
 
@@ -201,7 +201,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeUnload))
           {{ t('common.retry') }}
         </button>
       </div>
-      <div class="columns is-variable is-6">
+      <div class="columns is-variable is-6 admin-project-workspace">
         <aside class="column is-one-third">
           <button
             type="button"

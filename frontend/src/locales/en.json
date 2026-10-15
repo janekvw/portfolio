@@ -17,7 +17,13 @@
     "brand": "Janek - home",
     "light": "Switch to light mode",
     "dark": "Switch to dark mode",
-    "language": "Language"
+    "language": "Language",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "loading": "Loading page...",
+    "loadError": "This page could not be opened. Please try again or reload.",
+    "reload": "Reload page",
+    "dismiss": "Dismiss"
   },
   "footer": {
     "corner": "A little corner of the internet",

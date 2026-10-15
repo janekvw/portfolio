@@ -127,6 +127,10 @@ onUnmounted(() => request?.abort())
 </template>
 
 <style scoped>
+button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .revision-diff {
   max-height: 420px;
   overflow: auto;

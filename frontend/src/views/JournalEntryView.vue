@@ -2,9 +2,10 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { IconArrowLeft } from '@tabler/icons-vue'
+import { IconArrowLeft } from '../icons.js'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
 import MarkdownContent from '../components/MarkdownContent.vue'
+import { fetchPublicContent } from '../public-content'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -32,10 +33,13 @@ async function load() {
   error.value = false
   entry.value = null
   try {
-    const response = await fetch(`/api/journal/${encodeURIComponent(route.params.slug)}`, {
-      headers: { 'Accept-Language': locale.value },
-      signal: current.signal,
-    })
+    const response = await fetchPublicContent(
+      `/api/journal/${encodeURIComponent(route.params.slug)}`,
+      {
+        headers: { 'Accept-Language': locale.value },
+        signal: current.signal,
+      },
+    )
     if (current.signal.aborted) return
     if (response.status === 404) {
       missing.value = true

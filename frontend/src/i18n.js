@@ -2,22 +2,11 @@ import { createI18n } from 'vue-i18n'
 import { watch } from 'vue'
 import en from './locales/en.json'
 import nl from './locales/nl.json'
-import { resolveLocale } from './locale'
-
-let savedLocale
-try {
-  savedLocale = localStorage.getItem('site-language')
-} catch {
-  // Storage may be blocked; the selection still works for this visit.
-}
-const initialLocale = resolveLocale(
-  savedLocale,
-  navigator.languages?.length ? navigator.languages : [navigator.language],
-)
+import { initialLocale } from './locale'
 
 const i18n = createI18n({
   legacy: false,
-  locale: initialLocale,
+  locale: initialLocale(),
   fallbackLocale: 'en',
   messages: { en, nl },
 })

@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { reactive, ref, watch } from 'vue'
-import { IconMail, IconBrandLinkedin } from '@tabler/icons-vue'
+import { IconMail, IconBrandLinkedin } from '../icons.js'
 import ContactCaptcha from '../components/ContactCaptcha.vue'
 
 const { t, locale } = useI18n({ useScope: 'global' })
@@ -61,7 +61,7 @@ async function sendMessage() {
       <p class="eyebrow mb-4">{{ t('nav.contact') }}</p>
       <h1 class="title is-1">{{ t('contact.heading') }}</h1>
       <p class="is-size-5 mb-6">{{ t('contact.description') }}</p>
-      <div class="columns is-variable is-8">
+      <div class="columns is-variable is-8-widescreen">
         <div class="column is-two-thirds">
           <p v-if="success" role="status" class="notification is-success is-light">
             {{ t('contact.success') }}

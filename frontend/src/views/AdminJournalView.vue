@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { IconPlus, IconDeviceFloppy, IconTrash, IconLogout } from '@tabler/icons-vue'
+import { IconPlus, IconDeviceFloppy, IconTrash, IconLogout } from '../icons.js'
 import { adminRequest, adminErrorKey } from '../admin-api'
 import MediaPicker from '../components/MediaPicker.vue'
 import { publicationTime } from '../journal-publishing'

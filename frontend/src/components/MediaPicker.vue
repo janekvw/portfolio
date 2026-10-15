@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { IconUpload, IconX, IconArrowUp } from '@tabler/icons-vue'
+import { IconUpload, IconX, IconArrowUp } from '../icons.js'
 import { adminRequest, adminErrorKey } from '../admin-api'
 
 const props = defineProps({

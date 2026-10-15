@@ -2,8 +2,9 @@
 import { useI18n } from 'vue-i18n'
 import { onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconArrowUpRight } from '@tabler/icons-vue'
+import { IconArrowUpRight } from '../icons.js'
 import ResponsiveImage from './ResponsiveImage.vue'
+import { fetchPublicContent } from '../public-content'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 
@@ -21,7 +22,7 @@ async function loadProjects() {
   error.value = ''
 
   try {
-    const response = await fetch('/api/projects', {
+    const response = await fetchPublicContent('/api/projects', {
       headers: { 'Accept-Language': locale.value },
       signal: currentRequest.signal,
     })

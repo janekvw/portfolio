@@ -1,8 +1,8 @@
 import { watch } from 'vue'
 import i18n from './i18n'
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from './views/HomeView.vue'
-import { adminSession } from './admin-api'
+import { trackNavigation } from './navigation'
+import { publicPages } from './public-pages'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -25,23 +25,28 @@ const router = createRouter({
       component: () => import('./views/AdminJournalView.vue'),
       meta: { title: 'journal.panelTitle', admin: true, requiresAdmin: true },
     },
-    { path: '/', name: 'home', component: HomeView, meta: { title: 'titles.home' } },
+    {
+      path: '/',
+      name: 'home',
+      component: () => import('./views/HomeView.vue'),
+      meta: { title: 'titles.home' },
+    },
     {
       path: '/about',
       name: 'about',
-      component: () => import('./views/AboutView.vue'),
+      component: publicPages.about,
       meta: { title: 'titles.about' },
     },
     {
       path: '/projects',
       name: 'projects',
-      component: () => import('./views/ProjectsView.vue'),
+      component: publicPages.projects,
       meta: { title: 'titles.projects' },
     },
     {
       path: '/contact',
       name: 'contact',
-      component: () => import('./views/ContactView.vue'),
+      component: publicPages.contact,
       meta: { title: 'titles.contact' },
     },
     {
@@ -53,7 +58,7 @@ const router = createRouter({
     {
       path: '/journal',
       name: 'journal',
-      component: () => import('./views/JournalView.vue'),
+      component: publicPages.journal,
       meta: { title: 'journal.pageTitle' },
     },
     {
@@ -80,9 +85,12 @@ const router = createRouter({
   },
 })
 
+export const navigationStatus = trackNavigation(router)
+
 router.beforeEach(async (to) => {
   if (!to.meta.requiresAdmin) return
   try {
+    const { adminSession } = await import('./admin-api')
     if (!(await adminSession())) return { name: 'admin-login' }
   } catch {
     // The page handles service failures without redirecting users away from their work.
