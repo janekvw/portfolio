@@ -2,6 +2,7 @@ package nl.janek.portfolio.contact;
 
 import jakarta.validation.Valid;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
@@ -15,20 +16,17 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class ContactController {
-  private final ContactMessageRepository messages;
+  private final ContactInbox inbox;
   private final ContactCaptcha captcha;
-  private final ContactNotification notification;
 
-  public ContactController(
-      ContactMessageRepository messages, ContactCaptcha captcha, ContactNotification notification) {
-    this.messages = messages;
+  public ContactController(ContactInbox inbox, ContactCaptcha captcha) {
+    this.inbox = inbox;
     this.captcha = captcha;
-    this.notification = notification;
   }
 
   @PostMapping("/api/contact")
   @ResponseStatus(HttpStatus.CREATED)
-  public Map<String, String> store(@Valid @RequestBody ContactRequest request) {
+  public Map<String, String> store(@Valid @RequestBody ContactRequest request, Locale locale) {
     if (request.website() != null && !request.website().isBlank()) {
       return Map.of("message", "Your message has been received.");
     }
@@ -36,9 +34,7 @@ public class ContactController {
       throw new org.springframework.web.server.ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Please complete the verification again.");
     }
-    ContactMessage message = new ContactMessage(request);
-    messages.saveAndFlush(message);
-    notification.send(message);
+    inbox.receive(request, locale);
     return Map.of("message", "Your message has been received.");
   }
 

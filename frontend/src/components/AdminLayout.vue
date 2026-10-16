@@ -7,6 +7,7 @@ import {
   IconLock,
   IconLayoutDashboard,
   IconNotebook,
+  IconSettings,
 } from '../icons.js'
 import JanekWordmark from './JanekWordmark.vue'
 
@@ -72,6 +73,31 @@ const { t, locale } = useI18n({ useScope: 'global' })
           <IconLayoutDashboard :size="16" aria-hidden="true" />{{ t('admin.workspace') }}
         </p>
         <nav :aria-label="t('admin.navigation')">
+          <RouterLink
+            :to="{ name: 'admin-settings' }"
+            class="admin-menu-item"
+            :class="{ 'is-active': route.name === 'admin-settings' }"
+            :aria-current="route.name === 'admin-settings' ? 'page' : undefined"
+            ><IconSettings :size="19" aria-hidden="true" />{{
+              t('emailSettings.label')
+            }}</RouterLink
+          >
+          <RouterLink
+            :to="{ name: 'admin-statistics' }"
+            class="admin-menu-item"
+            :class="{ 'is-active': route.name === 'admin-statistics' }"
+            :aria-current="route.name === 'admin-statistics' ? 'page' : undefined"
+            ><IconLayoutDashboard :size="19" aria-hidden="true" />{{
+              t('analytics.label')
+            }}</RouterLink
+          >
+          <RouterLink
+            :to="{ name: 'admin-jobs' }"
+            class="admin-menu-item"
+            :class="{ 'is-active': route.name === 'admin-jobs' }"
+            :aria-current="route.name === 'admin-jobs' ? 'page' : undefined"
+            ><IconLayoutDashboard :size="19" aria-hidden="true" />{{ t('jobs.label') }}</RouterLink
+          >
           <RouterLink
             :to="{ name: 'admin-projects' }"
             class="admin-menu-item"

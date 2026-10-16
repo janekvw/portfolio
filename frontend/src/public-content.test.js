@@ -15,6 +15,11 @@ test('initial data routes match pagination and encoded detail routes without pre
   assert.equal(initialContentUrl('/projects/1'), '/api/projects/1')
   assert.equal(initialContentUrl('/journal/a%20story'), '/api/journal/a%20story')
   assert.equal(initialContentUrl('/journal', '?page=2'), '/api/journal?page=2&size=6')
+  assert.equal(
+    initialContentUrl('/journal', '?page=2&q=Spring%20Boot'),
+    '/api/journal?page=2&size=6&q=Spring%20Boot',
+  )
+  assert.equal(initialContentUrl('/journal', '?q=one&q=two'), '/api/journal?page=0&size=6')
   assert.equal(initialContentUrl('/journal', '?page=bad'), '/api/journal?page=0&size=6')
   assert.equal(initialContentUrl('/journal', '?page=1&page=2'), '/api/journal?page=0&size=6')
   for (const path of ['/admin', '/admin/journal', '/contact', '/journal/%zz']) {

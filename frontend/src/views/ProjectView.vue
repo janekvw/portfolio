@@ -4,6 +4,7 @@ import { onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { IconArrowLeft } from '../icons.js'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
+import ReadCounter from '../components/ReadCounter.vue'
 import { fetchPublicContent } from '../public-content'
 
 const { t, locale } = useI18n({ useScope: 'global' })
@@ -90,6 +91,7 @@ onUnmounted(() => request?.abort())
       <article v-else-if="project" class="project-detail">
         <p class="is-size-7 is-uppercase has-text-weight-bold mb-4">{{ t('project.label') }}</p>
         <h1 class="title is-1 is-size-2-mobile">{{ project.title }}</h1>
+        <ReadCounter :id="project.id" :key="project.id" type="PROJECT" />
         <ul class="tags mb-5" :aria-label="t('common.technologies')">
           <li v-for="technology in project.technologies" :key="technology">
             <span class="tag is-primary is-light">{{ technology }}</span>

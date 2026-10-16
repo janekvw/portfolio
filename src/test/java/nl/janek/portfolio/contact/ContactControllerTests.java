@@ -25,14 +25,12 @@ import org.springframework.test.web.servlet.MockMvc;
 class ContactControllerTests {
   @Autowired private MockMvc mvc;
   @MockitoBean private ContactCaptcha captcha;
-  @MockitoBean private ContactNotification notification;
+  @MockitoBean private ContactInbox inbox;
 
   @org.junit.jupiter.api.BeforeEach
   void allowCaptcha() {
     org.mockito.Mockito.lenient().when(captcha.verify(any())).thenReturn(true);
   }
-
-  @MockitoBean private ContactMessageRepository messages;
 
   @Test
   void savesTrimmedMessageWithoutReturningPrivateFields() throws Exception {
@@ -47,13 +45,11 @@ class ContactControllerTests {
         .andExpect(jsonPath("$.message").value("Your message has been received."))
         .andExpect(jsonPath("$.email").doesNotExist())
         .andExpect(jsonPath("$.id").doesNotExist());
-    var captured = ArgumentCaptor.forClass(ContactMessage.class);
-    verify(messages).saveAndFlush(captured.capture());
-    verify(notification).send(captured.getValue());
-    assertThat(captured.getValue().getName()).isEqualTo("Visitor");
-    assertThat(captured.getValue().getEmail()).isEqualTo("visitor@example.com");
-    assertThat(captured.getValue().getMessage()).isEqualTo("Hello Janek!");
-    assertThat(captured.getValue().getCreatedAt()).isNotNull();
+    var captured = ArgumentCaptor.forClass(ContactRequest.class);
+    verify(inbox).receive(captured.capture(), any(java.util.Locale.class));
+    assertThat(captured.getValue().name()).isEqualTo("Visitor");
+    assertThat(captured.getValue().email()).isEqualTo("visitor@example.com");
+    assertThat(captured.getValue().message()).isEqualTo("Hello Janek!");
   }
 
   @Test
@@ -71,7 +67,7 @@ class ContactControllerTests {
         .andExpect(jsonPath("$.errors.email").value("Vul een geldig e-mailadres in."))
         .andExpect(jsonPath("$.errors.message").value("Vul een bericht in."))
         .andExpect(jsonPath("$.errors.captchaToken").value("Voltooi de verificatie."));
-    verifyNoInteractions(messages, notification, captcha);
+    verifyNoInteractions(inbox, captcha);
   }
 
   @Test
@@ -87,7 +83,7 @@ class ContactControllerTests {
         .andExpect(jsonPath("$.errors.name").exists())
         .andExpect(jsonPath("$.errors.email").exists())
         .andExpect(jsonPath("$.errors.message").exists());
-    verifyNoInteractions(messages);
+    verifyNoInteractions(inbox);
   }
 
   @ParameterizedTest
@@ -95,7 +91,7 @@ class ContactControllerTests {
   void rejectsMissingAndMalformedInput(String body) throws Exception {
     mvc.perform(post("/api/contact").contentType(MediaType.APPLICATION_JSON).content(body))
         .andExpect(status().isBadRequest());
-    verifyNoInteractions(messages);
+    verifyNoInteractions(inbox);
   }
 
   @Test
@@ -108,13 +104,14 @@ class ContactControllerTests {
         .andExpect(jsonPath("$.errors.name").exists())
         .andExpect(jsonPath("$.errors.email").exists())
         .andExpect(jsonPath("$.errors.message").exists());
-    verifyNoInteractions(messages);
+    verifyNoInteractions(inbox);
   }
 
   @Test
   void reportsStorageFailureWithoutLeakingDatabaseDetails() throws Exception {
-    when(messages.saveAndFlush(any()))
-        .thenThrow(new DataAccessResourceFailureException("private db details"));
+    org.mockito.Mockito.doThrow(new DataAccessResourceFailureException("private db details"))
+        .when(inbox)
+        .receive(any(), any(java.util.Locale.class));
     mvc.perform(
             post("/api/contact")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -131,7 +128,7 @@ class ContactControllerTests {
   @Test
   void doesNotExposeAnInboxEndpoint() throws Exception {
     mvc.perform(get("/api/contact")).andExpect(status().isMethodNotAllowed());
-    verifyNoInteractions(messages);
+    verifyNoInteractions(inbox);
   }
 
   @Test
@@ -145,7 +142,7 @@ class ContactControllerTests {
                 {"name":"Visitor","email":"visitor@example.com","message":"Hello","captchaToken":"bad"}
                 """))
         .andExpect(status().isBadRequest());
-    verifyNoInteractions(messages, notification);
+    verifyNoInteractions(inbox);
   }
 
   @Test
@@ -158,7 +155,7 @@ class ContactControllerTests {
                 {"name":"Bot","email":"bot@example.com","message":"Spam","website":"spam","captchaToken":"test"}
                 """))
         .andExpect(status().isCreated());
-    verifyNoInteractions(messages, notification, captcha);
+    verifyNoInteractions(inbox, captcha);
   }
 
   @Test
@@ -172,6 +169,6 @@ class ContactControllerTests {
                 """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.errors.captchaToken").exists());
-    verifyNoInteractions(messages, notification, captcha);
+    verifyNoInteractions(inbox, captcha);
   }
 }

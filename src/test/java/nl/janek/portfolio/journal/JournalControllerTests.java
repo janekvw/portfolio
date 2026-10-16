@@ -23,6 +23,8 @@ class JournalControllerTests {
   @MockitoBean JournalRepository entries;
   @MockitoBean JournalRevisionRepository revisions;
   @MockitoBean nl.janek.portfolio.media.MediaImageRepository images;
+  @MockitoBean JournalSearch search;
+  @MockitoBean JournalDetailCache cache;
 
   @Test
   void publicListIsPaginatedAndOmitsArticleBodies() throws Exception {

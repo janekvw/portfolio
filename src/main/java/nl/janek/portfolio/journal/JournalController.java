@@ -10,6 +10,8 @@ import java.util.stream.Collectors;
 import nl.janek.portfolio.media.ImageResponse;
 import nl.janek.portfolio.media.MediaImage;
 import nl.janek.portfolio.media.MediaImageRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -22,24 +24,45 @@ public class JournalController {
   private final JournalRepository entries;
   private final JournalRevisionRepository revisions;
   private final MediaImageRepository images;
+  private final JournalSearch search;
+  private final JournalDetailCache cache;
 
   public JournalController(
-      JournalRepository entries, JournalRevisionRepository revisions, MediaImageRepository images) {
+      JournalRepository entries,
+      JournalRevisionRepository revisions,
+      MediaImageRepository images,
+      JournalSearch search,
+      JournalDetailCache cache) {
     this.entries = entries;
     this.revisions = revisions;
     this.images = images;
+    this.search = search;
+    this.cache = cache;
   }
 
   @GetMapping
   public JournalPage index(
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "6") int size,
+      @RequestParam(defaultValue = "") String q,
       Locale locale) {
-    if (page < 0 || size < 1 || size > 20)
+    if (page < 0 || size < 1 || size > 20 || q.length() > 120)
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-    var result =
-        entries.findByPublishedTrue(
-            PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "publishedAt", "id")));
+    Page<JournalEntry> result;
+    var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "publishedAt", "id"));
+    if (q.isBlank()) result = entries.findByPublishedTrue(pageable);
+    else {
+      var matches = search.find(q.strip(), locale, page, size);
+      var found =
+          entries.findAllById(matches.ids()).stream()
+              .filter(JournalEntry::isPublished)
+              .collect(Collectors.toMap(JournalEntry::getId, Function.identity()));
+      result =
+          new PageImpl<>(
+              matches.ids().stream().filter(found::containsKey).map(found::get).toList(),
+              pageable,
+              matches.total());
+    }
     var snapshots =
         revisions
             .findAllById(
@@ -82,6 +105,17 @@ public class JournalController {
         entries
             .findBySlugAndPublishedTrue(slug)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    // Visibility is checked against PostgreSQL on every request, before the cache.
+    // A new published revision also has a different key on every app instance.
+    if (entry.getPublishedRevisionId() != null)
+      return cache.get(
+          entry.getPublishedRevisionId(),
+          "nl".equals(locale.getLanguage()) ? "nl" : "en",
+          () -> detail(entry, locale));
+    return detail(entry, locale);
+  }
+
+  private JournalDetail detail(JournalEntry entry, Locale locale) {
     var revision =
         entry.getPublishedRevisionId() == null
             ? null

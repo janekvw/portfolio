@@ -331,7 +331,12 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeUnload))
                 </p>
               </div>
             </fieldset>
-            <MediaPicker v-model="form.images" :disabled="saving" @busy="uploading = $event" />
+            <MediaPicker
+              :key="selectedId ?? 'new'"
+              v-model="form.images"
+              :disabled="saving"
+              @busy="uploading = $event"
+            />
             <fieldset :disabled="saving || uploading">
               <div class="buttons mt-6">
                 <button

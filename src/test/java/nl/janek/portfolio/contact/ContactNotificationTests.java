@@ -3,39 +3,74 @@ package nl.janek.portfolio.contact;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
+import java.util.Locale;
+import java.util.Properties;
+import nl.janek.portfolio.email.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.mail.MailSendException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
 class ContactNotificationTests {
   @Test
-  void sendsPlainTextToFixedInboxWithVisitorAsReplyTo() {
+  void sendsStyledMultipartEmailsToSeparateRecipientsWithCorrectReplyAddresses() throws Exception {
     var mail = mock(JavaMailSender.class);
-    var notification = new ContactNotification(mail, "website@example.test", "inbox@example.test");
+    when(mail.createMimeMessage())
+        .thenAnswer(call -> new MimeMessage(Session.getInstance(new Properties())));
+    var settings = mock(EmailSettingsService.class);
+    when(settings.get()).thenReturn(EmailFixtures.defaults());
+    var notification =
+        new ContactNotification(
+            mail, settings, new EmailRenderer(), "website@example.test", "inbox@example.test");
     var message =
         new ContactMessage(
-            new ContactRequest("Visitor", "visitor@example.com", "Hello", "", "test"));
+            new ContactRequest(
+                "Sanne <img>",
+                "visitor@example.com",
+                "<script>alert(1)</script>\nHello",
+                "",
+                "test"),
+            Locale.forLanguageTag("nl"));
     notification.send(message);
-    var captured = ArgumentCaptor.forClass(SimpleMailMessage.class);
-    verify(mail).send(captured.capture());
-    assertThat(captured.getValue().getTo()).containsExactly("inbox@example.test");
-    assertThat(captured.getValue().getFrom()).isEqualTo("website@example.test");
-    assertThat(captured.getValue().getReplyTo()).isEqualTo("visitor@example.com");
-    assertThat(captured.getValue().getText()).contains("Visitor", "Hello");
+    notification.sendReceipt(message);
+    var captured = ArgumentCaptor.forClass(MimeMessage.class);
+    verify(mail, times(2)).send(captured.capture());
+    var owner = captured.getAllValues().get(0);
+    var receipt = captured.getAllValues().get(1);
+    assertThat(owner.getAllRecipients()[0].toString()).isEqualTo("inbox@example.test");
+    assertThat(owner.getReplyTo()[0].toString()).isEqualTo("visitor@example.com");
+    assertThat(receipt.getAllRecipients()[0].toString()).isEqualTo("visitor@example.com");
+    assertThat(receipt.getReplyTo()[0].toString()).isEqualTo("inbox@example.test");
+    assertThat(receipt.getFrom()[0].toString()).contains("website@example.test", "JANEK");
+    assertThat(receipt.getSubject()).contains("Bedankt", "Sanne");
+    assertThat(EmailFixtures.body(owner, "text/html"))
+        .contains("&lt;script&gt;", "&lt;img&gt;", "<table")
+        .doesNotContain("<script>", "<img>");
+    assertThat(EmailFixtures.body(owner, "text/plain")).contains("<script>", "Hello");
+    assertThat(EmailFixtures.body(receipt, "text/html"))
+        .contains("Hallo Sanne")
+        .doesNotContain("alert(1)");
+    assertThat(EmailFixtures.body(receipt, "text/plain")).contains("Hallo Sanne", "CONTACT-1042");
   }
 
   @Test
-  void mailFailureDoesNotFailAnAlreadySavedSubmission() {
+  void mailFailuresStillPropagateToTheWorker() throws Exception {
     var mail = mock(JavaMailSender.class);
-    doThrow(new MailSendException("SMTP offline")).when(mail).send(any(SimpleMailMessage.class));
-    var notification = new ContactNotification(mail, "website@example.test", "inbox@example.test");
-    assertThatCode(
+    when(mail.createMimeMessage())
+        .thenReturn(new MimeMessage(Session.getInstance(new Properties())));
+    doThrow(new MailSendException("SMTP offline")).when(mail).send(any(MimeMessage.class));
+    var settings = mock(EmailSettingsService.class);
+    when(settings.get()).thenReturn(EmailFixtures.defaults());
+    var notification =
+        new ContactNotification(
+            mail, settings, new EmailRenderer(), "website@example.test", "inbox@example.test");
+    assertThatThrownBy(
             () ->
-                notification.send(
+                notification.sendReceipt(
                     new ContactMessage(
                         new ContactRequest("Visitor", "visitor@example.com", "Hello", "", "test"))))
-        .doesNotThrowAnyException();
+        .isInstanceOf(MailSendException.class);
   }
 }

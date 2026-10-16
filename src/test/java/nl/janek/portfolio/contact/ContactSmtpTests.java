@@ -10,21 +10,35 @@ import org.testcontainers.containers.wait.strategy.Wait;
 
 class ContactSmtpTests {
   @Test
-  void deliversNotificationToAnIsolatedMailpitInbox() {
+  void deliversNotificationToAnIsolatedMailpitInbox() throws Exception {
     try (var inbox =
         new GenericContainer<>("axllent/mailpit:v1.27")
+            .withCommand("--smtp-disable-rdns")
             .withExposedPorts(1025, 8025)
             .waitingFor(Wait.forHttp("/readyz").forPort(8025))) {
       inbox.start();
       var mail = new JavaMailSenderImpl();
       mail.setHost(inbox.getHost());
       mail.setPort(inbox.getMappedPort(1025));
+      mail.getJavaMailProperties().setProperty("mail.smtp.connectiontimeout", "3000");
+      mail.getJavaMailProperties().setProperty("mail.smtp.timeout", "3000");
+      mail.getJavaMailProperties().setProperty("mail.smtp.writetimeout", "3000");
+      var settings = org.mockito.Mockito.mock(nl.janek.portfolio.email.EmailSettingsService.class);
+      org.mockito.Mockito.when(settings.get())
+          .thenReturn(nl.janek.portfolio.email.EmailFixtures.defaults());
       var notification =
-          new ContactNotification(mail, "website@example.test", "inbox@example.test");
-      notification.send(
+          new ContactNotification(
+              mail,
+              settings,
+              new nl.janek.portfolio.email.EmailRenderer(),
+              "website@example.test",
+              "inbox@example.test");
+      var message =
           new ContactMessage(
               new ContactRequest(
-                  "SMTP test", "visitor@example.com", "Local delivery test", "", "test")));
+                  "SMTP test", "visitor@example.com", "Local delivery test", "", "test"));
+      notification.send(message);
+      notification.sendReceipt(message);
       String result =
           RestClient.create()
               .get()
@@ -36,7 +50,12 @@ class ContactSmtpTests {
                       + "/api/v1/messages")
               .retrieve()
               .body(String.class);
-      assertThat(result).contains("New website contact message", "inbox@example.test");
+      assertThat(result)
+          .contains(
+              "New website contact message",
+              "inbox@example.test",
+              "Thanks for your message",
+              "visitor@example.com");
     }
   }
 }

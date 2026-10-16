@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Locale;
 
 @Entity
 @Table(name = "contact_messages")
@@ -27,13 +28,24 @@ public class ContactMessage {
   @Column(nullable = false, updatable = false)
   private Instant createdAt;
 
+  private Instant notifiedAt;
+  private Instant receiptSentAt;
+
+  @Column(nullable = false, length = 2)
+  private String language;
+
   protected ContactMessage() {}
 
   public ContactMessage(ContactRequest request) {
+    this(request, Locale.ENGLISH);
+  }
+
+  public ContactMessage(ContactRequest request, Locale locale) {
     name = request.name();
     email = request.email();
     message = request.message();
     createdAt = Instant.now();
+    language = "nl".equals(locale.getLanguage()) ? "nl" : "en";
   }
 
   public Long getId() {
@@ -54,5 +66,25 @@ public class ContactMessage {
 
   public Instant getCreatedAt() {
     return createdAt;
+  }
+
+  public Instant getNotifiedAt() {
+    return notifiedAt;
+  }
+
+  void markNotified() {
+    notifiedAt = Instant.now();
+  }
+
+  public String getLanguage() {
+    return language;
+  }
+
+  public Instant getReceiptSentAt() {
+    return receiptSentAt;
+  }
+
+  void markReceiptSent() {
+    receiptSentAt = Instant.now();
   }
 }

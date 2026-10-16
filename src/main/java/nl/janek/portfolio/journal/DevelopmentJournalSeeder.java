@@ -66,9 +66,13 @@ public class DevelopmentJournalSeeder implements CommandLineRunner {
     var images = new ArrayList<MediaImage>();
     for (int index = 0; index < labels.length; index++) {
       byte[] bytes = illustration(index, labels[index]);
-      images.add(
+      var image =
           storage.upload(
-              new ByteArrayInputStream(bytes), bytes.length, descriptions[index], dutch[index]));
+              new ByteArrayInputStream(bytes), bytes.length, descriptions[index], dutch[index]);
+      // Seeding needs ready files before publishing its sample; uploads through
+      // the CMS use the worker. The queued seed jobs later complete as no-ops.
+      storage.process(image.getId());
+      images.add(image);
     }
     String body =
         new ClassPathResource("demo/journal-performance.md")

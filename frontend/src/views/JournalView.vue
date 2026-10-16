@@ -1,10 +1,10 @@
 <script setup>
-import { onUnmounted, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { IconArrowUpRight } from '../icons.js'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
-import { fetchPublicContent } from '../public-content'
+import { fetchPublicContent, journalListUrl } from '../public-content'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -14,6 +14,15 @@ const page = ref(0)
 const pages = ref(0)
 const loading = ref(true)
 const error = ref(false)
+const query = ref('')
+const activeSearch = computed(() => (typeof route.query.q === 'string' ? route.query.q.trim() : ''))
+watch(
+  activeSearch,
+  (value) => {
+    query.value = value
+  },
+  { immediate: true },
+)
 let request
 async function load() {
   request?.abort()
@@ -25,7 +34,7 @@ async function load() {
     ? Number(route.query.page || 0)
     : 0
   try {
-    const response = await fetchPublicContent(`/api/journal?page=${requestedPage}&size=6`, {
+    const response = await fetchPublicContent(journalListUrl(requestedPage, activeSearch.value), {
       headers: { 'Accept-Language': locale.value },
       signal: current.signal,
     })
@@ -42,12 +51,26 @@ async function load() {
   }
 }
 function turnPage(next) {
-  router.push({ name: 'journal', query: next ? { page: next } : {} })
+  router.push({
+    name: 'journal',
+    query: {
+      ...(activeSearch.value ? { q: activeSearch.value } : {}),
+      ...(next ? { page: next } : {}),
+    },
+  })
+}
+function runSearch() {
+  const term = query.value.trim()
+  router.push({ name: 'journal', query: term ? { q: term } : {} })
+}
+function clearSearch() {
+  query.value = ''
+  runSearch()
 }
 function date(value) {
   return new Intl.DateTimeFormat(locale.value, { dateStyle: 'long' }).format(new Date(value))
 }
-watch([() => route.query.page, locale], load, { immediate: true })
+watch([() => route.query.page, activeSearch, locale], load, { immediate: true })
 onUnmounted(() => request?.abort())
 </script>
 
@@ -57,6 +80,37 @@ onUnmounted(() => request?.abort())
       <p class="eyebrow mb-4">{{ t('journal.label') }}</p>
       <h1 class="title is-1">{{ t('journal.heading') }}</h1>
       <p class="is-size-5 mb-6">{{ t('journal.intro') }}</p>
+      <form
+        role="search"
+        :aria-label="t('journal.search')"
+        class="mb-5"
+        @submit.prevent="runSearch"
+      >
+        <label for="journal-search" class="label">{{ t('journal.search') }}</label>
+        <div class="field has-addons">
+          <div class="control is-expanded">
+            <input
+              id="journal-search"
+              v-model="query"
+              class="input"
+              type="search"
+              maxlength="120"
+              :placeholder="t('journal.searchPlaceholder')"
+            />
+          </div>
+          <div class="control">
+            <button type="submit" class="button is-primary">{{ t('journal.searchButton') }}</button>
+          </div>
+        </div>
+        <button
+          v-if="activeSearch"
+          type="button"
+          class="button is-small is-text"
+          @click="clearSearch"
+        >
+          {{ t('journal.clearSearch') }}
+        </button>
+      </form>
       <p v-if="loading" role="status">{{ t('journal.loading') }}</p>
       <div v-else-if="error" class="notification is-danger is-light" role="alert">
         <p>{{ t('journal.error') }}</p>
@@ -64,7 +118,9 @@ onUnmounted(() => request?.abort())
           {{ t('common.retry') }}
         </button>
       </div>
-      <p v-else-if="!entries.length">{{ t('journal.empty') }}</p>
+      <p v-else-if="!entries.length">
+        {{ t(activeSearch ? 'journal.noResults' : 'journal.empty') }}
+      </p>
       <div v-else class="columns is-multiline">
         <div v-for="(entry, index) in entries" :key="entry.id" class="column is-half-tablet">
           <article class="box work-card journal-card">

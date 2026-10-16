@@ -1,6 +1,11 @@
 package nl.janek.portfolio.journal;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import nl.janek.portfolio.jobs.JobQueue;
+import nl.janek.portfolio.jobs.JobType;
 import nl.janek.portfolio.media.MediaImage;
 import nl.janek.portfolio.media.MediaImageRepository;
 import org.springframework.data.domain.PageRequest;
@@ -14,12 +19,17 @@ public class JournalWorkflow {
   private final JournalRepository entries;
   private final JournalRevisionRepository revisions;
   private final MediaImageRepository images;
+  private final JobQueue jobs;
 
   public JournalWorkflow(
-      JournalRepository entries, JournalRevisionRepository revisions, MediaImageRepository images) {
+      JournalRepository entries,
+      JournalRevisionRepository revisions,
+      MediaImageRepository images,
+      JobQueue jobs) {
     this.entries = entries;
     this.revisions = revisions;
     this.images = images;
+    this.jobs = jobs;
   }
 
   @Transactional
@@ -30,13 +40,16 @@ public class JournalWorkflow {
     if (request.publishAt() != null && !request.publishAt().isAfter(Instant.now()))
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Choose a future publication time.");
+    if (request.published() || request.publishAt() != null) requireReadyImages(request);
     var entry = id == null ? new JournalEntry() : locked(id, request.version());
     entry.update(request, cover(request));
     entries.saveAndFlush(entry);
     var revision = snapshot(entry, author, request.published() ? "published" : "saved");
     if (request.published()) entry.publish(revision, Instant.now());
     else if (request.publishAt() != null) entry.schedule(revision, request.publishAt());
-    return entries.saveAndFlush(entry);
+    entries.saveAndFlush(entry);
+    if (request.published()) jobs.enqueue(JobType.JOURNAL_PUBLICATION, entry.getId().toString());
+    return entry;
   }
 
   @Transactional
@@ -52,14 +65,17 @@ public class JournalWorkflow {
   @Transactional
   public JournalEntry changeVisibility(long id, Long version, boolean unpublish) {
     var entry = locked(id, version);
-    if (unpublish) entry.unpublish();
-    else entry.cancelSchedule();
+    if (unpublish) {
+      entry.unpublish();
+      jobs.enqueue(JobType.JOURNAL_PUBLICATION, entry.getId().toString());
+    } else entry.cancelSchedule();
     return entries.saveAndFlush(entry);
   }
 
   @Transactional
   public void delete(long id, Long version) {
     entries.delete(locked(id, version));
+    jobs.enqueue(JobType.JOURNAL_PUBLICATION, Long.toString(id));
   }
 
   @Transactional
@@ -75,6 +91,7 @@ public class JournalWorkflow {
       if (collision.isPresent() && !collision.get().getId().equals(id)) continue;
       entry.publish(revision, now);
       entries.saveAndFlush(entry);
+      jobs.enqueue(JobType.JOURNAL_PUBLICATION, Long.toString(id));
     }
   }
 
@@ -111,5 +128,27 @@ public class JournalWorkflow {
     return images
         .findById(request.coverId())
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image not found"));
+  }
+
+  private void requireReadyImages(JournalEditRequest request) {
+    var ids = new HashSet<UUID>();
+    if (request.coverId() != null) ids.add(request.coverId());
+    var pattern =
+        Pattern.compile("/api/media/([0-9a-f-]{36})/full\\.jpg", Pattern.CASE_INSENSITIVE);
+    for (var text : new String[] {request.body(), request.bodyNl()}) {
+      if (text == null) continue;
+      var matcher = pattern.matcher(text);
+      while (matcher.find()) {
+        try {
+          ids.add(UUID.fromString(matcher.group(1)));
+        } catch (IllegalArgumentException ignored) {
+          /* Not a valid uploaded-image URL. */
+        }
+      }
+    }
+    var selected = images.findAllById(ids);
+    if (selected.size() != ids.size() || selected.stream().anyMatch(image -> !image.isReady()))
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Wait for image processing to finish.");
   }
 }

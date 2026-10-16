@@ -13,10 +13,15 @@ An upload is stored immediately, independently of saving the project or journal
 entry. Removing an image from a selection leaves it in the library for reuse.
 There is no permanent image-deletion or description-editing screen yet.
 
-Uploads are checked by decoding their actual image data, rather than trusting
-the filename or MIME type. The backend writes JPEG variants with longest edges
-of at most 1920, 1280, and 640 pixels. Smaller images are not enlarged. The original
-file and its metadata are not retained; PNG transparency becomes white. Rotate
+Uploads are checked using their image headers and dimensions, rather than trusting
+the filename or MIME type. The upload returns a processing status immediately;
+a durable background job decodes the source and writes JPEG variants with longest
+edges of at most 1920, 1280, and 640 pixels. The picker updates automatically;
+choose **Use image** when processing finishes. Failed uploads can be retried.
+Only ready images can be selected for projects or published journal entries.
+Smaller images are not enlarged. The original is kept privately until processing
+commits successfully; failed sources remain available for retry. Camera metadata
+is not copied into the public variants; PNG transparency becomes white. Rotate
 phone photos before uploading if their orientation relies on camera metadata.
 Large reductions use multiple resize passes to avoid aliasing fine details. Each
 variant is generated from the decoded source and written at 92% JPEG quality.
@@ -26,8 +31,9 @@ Files live in `uploads/` by default, excluded from Git. Set
 `MEDIA_STORAGE_DIRECTORY` before starting Spring to choose a different directory.
 Back up the directory alongside PostgreSQL. Future Docker/Azure deployment needs
 persistent storage: a mounted volume initially, or Azure Blob Storage later.
-Uploaded images have public URLs, including images attached to journal drafts;
-draft text itself remains private. Upload only images intended for the website.
+Ready images have public URLs, including images attached to journal drafts;
+draft text itself remains private. Sources and unfinished variants are never
+served publicly. Upload only images intended for the website.
 
 ## Journal writing
 
@@ -96,6 +102,19 @@ This prevents one editor silently overwriting another.
 The public journal loads six summaries per page, then fetches an article body
 when opened. The editor lists twenty entries per page; the image library lists
 twenty-four. This keeps responses bounded as content grows.
+
+Public project and journal details also show approximate read counts. A visit
+counts after ten visible seconds, with Redis preventing repeat counts for the
+same content and tab session within thirty minutes. Signed-in admin visits are
+excluded. The private overview is at `/admin/statistics`; see
+[ANALYTICS.md](ANALYTICS.md) for counting rules and batch processing.
+
+The journal search uses PostgreSQL full-text search in the selected language,
+with English fallback for missing Dutch fields. Publication queues an index
+update, so a new result may take a few seconds to appear. Draft edits stay out of
+search. Unpublishing immediately blocks both public detail and search responses,
+even before the queued index cleanup runs. Article responses use a bounded cache
+keyed by published revision and language. See [JOBS.md](JOBS.md) for the workflow.
 
 ## Performance choices
 

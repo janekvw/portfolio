@@ -14,6 +14,10 @@ import org.springframework.data.jpa.repository.Query;
 public interface JournalRepository extends JpaRepository<JournalEntry, Long> {
   @Override
   @EntityGraph(attributePaths = "cover")
+  List<JournalEntry> findAllById(Iterable<Long> ids);
+
+  @Override
+  @EntityGraph(attributePaths = "cover")
   Page<JournalEntry> findAll(Pageable pageable);
 
   @EntityGraph(attributePaths = "cover")

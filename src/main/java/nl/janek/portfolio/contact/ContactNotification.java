@@ -1,42 +1,60 @@
 package nl.janek.portfolio.contact;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import jakarta.mail.MessagingException;
+import nl.janek.portfolio.email.EmailRenderer;
+import nl.janek.portfolio.email.EmailSettingsService;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ContactNotification {
-  private static final Logger log = LoggerFactory.getLogger(ContactNotification.class);
   private final JavaMailSender mail;
+  private final EmailSettingsService settings;
+  private final EmailRenderer renderer;
   private final String from;
   private final String to;
 
   public ContactNotification(
       JavaMailSender mail,
+      EmailSettingsService settings,
+      EmailRenderer renderer,
       @Value("${contact.mail.from}") String from,
       @Value("${contact.mail.to}") String to) {
     this.mail = mail;
+    this.settings = settings;
+    this.renderer = renderer;
     this.from = from;
     this.to = to;
   }
 
   public void send(ContactMessage saved) {
-    SimpleMailMessage notification = new SimpleMailMessage();
-    notification.setFrom(from);
-    notification.setTo(to);
-    notification.setReplyTo(saved.getEmail());
-    notification.setSubject("New website contact message");
-    notification.setText(
-        "From: " + saved.getName() + "\nEmail: " + saved.getEmail() + "\n\n" + saved.getMessage());
+    send(saved, "owner", to, saved.getEmail());
+  }
+
+  public void sendReceipt(ContactMessage saved) {
+    send(saved, "receipt", saved.getEmail(), to);
+  }
+
+  private void send(ContactMessage saved, String kind, String recipient, String replyTo) {
+    var current = settings.get();
+    var content = renderer.render(current, kind, saved);
+    var message = mail.createMimeMessage();
     try {
-      mail.send(notification);
-    } catch (MailException exception) {
-      // The database remains the inbox. Do not encourage duplicate submissions.
-      log.warn("Email notification failed for saved contact message {}", saved.getId());
+      var helper = new MimeMessageHelper(message, true, "UTF-8");
+      helper.setValidateAddresses(true);
+      helper.setFrom(from, current.brandName());
+      helper.setTo(recipient);
+      helper.setReplyTo(replyTo);
+      helper.setSubject(content.subject());
+      helper.setText(content.text(), content.html());
+      helper.setSentDate(new java.util.Date());
+      // No SMTP errors are swallowed: each recipient has its own JobRunr job.
+      mail.send(message);
+    } catch (MessagingException | java.io.UnsupportedEncodingException error) {
+      throw new MailPreparationException("Could not prepare the contact email.", error);
     }
   }
 }

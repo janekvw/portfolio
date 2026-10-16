@@ -2,12 +2,18 @@
 // this is not a content cache that can hide newly published CMS changes.
 let initialRequest
 
+export function journalListUrl(page, search = '') {
+  const term = search.trim()
+  return `/api/journal?page=${page}&size=6${term ? `&q=${encodeURIComponent(term)}` : ''}`
+}
+
 export function initialContentUrl(pathname, search = '') {
   if (pathname === '/' || pathname === '/projects') return '/api/projects'
   if (pathname === '/journal') {
     const raw = new URLSearchParams(search).getAll('page').join(',') || '0'
     const page = /^\d+$/.test(raw) ? Number(raw) : 0
-    return `/api/journal?page=${page}&size=6`
+    const terms = new URLSearchParams(search).getAll('q')
+    return journalListUrl(page, terms.length === 1 ? terms[0] : '')
   }
   const match = /^\/(projects|journal)\/([^/]+)$/.exec(pathname)
   if (!match) return

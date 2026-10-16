@@ -1,7 +1,22 @@
 # Local development database. These credentials are only for this local setup.
 services:
+  redis:
+    image: redis:8.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
   mailpit:
     image: axllent/mailpit:v1.27
+    # Docker host addresses may have slow/unresolvable reverse DNS on Windows.
+    # Send the SMTP greeting immediately, within Spring's 3-second timeout.
+    command: ["--smtp-disable-rdns"]
     ports:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
@@ -23,4 +38,5 @@ services:
       start_period: 10s
 
 volumes:
+  redis_data:
   postgres_data:

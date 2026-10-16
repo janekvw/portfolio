@@ -1,6 +1,6 @@
 # Daily startup (PowerShell in VS Code)
 
-## 1. Terminal 1: database and local email, then backend
+## 1. Terminal 1: database, Redis and local email, then backend
 
 Run each command in order. Wait for Docker to start and the database to be healthy
 before starting Spring.
@@ -39,9 +39,23 @@ Leave this terminal running too.
 - API: http://localhost:8080/api/projects
 - Local email inbox (Mailpit): http://localhost:8025
 - Private CMS: http://localhost:5173/admin (configure your account below)
+- Email templates and preview: http://localhost:5173/admin/settings
+- Background tasks: http://localhost:5173/admin/jobs
+- JobRunr dashboard: http://localhost:8000 (browser login; same admin credentials)
+- Read statistics: http://localhost:5173/admin/statistics (same private account)
 
-Submit the contact form to see the notification in Mailpit. Messages are also
-saved in the `contact_messages` database table. Local CAPTCHA uses Cloudflare's
+Submit the contact form to save the message and queue your notification plus a
+confirmation to the visitor. The backend delivers both to Mailpit asynchronously,
+normally within a few seconds. Edit their English/Dutch text, branding and
+placeholders in CMS Settings; see [EMAILS.md](EMAILS.md). Pending tasks survive a backend restart. See [JOBS.md](JOBS.md) for
+image processing, publication tasks, and retries. JobRunr manages workers inside
+Spring and stores jobs in PostgreSQL. Redis is used for read statistics;
+no separate worker command is needed. Messages are saved in `contact_messages`.
+Local Mailpit disables SMTP reverse DNS lookups: Docker's host address can take
+too long to resolve on Windows, exceeding Spring's three-second SMTP timeout.
+If this Compose setting changed while Mailpit was running, run
+`docker compose up -d --wait mailpit` to apply it.
+Local CAPTCHA uses Cloudflare's
 public test keys automatically, so no account setup is needed for development;
 it still needs internet access. These test keys do not block real bots.
 
@@ -59,6 +73,13 @@ docker compose stop
 ```
 
 Your database data is retained.
+Redis data is also kept in its named volume. Do not use `docker compose down --volumes`
+unless you intend to erase the local database and Redis data.
+
+Reads on public project and journal detail pages count after ten visible seconds,
+unless you are signed in as admin or the browser requests no tracking. Counts
+appear after the next aggregation, normally within thirty seconds. See
+[ANALYTICS.md](ANALYTICS.md) for the definition and a local test procedure.
 
 ## Only when needed
 

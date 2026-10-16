@@ -46,7 +46,10 @@ public class ProjectController {
         translated(dutch, project.getChallengeNl(), project.getChallenge()),
         translated(dutch, project.getApproachNl(), project.getApproach()),
         translated(dutch, project.getOutcomeNl(), project.getOutcome()),
-        project.getImages().stream().map(image -> ImageResponse.from(image, locale)).toList());
+        project.getImages().stream()
+            .filter(nl.janek.portfolio.media.MediaImage::isReady)
+            .map(image -> ImageResponse.from(image, locale))
+            .toList());
   }
 
   private String translated(boolean dutch, String translation, String fallback) {

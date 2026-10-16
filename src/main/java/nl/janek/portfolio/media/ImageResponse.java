@@ -14,7 +14,7 @@ public record ImageResponse(
     String thumbnailUrl,
     int thumbnailWidth) {
   public static ImageResponse from(MediaImage image, Locale locale) {
-    if (image == null) return null;
+    if (image == null || !image.isReady()) return null;
     String alt =
         "nl".equals(locale.getLanguage()) && image.getAltNl() != null
             ? image.getAltNl()

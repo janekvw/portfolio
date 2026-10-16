@@ -62,15 +62,21 @@ public class AdminProjectController {
     if (request.imageIds() == null) return List.of();
     if (request.imageIds().stream().distinct().count() != request.imageIds().size())
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select each image once.");
-    return request.imageIds().stream()
-        .map(
-            id ->
-                images
-                    .findById(id)
-                    .orElseThrow(
-                        () ->
-                            new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image not found")))
-        .toList();
+    var selected =
+        request.imageIds().stream()
+            .map(
+                id ->
+                    images
+                        .findById(id)
+                        .orElseThrow(
+                            () ->
+                                new ResponseStatusException(
+                                    HttpStatus.BAD_REQUEST, "Image not found")))
+            .toList();
+    if (selected.stream().anyMatch(image -> !image.isReady()))
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Wait for image processing to finish.");
+    return selected;
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)

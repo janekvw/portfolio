@@ -8,6 +8,24 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: '/admin/settings',
+      name: 'admin-settings',
+      component: () => import('./views/AdminSettingsView.vue'),
+      meta: { title: 'emailSettings.panelTitle', admin: true, requiresAdmin: true },
+    },
+    {
+      path: '/admin/statistics',
+      name: 'admin-statistics',
+      component: () => import('./views/AdminStatisticsView.vue'),
+      meta: { title: 'analytics.panelTitle', admin: true, requiresAdmin: true },
+    },
+    {
+      path: '/admin/jobs',
+      name: 'admin-jobs',
+      component: () => import('./views/AdminJobsView.vue'),
+      meta: { title: 'jobs.panelTitle', admin: true, requiresAdmin: true },
+    },
+    {
       path: '/admin/login',
       name: 'admin-login',
       component: () => import('./views/AdminLoginView.vue'),

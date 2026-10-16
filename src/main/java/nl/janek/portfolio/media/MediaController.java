@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import nl.janek.portfolio.jobs.BackgroundJobs;
+import nl.janek.portfolio.jobs.JobQueue;
+import nl.janek.portfolio.jobs.JobType;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -16,14 +19,19 @@ import org.springframework.web.server.ResponseStatusException;
 public class MediaController {
   private final ImageStorage storage;
   private final MediaImageRepository images;
+  private final JobQueue jobs;
+  private final BackgroundJobs worker;
 
-  public MediaController(ImageStorage storage, MediaImageRepository images) {
+  public MediaController(
+      ImageStorage storage, MediaImageRepository images, JobQueue jobs, BackgroundJobs worker) {
     this.storage = storage;
     this.images = images;
+    this.jobs = jobs;
+    this.worker = worker;
   }
 
   @PostMapping(value = "/api/admin/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  @ResponseStatus(HttpStatus.CREATED)
+  @ResponseStatus(HttpStatus.ACCEPTED)
   public MediaImage upload(
       @RequestParam MultipartFile file,
       @RequestParam String alt,
@@ -39,6 +47,23 @@ public class MediaController {
     return new ImagePage(result.getContent(), page, result.getTotalPages());
   }
 
+  @GetMapping("/api/admin/images/{id}")
+  public MediaImage status(@PathVariable UUID id) {
+    return images.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+  }
+
+  @GetMapping("/api/admin/images/status")
+  public List<MediaImage> statuses(@RequestParam List<UUID> ids) {
+    if (ids.size() > 40) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    return images.findAllById(ids);
+  }
+
+  @PostMapping("/api/admin/images/{id}/retry")
+  public MediaImage retry(@PathVariable UUID id) {
+    worker.retry(jobs.failedJob(JobType.IMAGE_VARIANTS, id.toString()));
+    return status(id);
+  }
+
   @GetMapping("/api/media/{id}/{variant}.jpg")
   public ResponseEntity<Resource> image(@PathVariable UUID id, @PathVariable String variant) {
     return ResponseEntity.ok()
@@ -51,6 +76,7 @@ public class MediaController {
   public List<ImageResponse> metadata(@RequestParam List<UUID> ids, Locale locale) {
     if (ids.size() > 20) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     return images.findAllById(ids).stream()
+        .filter(MediaImage::isReady)
         .map(image -> ImageResponse.from(image, locale))
         .toList();
   }

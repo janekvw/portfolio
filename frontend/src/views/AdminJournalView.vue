@@ -463,6 +463,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warn))
               </div>
             </fieldset>
             <MediaPicker
+              :key="selectedId ?? 'new'"
               v-model="form.images"
               :max="1"
               :disabled="busy"

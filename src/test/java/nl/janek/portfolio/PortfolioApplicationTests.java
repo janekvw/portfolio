@@ -31,6 +31,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
     properties = {
       "admin.username=owner",
       "admin.password=test-password-only",
+      "jobs.worker.enabled=false",
+      "analytics.flush.enabled=false",
       "journal.publisher.interval-ms=3600000"
     })
 @AutoConfigureMockMvc
@@ -280,9 +282,20 @@ class PortfolioApplicationTests {
                     .with(
                         org.springframework.security.test.web.servlet.request
                             .SecurityMockMvcRequestPostProcessors.csrf()))
-            .andExpect(status().isCreated())
+            .andExpect(status().isAccepted())
+            .andExpect(jsonPath("$.processingStatus").value("QUEUED"))
             .andReturn();
     String imageId = JsonPath.read(upload.getResponse().getContentAsString(), "$.id");
+    mvc.perform(get("/api/media/" + imageId + "/thumbnail.jpg")).andExpect(status().isNotFound());
+    var worker = context.getBean(nl.janek.portfolio.jobs.BackgroundJobs.class);
+    long jobId =
+        context
+            .getBean(JdbcTemplate.class)
+            .queryForObject(
+                "SELECT id FROM background_jobs WHERE type='IMAGE_VARIANTS' AND target=?",
+                Long.class,
+                imageId);
+    worker.execute(jobId);
     mvc.perform(get("/api/media/" + imageId + "/thumbnail.jpg"))
         .andExpect(status().isOk())
         .andExpect(content().contentType("image/jpeg"))
@@ -448,6 +461,13 @@ class PortfolioApplicationTests {
 
   @TestConfiguration(proxyBeanMethods = false)
   static class DatabaseConfiguration {
+    @Bean
+    @ServiceConnection(name = "redis")
+    org.testcontainers.containers.GenericContainer<?> redis() {
+      return new org.testcontainers.containers.GenericContainer<>("redis:8.2-alpine")
+          .withExposedPorts(6379);
+    }
+
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgres() {

@@ -24,6 +24,9 @@ public class MediaImage {
   @Column(nullable = false)
   private Instant createdAt;
 
+  @Column(nullable = false, length = 20)
+  private String processingStatus = "READY";
+
   protected MediaImage() {}
 
   public MediaImage(UUID id, String alt, String altNl, int width, int height) {
@@ -57,6 +60,26 @@ public class MediaImage {
 
   public Instant getCreatedAt() {
     return createdAt;
+  }
+
+  public String getProcessingStatus() {
+    return processingStatus;
+  }
+
+  public boolean isReady() {
+    return "READY".equals(processingStatus);
+  }
+
+  void queued() {
+    processingStatus = "QUEUED";
+  }
+
+  void ready() {
+    processingStatus = "READY";
+  }
+
+  void failed() {
+    if (!isReady()) processingStatus = "FAILED";
   }
 
   public String getUrl() {

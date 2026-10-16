@@ -5,6 +5,9 @@ A learning project using Java 21, Spring Boot, Vue 3, Vite, Bulma, and PostgreSQ
 For daily startup commands, see [STARTUP.md](STARTUP.md).
 For formatting, linting, and GitHub Actions checks, see [QUALITY.md](QUALITY.md).
 For responsive layouts and accessibility checks, see [ACCESSIBILITY.md](ACCESSIBILITY.md).
+For background jobs, retries, and publication search, see [JOBS.md](JOBS.md).
+For editable contact notifications, visitor confirmations and placeholders, see [EMAILS.md](EMAILS.md).
+For Redis-backed read counts and the private statistics page, see [ANALYTICS.md](ANALYTICS.md).
 
 ## Local development
 
@@ -12,7 +15,7 @@ Run commands from the repository root unless noted otherwise.
 
 ### Database
 
-Start Docker Desktop, then start PostgreSQL in the background:
+Start Docker Desktop, then start PostgreSQL, Redis, and local email in the background:
 
 ```powershell
 docker compose up -d --wait
@@ -83,7 +86,7 @@ If all projects are deleted, the next development startup seeds the table again.
 Without the `dev` profile, the seeder does not run. Do not enable it in production.
 
 Run backend tests with `mvn test`. Docker must be running: database integration
-tests use a disposable PostgreSQL container via Testcontainers, separate from your
+tests use disposable PostgreSQL and Redis containers via Testcontainers, separate from your
 local database. Controller tests mock the repository and do not need a database.
 
 ### Frontend
@@ -129,9 +132,9 @@ frontend startup command is unchanged. Automated tests use an isolated database.
 Local email is captured by Mailpit at http://localhost:8025. Start it with
 `docker compose up -d --wait` alongside PostgreSQL. SMTP listens on localhost:1025;
 no real mailbox is involved. Mailpit messages are temporary; PostgreSQL is the
-persistent inbox. SMTP failure is logged with the saved message ID and still returns
-success, because the message was received in the database. Automatic mail retries
-are not implemented yet.
+persistent inbox. SMTP delivery runs through PostgreSQL-backed JobRunr jobs with automatic
+retries, managed workers, and a private dashboard; see [JOBS.md](JOBS.md). The HTTP submission
+succeeds once the message and its outbox entry are saved.
 
 Spam protection:
 - Five POST attempts per remote IP in a fixed 15-minute window, including invalid

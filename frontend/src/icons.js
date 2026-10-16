@@ -14,6 +14,7 @@ export { default as IconLayoutDashboard } from '@tabler/icons-vue/dist/esm/icons
 export { default as IconLock } from '@tabler/icons-vue/dist/esm/icons/IconLock.mjs'
 export { default as IconLogout } from '@tabler/icons-vue/dist/esm/icons/IconLogout.mjs'
 export { default as IconMail } from '@tabler/icons-vue/dist/esm/icons/IconMail.mjs'
+export { default as IconSettings } from '@tabler/icons-vue/dist/esm/icons/IconSettings.mjs'
 export { default as IconMenu2 } from '@tabler/icons-vue/dist/esm/icons/IconMenu2.mjs'
 export { default as IconMoon } from '@tabler/icons-vue/dist/esm/icons/IconMoon.mjs'
 export { default as IconNotebook } from '@tabler/icons-vue/dist/esm/icons/IconNotebook.mjs'
