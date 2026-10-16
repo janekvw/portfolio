@@ -3,6 +3,10 @@
 A learning project using Java 21, Spring Boot, Vue 3, Vite, Bulma, and PostgreSQL.
 
 For daily startup commands, see [STARTUP.md](STARTUP.md).
+For everyday AI-assisted features, debugging and verification, see
+[docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md).
+For isolated coding-agent experiments, setup, and benchmark commands, see
+[agent-eval/README.md](agent-eval/README.md).
 For formatting, linting, and GitHub Actions checks, see [QUALITY.md](QUALITY.md).
 For responsive layouts and accessibility checks, see [ACCESSIBILITY.md](ACCESSIBILITY.md).
 For background jobs, retries, and publication search, see [JOBS.md](JOBS.md).

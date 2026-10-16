@@ -36,3 +36,6 @@ build/
 frontend/node_modules/
 frontend/dist/
 uploads/
+
+### Local AI task notes and validation tools ###
+.ai-workflow/

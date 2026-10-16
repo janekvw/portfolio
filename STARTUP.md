@@ -169,5 +169,9 @@ secret settings. Multi-instance sessions and shared rate limiting can be added
 when the hosting setup needs them.
 
 See [CMS.md](CMS.md) for how the implementation fits together.
+See [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md) for the AI development workflow and
+single-command verification.
+See [agent-eval/README.md](agent-eval/README.md) for optional coding-agent experiments,
+including setup, running a benchmark, and comparing results.
 See [CONTENT.md](CONTENT.md) for images, journal writing, and performance choices.
 See [QUALITY.md](QUALITY.md) for the Pint-style formatters and GitHub CI pipeline.
