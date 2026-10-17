@@ -1,0 +1,102 @@
+import { test, expect } from './fixtures.js'
+import { openMenu, expectNoOverflow } from './support.js'
+
+test('project journey preserves an explicit language choice across reloads', async ({ page }) => {
+  await page.goto('/')
+  await openMenu(page)
+  await page
+    .getByRole('navigation', { name: 'Main navigation', exact: true })
+    .getByRole('link', { name: 'Work', exact: true })
+    .click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('On my workbench.')
+  await expect(page.getByRole('link', { name: 'A personal workbench', exact: true })).toBeVisible()
+  await openMenu(page)
+  await page.getByRole('button', { name: 'Nederlands', exact: true }).click()
+  // Language switching leaves the mobile menu open; Escape also exercises keyboard dismissal.
+  await page.keyboard.press('Escape')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
+  await page.getByRole('link', { name: 'Een eigen werkbank', exact: true }).click()
+  await expect(page).toHaveURL(/\/projects\/41$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Een eigen werkbank')
+  await expect(page.getByText('Gebouwd met aandacht.', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Een eigen werkbank')
+  await expectNoOverflow(page)
+})
+
+test('project request failure is visible and retry recovers', async ({ page }) => {
+  let firstRequest = true
+  await page.route('**/api/projects', async (route) => {
+    if (!firstRequest) return route.fallback()
+    firstRequest = false
+    return route.fulfill({ status: 503, json: { error: 'Temporarily unavailable' } })
+  })
+  await page.goto('/projects')
+  await expect(page.getByRole('alert')).toContainText('Projects could not be loaded.')
+  await page.getByRole('button', { name: 'Try again', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'A personal workbench', exact: true })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('empty projects explain that content is on the way', async ({ page }) => {
+  await page.route('**/api/projects', (route) => route.fulfill({ json: [] }))
+  await page.goto('/projects')
+  await expect(page.getByText('New projects are on the way.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('article')).toHaveCount(0)
+  await expectNoOverflow(page)
+})
+
+test('missing project offers a route back to the list', async ({ page }) => {
+  await page.route('**/api/projects/99999', (route) => route.fulfill({ status: 404, json: {} }))
+  await page.goto('/projects/99999')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Project not found')
+  await page.getByRole('link', { name: 'Back to projects', exact: true }).click()
+  await expect(page).toHaveURL(/\/projects$/)
+  await expect(page.getByRole('link', { name: 'A personal workbench', exact: true })).toBeVisible()
+})
+
+test('contact form prevents invalid submissions and displays server field errors', async ({
+  page,
+}) => {
+  const submissions = []
+  await page.route('**/api/contact', async (route) => {
+    submissions.push(route.request().postDataJSON())
+    await route.fulfill({
+      status: 400,
+      json: { errors: { email: 'Enter a valid email address.' } },
+    })
+  })
+  await page.goto('/contact')
+  const submit = page.getByRole('button', { name: 'Send message', exact: true })
+  await expect(submit).toBeDisabled()
+  await page.getByRole('button', { name: 'Complete test verification' }).click()
+  await submit.click()
+  await expect(page.getByLabel('Name', { exact: true })).toBeFocused()
+  expect(submissions).toHaveLength(0)
+  await page.getByLabel('Name', { exact: true }).fill('Browser visitor')
+  await page.getByLabel('Email', { exact: true }).fill('invalid-email')
+  await page.getByLabel('Message', { exact: true }).fill('A browser verification message.')
+  await submit.click()
+  await expect(page.getByLabel('Email', { exact: true })).toBeFocused()
+  expect(submissions).toHaveLength(0)
+  await page.getByLabel('Email', { exact: true }).fill('visitor@example.test')
+  await submit.click()
+  await expect(page.getByRole('alert')).toHaveText('Please check the highlighted fields.')
+  await expect(page.getByLabel('Email', { exact: true })).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByText('Enter a valid email address.', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Message', { exact: true })).toHaveValue(
+    'A browser verification message.',
+  )
+  await expect(submit).toBeDisabled()
+  expect(submissions).toEqual([
+    {
+      name: 'Browser visitor',
+      email: 'visitor@example.test',
+      message: 'A browser verification message.',
+      website: '',
+      captchaToken: 'browser-test-token',
+    },
+  ])
+  await expectNoOverflow(page)
+})

@@ -175,3 +175,18 @@ See [agent-eval/README.md](agent-eval/README.md) for optional coding-agent exper
 including setup, running a benchmark, and comparing results.
 See [CONTENT.md](CONTENT.md) for images, journal writing, and performance choices.
 See [QUALITY.md](QUALITY.md) for the Pint-style formatters and GitHub CI pipeline.
+
+## Browser checks (when changing the UI)
+
+From `frontend/`, install the test browser once with `npx playwright install chromium`
+(run `npm ci` first after dependency changes). Then:
+
+```powershell
+npm run test:browser
+```
+
+This starts its own frontend on port 4173 and checks desktop/mobile interactions
+using controlled API responses. No running backend is needed. With Spring running,
+`npm run test:browser:live` separately checks real project content through the API.
+See [browser verification](docs/BROWSER_CHECKS.md) for the commands, failure reports,
+and how Codex uses screenshots and traces to investigate and repair failures.

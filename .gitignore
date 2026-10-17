@@ -35,6 +35,8 @@ build/
 ### Frontend ###
 frontend/node_modules/
 frontend/dist/
+frontend/browser-results*/
+frontend/browser-report*/
 uploads/
 
 ### Local AI task notes and validation tools ###
