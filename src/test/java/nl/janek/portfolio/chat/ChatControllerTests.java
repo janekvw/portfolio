@@ -22,7 +22,7 @@ class ChatControllerTests {
   @Test
   void anonymousChatUsesTheRequestedLocaleWithoutCsrf() throws Exception {
     when(chat.reply(any(), eq(java.util.Locale.forLanguageTag("nl"))))
-        .thenReturn(new ChatService.Reply("Hallo", null, false, "offline"));
+        .thenReturn(new ChatService.Reply("Hallo", null, false, "guide"));
     mvc.perform(
             post("/api/chat")
                 .header("Accept-Language", "nl")
@@ -33,7 +33,7 @@ class ChatControllerTests {
   }
 
   @Test
-  void rejectsBlankLongAndPrivilegedHistoryBeforeCallingTheModel() throws Exception {
+  void rejectsBlankLongAndPrivilegedHistoryBeforeAnswering() throws Exception {
     for (String body :
         new String[] {
           "{\"message\":\" \",\"history\":[]}",
@@ -56,7 +56,7 @@ class ChatControllerTests {
 
   @Test
   void repeatedMessagesAreRateLimited() throws Exception {
-    when(chat.reply(any(), any())).thenReturn(new ChatService.Reply("Hi", null, false, "offline"));
+    when(chat.reply(any(), any())).thenReturn(new ChatService.Reply("Hi", null, false, "guide"));
     for (int i = 0; i < 3; i++)
       mvc.perform(
               post("/api/chat")

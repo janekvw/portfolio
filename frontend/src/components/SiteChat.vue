@@ -92,7 +92,7 @@ async function send(text = draft.value) {
     if (controller !== request) return
     if (typeof reply.answer !== 'string' || !reply.answer.trim()) throw new Error('error')
     const destination = allowedPaths.has(reply.destination?.path) ? reply.destination : null
-    messages.value.push({ role: 'assistant', content: reply.answer, destination, mode: reply.mode })
+    messages.value.push({ role: 'assistant', content: reply.answer, destination })
     if (reply.navigate === true && destination && open.value) await visit(destination.path)
   } catch (failure) {
     if (controller !== request) return
@@ -188,7 +188,6 @@ onBeforeUnmount(() => {
               >
               <IconArrowRight :size="22" aria-hidden="true" />
             </RouterLink>
-            <p v-if="message.mode === 'offline'" class="chat-note mt-2">{{ t('chat.offline') }}</p>
           </div>
           <p v-if="pending" class="chat-note" role="status">{{ t('chat.thinking') }}</p>
         </div>

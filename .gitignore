@@ -43,8 +43,6 @@ uploads/
 
 ### Local AI task notes and validation tools ###
 .ai-workflow/
-assistant/__pycache__/
-assistant/training/__pycache__/
 
 # Claude Code personal settings
 .claude/settings.local.json

@@ -19,7 +19,7 @@ test('chat opens accessibly, shows a fact and clears its temporary conversation'
         answer: 'Janek enjoys understanding how APIs and databases fit together.',
         destination: null,
         navigate: false,
-        mode: 'ai',
+        mode: 'guide',
       },
     })
   })
@@ -98,7 +98,7 @@ test('chat navigates only to public pages and keeps model text inert', async ({ 
     answer: '<img src=x onerror=alert(1)>',
     destination: { path: 'https://example.test', label: 'External' },
     navigate: true,
-    mode: 'ai',
+    mode: 'guide',
   }
   await page.getByLabel('Your chat message').fill('Hello')
   await page.getByRole('button', { name: 'Send chat message' }).click()

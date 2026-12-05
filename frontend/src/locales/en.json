@@ -428,7 +428,6 @@
     "thinking": "Thinking about your question…",
     "privacy": "Your conversation isn't saved.",
     "clear": "Clear chat",
-    "offline": "Here is a tip from the site guide.",
     "error": "I couldn't reply just now. Your message is still here; try again shortly.",
     "rateLimit": "A little breather! Too many messages. Please try again in 10 minutes.",
     "openPage": "Open {page}",

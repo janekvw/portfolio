@@ -12,24 +12,47 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class ChatKnowledge {
   private final List<Fact> facts;
+  private final List<Pattern> keywords;
 
   public ChatKnowledge(ObjectMapper json) throws IOException {
     var content =
         new ClassPathResource("chat/facts.json").getContentAsString(StandardCharsets.UTF_8);
     facts = List.of(json.readValue(content, Fact[].class));
+    for (var fact : facts)
+      if (fact.keywords() == null || fact.keywords().isBlank())
+        throw new IllegalStateException("Chat fact '" + fact.id() + "' has no keywords");
+    // Same matching style as Page: a keyword must start at a word boundary.
+    keywords =
+        facts.stream().map(f -> Pattern.compile("(?iu)\\b(?:" + f.keywords() + ")")).toList();
   }
 
-  public record Fact(String id, String en, String nl) {}
+  /** One approved answer, plus the words (a regex alternation) that select it. */
+  public record Fact(String id, String en, String nl, String keywords) {
+    String text(String language) {
+      return language.equals("nl") ? nl : en;
+    }
+  }
+
+  /** The first fact, in file order, whose keywords occur in the message. */
+  public Optional<String> matching(String message, String language) {
+    for (int i = 0; i < facts.size(); i++)
+      if (keywords.get(i).matcher(message).find()) return Optional.of(facts.get(i).text(language));
+    return Optional.empty();
+  }
+
+  public String fact(String id, String language) {
+    return facts.stream().filter(f -> f.id().equals(id)).findFirst().orElseThrow().text(language);
+  }
 
   public String facts(String language) {
     return facts.stream()
-        .map(f -> language.equals("nl") ? f.nl() : f.en())
+        .map(f -> f.text(language))
         .collect(java.util.stream.Collectors.joining("\n"));
   }
 
   public String funFact(String language) {
     var fact = facts.get(ThreadLocalRandom.current().nextInt(facts.size()));
-    return language.equals("nl") ? fact.nl() : fact.en();
+    return fact.text(language);
   }
 
   public enum Page {

@@ -62,26 +62,10 @@ it still needs internet access. These test keys do not block real bots.
 The form allows five attempts per IP every 15 minutes. Local requests through
 Vite share one IP quota. Restarting Spring resets this development limit.
 
-## Local chatbot model
+## Website chat
 
-The website chatbot model starts automatically with `docker compose up -d --wait`
-in step 1. The first
-build downloads the pinned multilingual MiniLM model; subsequent starts use the
-image without downloading it again. It is capped at 1 GiB RAM and one CPU core.
-To check it or restart it after stopping it for heavy tests:
-
-```powershell
-docker compose up -d --no-build assistant
-Invoke-RestMethod http://127.0.0.1:8081/health
-```
-
-If the chat says
-“AI is offline”, check `docker compose ps -a assistant` first. After starting
-the model, allow up to 30 seconds for Spring's failure cooldown, then send a new
-message; earlier offline replies remain in the conversation.
-Restart Spring after replacing the old Qwen service so the new classifier protocol
-is loaded. Keep it stopped during heavy checks. Without it, the basic chat guide and navigation still work.
-See [CHAT.md](CHAT.md) for setup, editable facts and production configuration.
+The chat is a rule-based guide built into Spring; nothing extra needs to start.
+See [CHAT.md](CHAT.md) for how it answers and how to edit its facts.
 
 ## Optional: separate web and background worker
 
