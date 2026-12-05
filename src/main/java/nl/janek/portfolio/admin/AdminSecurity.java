@@ -2,6 +2,7 @@ package nl.janek.portfolio.admin;
 
 import java.nio.charset.StandardCharsets;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -13,6 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class AdminSecurity {
   @Bean
   UserDetailsService adminAccount(
@@ -45,7 +47,7 @@ public class AdminSecurity {
                     .anyRequest()
                     .permitAll())
         // Contact submissions are anonymous and have their own bot protection.
-        .csrf(csrf -> csrf.ignoringRequestMatchers("/api/contact", "/api/reads/**"))
+        .csrf(csrf -> csrf.ignoringRequestMatchers("/api/contact", "/api/reads/**", "/api/chat"))
         .requestCache(cache -> cache.disable())
         .addFilterBefore(
             new AdminLoginRateLimitFilter(), UsernamePasswordAuthenticationFilter.class)

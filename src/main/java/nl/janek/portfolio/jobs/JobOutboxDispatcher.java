@@ -38,7 +38,7 @@ public class JobOutboxDispatcher {
                 """
         SELECT id,jobrunr_id,type,target,status,available_at,max_attempts,last_error
         FROM background_jobs
-        WHERE jobrunr_dispatched_at IS NULL AND status <> 'SUCCEEDED'
+        WHERE delivery_mode='jobrunr' AND jobrunr_dispatched_at IS NULL AND status <> 'SUCCEEDED'
         ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED
         """)
             .query(

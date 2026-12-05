@@ -1,12 +1,10 @@
 package nl.janek.portfolio.journal;
 
 import java.time.Instant;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component
-@EnableScheduling
 public class JournalPublisher {
   private final JournalWorkflow workflow;
 

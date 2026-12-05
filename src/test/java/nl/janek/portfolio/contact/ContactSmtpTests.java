@@ -7,6 +7,7 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.web.client.RestClient;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
+import tools.jackson.databind.JsonNode;
 
 class ContactSmtpTests {
   @Test
@@ -56,6 +57,25 @@ class ContactSmtpTests {
               "inbox@example.test",
               "Thanks for your message",
               "visitor@example.com");
+      var api = RestClient.create("http://" + inbox.getHost() + ":" + inbox.getMappedPort(8025));
+      var delivered = api.get().uri("/api/v1/messages").retrieve().body(JsonNode.class);
+      assertThat(delivered.path("messages").size()).isEqualTo(2);
+      for (var deliveredMessage : delivered.path("messages")) {
+        var report =
+            api.get()
+                .uri("/api/v1/message/" + deliveredMessage.path("ID").asText() + "/html-check")
+                .retrieve()
+                .body(JsonNode.class);
+        assertThat(report.path("Total").path("Supported").asDouble())
+            .as(
+                "Mailpit HTML compatibility for %s: %s",
+                deliveredMessage.path("Subject").asText(), report.path("Total"))
+            .isGreaterThanOrEqualTo(95.0);
+        for (var warning : report.path("Warnings")) {
+          assertThat(warning.path("Slug").asText())
+              .isNotIn("css-overflow-wrap", "css-word-break", "css-unit-vh");
+        }
+      }
     }
   }
 }

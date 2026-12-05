@@ -1,0 +1,11 @@
+.git
+.ai-workflow
+target
+frontend/node_modules
+frontend/dist
+frontend/browser-results*
+frontend/browser-report*
+uploads
+.env
+.env.*
+**/__pycache__

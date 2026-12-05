@@ -122,7 +122,8 @@ class ContactEmailIntegrationTests {
     verify(mail, times(3)).send(captured.capture());
     assertThat(captured.getAllValues().get(2).getSubject()).contains("Bedankt", "Sanne");
     assertThat(EmailFixtures.body(captured.getAllValues().get(2), "text/html"))
-        .contains("Hallo Sanne");
+        .contains("Hallo Sanne", "cid:janek-wordmark")
+        .doesNotContain("CONTACT-", "Je referentie is");
   }
 
   @Test

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "background",
+    "en": "Janek is an experienced PHP and Laravel developer who enjoys understanding how an application fits together, from a request to its infrastructure.",
+    "nl": "Janek is een ervaren PHP- en Laravel-ontwikkelaar die graag begrijpt hoe een applicatie in elkaar zit, van een request tot de infrastructuur."
+  },
+  {
+    "id": "skills",
+    "en": "Janek's familiar territory includes MVC, REST APIs, relational databases, queues, Redis and GitLab CI/CD.",
+    "nl": "Janeks vertrouwde terrein bestaat uit MVC, REST APIs, relationele databases, queues, Redis en GitLab CI/CD."
+  },
+  {
+    "id": "project-stories",
+    "en": "Janek shares the thinking behind his work as well as the finished projects: the problem, the approach and the details that made a difference.",
+    "nl": "Janek deelt naast afgeronde projecten ook de gedachten erachter: het probleem, de aanpak en de details die het verschil maakten."
+  },
+  {
+    "id": "interests",
+    "en": "Janek is curious about the connections between APIs, databases, queues and deployment. This personal site brings his projects, ideas and interests together.",
+    "nl": "Janek is nieuwsgierig naar de verbindingen tussen APIs, databases, queues en deployment. Deze persoonlijke website brengt zijn projecten, ideeën en interesses samen."
+  },
+  {
+    "id": "site-creator",
+    "en": "Janek is the developer behind this personal website. He uses it to share his projects, ideas and interests. You can learn more about him on the About page.",
+    "nl": "Janek is de ontwikkelaar achter deze persoonlijke website. Hij deelt hier zijn projecten, idee?n en interesses. Op de pagina Over Janek leer je hem beter kennen."
+  }
+]

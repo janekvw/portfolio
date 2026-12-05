@@ -16,12 +16,18 @@ import org.springframework.web.util.HtmlUtils;
 @Component
 public class EmailRenderer {
   private static final Pattern TOKEN = Pattern.compile("\\{\\{\\s*([a-z_]+)\\s*}}");
+  private static final Pattern MESSAGE_TOKEN = Pattern.compile("\\{\\{\\s*message\\s*}}");
   private static final Set<String> COMMON =
       Set.of("name", "email", "reference", "date", "site_name");
   private final String layout;
+  private final String previewLogo;
 
   public EmailRenderer() throws IOException {
     layout = new ClassPathResource("mail/contact.html").getContentAsString(StandardCharsets.UTF_8);
+    previewLogo =
+        "data:image/png;base64,"
+            + Base64.getEncoder()
+                .encodeToString(new ClassPathResource("mail/wordmark.png").getContentAsByteArray());
   }
 
   public void validate(EmailSettings settings) {
@@ -69,6 +75,15 @@ public class EmailRenderer {
   }
 
   public Rendered render(EmailSettings settings, String kind, ContactMessage message) {
+    return render(settings, kind, message, previewLogo);
+  }
+
+  public Rendered renderForDelivery(EmailSettings settings, String kind, ContactMessage message) {
+    return render(settings, kind, message, "cid:janek-wordmark");
+  }
+
+  private Rendered render(
+      EmailSettings settings, String kind, ContactMessage message, String logo) {
     validate(settings);
     var template =
         settings.templates().stream()
@@ -96,27 +111,46 @@ public class EmailRenderer {
     if (subject.length() > 500) subject = subject.substring(0, 500);
     String heading = substitute(template.heading(), values);
     String body = substitute(template.body(), values);
+    String messageLabel =
+        message.getLanguage().equals("nl")
+            ? (kind.equals("receipt") ? "Jouw bericht" : "Bericht van de bezoeker")
+            : (kind.equals("receipt") ? "Your message" : "Message from the visitor");
+    String quote =
+        "<div style=\"padding:8px 0 24px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"table-layout:fixed\"><tr><td class=\"message-panel\" style=\"padding:20px 22px;line-height:1.75;background-color:#e5edee;border-left:3px solid "
+            + settings.accentColor()
+            + ";border-radius:0 8px 8px 0;color:#22333d\">"
+            + "<h2 class=\"message-label\" style=\"margin:0 0 12px;font-size:13px;line-height:1.5;font-weight:700;color:#376781\">"
+            + messageLabel
+            + "</h2>"
+            + paragraphs(message.getMessage())
+            + "</td></tr></table></div>";
+    boolean hasMessage = MESSAGE_TOKEN.matcher(template.body()).find();
+    String bodyHtml =
+        Arrays.stream(MESSAGE_TOKEN.split(template.body(), -1))
+            .map(part -> part.isBlank() ? "" : paragraphs(substitute(part, values)))
+            .collect(java.util.stream.Collectors.joining(quote));
+    if (!hasMessage) {
+      bodyHtml += quote;
+      body += "\n\n" + messageLabel + "\n\n" + message.getMessage();
+    }
     String footer = substitute(template.footer(), values);
     var chrome =
-        Map.of(
-            "lang",
-            message.getLanguage(),
-            "brand",
-            escape(settings.brandName()),
-            "accent",
-            settings.accentColor(),
-            "preheader",
-            escape(substitute(template.preheader(), values)),
-            "heading",
-            escape(heading),
-            "body",
-            paragraphs(body),
-            "footer",
-            paragraphs(footer),
-            "reference",
-            escape(values.get("reference")),
-            "date",
-            escape(values.get("date")));
+        Map.ofEntries(
+            Map.entry("logo", logo),
+            Map.entry(
+                "metadata",
+                kind.equals("owner")
+                    ? escape(values.get("reference"))
+                        + " &nbsp;&middot;&nbsp; "
+                        + escape(values.get("date"))
+                    : escape(values.get("date"))),
+            Map.entry("lang", message.getLanguage()),
+            Map.entry("brand", escape(settings.brandName())),
+            Map.entry("accent", settings.accentColor()),
+            Map.entry("preheader", escape(substitute(template.preheader(), values))),
+            Map.entry("heading", escapeWithBreaks(heading)),
+            Map.entry("body", bodyHtml),
+            Map.entry("footer", paragraphs(footer)));
     var slots = Pattern.compile("\\[\\[([a-z]+)]]").matcher(layout);
     String html = slots.replaceAll(match -> Matcher.quoteReplacement(chrome.get(match.group(1))));
     return new Rendered(subject, heading + "\n\n" + body + "\n\n" + footer, html);
@@ -136,10 +170,16 @@ public class EmailRenderer {
     return Arrays.stream(value.replace("\r\n", "\n").replace('\r', '\n').split("\n\\s*\n"))
         .map(
             p ->
-                "<p style=\"margin:0 0 20px;line-height:1.75;overflow-wrap:anywhere;word-break:break-word\">"
-                    + escape(p).replace("\n", "<br>")
-                    + "</p>")
+                "<div style=\"padding-bottom:20px\">"
+                    + escapeWithBreaks(p).replace("\n", "<br>")
+                    + "</div>")
         .collect(java.util.stream.Collectors.joining());
+  }
+
+  private String escapeWithBreaks(String value) {
+    // Native break opportunities work even in clients that discard wrapping CSS.
+    // Keep the plain-text alternative untouched, including long URLs.
+    return escape(value.replaceAll("(\\S{30})(?=\\S)", "$1\u200B"));
   }
 
   public record Rendered(String subject, String text, String html) {}

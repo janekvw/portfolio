@@ -55,6 +55,11 @@ class QueueMigrationTests {
                   "SELECT count(*) FROM background_jobs WHERE status='RUNNING'", Long.class))
           .isZero();
       assertThat(jdbc.queryForObject("SELECT count(*) FROM job_outbox", Long.class)).isEqualTo(6);
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM background_jobs WHERE delivery_mode <> 'jobrunr'",
+                  Long.class))
+          .isZero();
       // Normal enqueue still works, and repeating an active target coalesces.
       var queue = new JobQueue(org.springframework.jdbc.core.simple.JdbcClient.create(source));
       queue.enqueue(JobType.CONTACT_EMAIL, "after-restoration");

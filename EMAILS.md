@@ -25,9 +25,28 @@ use that saved language, even if a job runs later. Other languages fall back to
 English. Existing contacts do not get confirmations retroactively.
 
 Write ordinary text with blank lines for paragraphs. A responsive HTML layout
-supplies a dark header, accent strip, light reading area, reference/date and
-footer. No external images, fonts or tracking pixels are required. Every email
-also includes a plain-text alternative. Actual rendering varies by email client.
+supplies the site's geometric wordmark, accent strip, reading area, date and
+footer. Owner notifications also show the contact reference; the default visitor
+replies omit it. The wordmark is a PNG export of `JanekWordmark.vue`, attached
+inline for delivery and embedded in the CMS preview. No external images, fonts
+or tracking pixels are required. Re-export the PNG when changing the wordmark.
+Every email also includes a plain-text alternative.
+
+Email paragraphs use padding instead of CSS margins, with line height inherited
+from their reading area. Long unbroken strings get invisible Unicode break
+opportunities in HTML; the plain-text alternative keeps the original unchanged.
+This avoids depending on poorly supported wrapping CSS. The Mailpit SMTP test
+checks both delivered emails against its HTML compatibility API (at least 95%).
+This score is a compatibility estimate, not a guarantee of identical rendering.
+
+Daylight uses the homepage's blue sky and warm surfaces. Clients supporting
+`prefers-color-scheme: dark` switch to a static starry sky and the site's dark
+palette. These are lightweight CSS interpretations of the animated homepage.
+Inline light colours provide the fallback when styles or gradients are unsupported.
+Email clients may apply their own colour inversion; preview is browser rendering,
+not proof of Gmail, Outlook or Apple Mail rendering. See the
+[email client support matrix](https://www.caniemail.com/features/css-at-media-prefers-color-scheme/).
+The migration updates only untouched seeded reply bodies, preserving custom copy.
 
 Use the placeholder buttons to insert values at the cursor:
 
@@ -46,7 +65,11 @@ The renderer supports only these named placeholders: no Java expressions,
 conditionals, executable templates, or HTML. Unknown or malformed placeholders
 are rejected when saving/previewing. Submitted values are substituted once and
 HTML-escaped, so visitor content cannot turn into markup or more placeholders.
-The visitor confirmation deliberately cannot include the submitted message.
+Both emails include the submitted message in a labelled panel with an accent
+border and light/dark colours. Line breaks are preserved and HTML remains escaped.
+In owner templates, `{{message}}` positions this panel within the body. Without
+that placeholder, the panel is appended after the body, as in visitor confirmations.
+The plain-text alternative also includes the original message.
 
 Preview uses the same renderer as sending, sample contact details, and your
 unsaved settings. Change the sample name and switch between desktop/mobile

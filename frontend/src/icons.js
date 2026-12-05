@@ -1,5 +1,8 @@
 // Import only the icons this site uses. The package-wide entry loads thousands
 // of icons in Vite development, even though production builds tree-shake them.
+export { default as IconRobot } from '@tabler/icons-vue/dist/esm/icons/IconRobot.mjs'
+export { default as IconMessageCircle } from '@tabler/icons-vue/dist/esm/icons/IconMessageCircle.mjs'
+export { default as IconSend } from '@tabler/icons-vue/dist/esm/icons/IconSend.mjs'
 export { default as IconArrowDown } from '@tabler/icons-vue/dist/esm/icons/IconArrowDown.mjs'
 export { default as IconArrowLeft } from '@tabler/icons-vue/dist/esm/icons/IconArrowLeft.mjs'
 export { default as IconArrowRight } from '@tabler/icons-vue/dist/esm/icons/IconArrowRight.mjs'

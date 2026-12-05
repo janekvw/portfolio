@@ -1,20 +1,49 @@
 <!doctype html>
 <html lang="[[lang]]">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>[[heading]]</title></head>
-<body style="margin:0;padding:0;background:#edf1f3;color:#17252d;font-family:Arial,Helvetica,sans-serif">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>[[heading]]</title>
+<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  .sky { background-repeat:no-repeat; background-image: radial-gradient(circle at 90% 5%, #fff6d7 0, transparent 180px), radial-gradient(ellipse at 15% 20%, #edf5fa 0, transparent 260px), linear-gradient(180deg, #9fc9e8, #edf5fa 520px, #f5f3ee 800px); }
+  @media (prefers-color-scheme: dark) {
+    .sky { background-color:#10171c !important; background-image:radial-gradient(circle at 12% 8%, #adcddd 0 1px, transparent 2px), radial-gradient(circle at 76% 5%, #edf1f2 0 1px, transparent 2px), radial-gradient(circle at 92% 28%, #adcddd 0 1px, transparent 2px), radial-gradient(circle at 5% 48%, #aebbc3 0 1px, transparent 2px), radial-gradient(ellipse at 90% 100px, #1c303d, transparent 520px) !important; }
+    .card, .header { background-color:#19232a !important; color:#edf1f2 !important; }
+    .copy, .heading { color:#edf1f2 !important; }
+    .message-panel { background-color:#23333d !important; color:#edf1f2 !important; }
+    .message-label { color:#bfd5df !important; }
+    .metadata { color:#aebbc3 !important; border-color:#303e47 !important; }
+    .footer { color:#aebbc3 !important; }
+  }
+  @media (max-width: 480px) {
+    .outer { padding:24px 12px !important; }
+    .header { padding:28px 24px !important; }
+    .copy { padding:28px 24px 8px !important; }
+    .details { padding:0 24px 28px !important; }
+    .heading { font-size:30px !important; }
+  }
+</style>
+</head>
+<body class="sky" style="margin:0;padding:0;background-color:#f5f3ee;color:#22333d;font-family:Arial,Helvetica,sans-serif">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">[[preheader]]</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#edf1f3"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" class="sky" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f5f3ee"><tr><td class="outer" align="center" style="padding:48px 16px">
 <!--[if mso]><table role="presentation" width="600" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">
-<tr><td style="height:6px;background:[[accent]];font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td style="padding:36px 28px 40px;background:#101b22;color:#ffffff">
-<p style="margin:0 0 38px;font-size:22px;font-weight:800;letter-spacing:5px;color:[[accent]]">[[brand]]</p>
-<h1 style="margin:0;font-size:34px;line-height:1.2;font-weight:700;letter-spacing:-1px;overflow-wrap:anywhere">[[heading]]</h1>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px"><tr><td style="padding:0 0 28px">
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="#10171c" style="padding:10px 14px;border-radius:8px;background-color:#10171c"><img src="[[logo]]" alt="[[brand]]" width="148" height="40" style="display:block;border:0;width:148px;height:40px;color:#adcddd;font-size:22px;font-weight:bold"></td></tr></table>
+</td></tr></table>
+<table role="presentation" class="card" width="100%" cellspacing="0" cellpadding="0" bgcolor="#fcfbf8" style="max-width:600px;background-color:#fcfbf8;border-radius:16px;overflow:hidden">
+<tr><td style="height:4px;background-color:[[accent]];font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td class="header" style="padding:36px 36px 28px;background-color:#e5edee;color:#22333d">
+<h1 class="heading" style="margin:0;font-size:36px;line-height:1.18;font-weight:700;letter-spacing:-1px;color:#22333d">[[heading]]</h1>
 </td></tr>
-<tr><td style="padding:32px 28px 12px;font-size:16px;color:#263b45">[[body]]</td></tr>
-<tr><td style="padding:0 28px 28px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td style="padding-top:20px;border-top:1px solid #e2e9ed;color:#63757f;font-size:12px;line-height:1.6">[[reference]] &nbsp;&middot;&nbsp; [[date]]</td></tr></table></td></tr>
+<tr><td class="copy" style="padding:32px 36px 8px;font-size:16px;line-height:1.75;color:#22333d">[[body]]</td></tr>
+<tr><td class="details" style="padding:0 36px 32px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td class="metadata" style="padding-top:20px;border-top:1px solid #d5dcd9;color:#52636c;font-size:12px;line-height:1.6">[[metadata]]</td></tr></table></td></tr>
 </table>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px"><tr><td style="padding:24px 20px 0;text-align:center;font-size:12px;line-height:1.7;color:#5b6d77">[[footer]]</td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px"><tr><td class="footer" style="padding:24px 20px 0;text-align:center;font-size:12px;line-height:1.7;color:#52636c">[[footer]]</td></tr></table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table>
-</body></html>
+</body>
+</html>

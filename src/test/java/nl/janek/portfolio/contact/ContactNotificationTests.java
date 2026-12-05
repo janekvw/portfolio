@@ -50,9 +50,21 @@ class ContactNotificationTests {
         .doesNotContain("<script>", "<img>");
     assertThat(EmailFixtures.body(owner, "text/plain")).contains("<script>", "Hello");
     assertThat(EmailFixtures.body(receipt, "text/html"))
+        .contains("Hallo Sanne", "Jouw bericht", "&lt;script&gt;alert(1)&lt;/script&gt;<br>Hello")
+        .doesNotContain("<script>");
+    assertThat(EmailFixtures.body(receipt, "text/plain"))
         .contains("Hallo Sanne")
-        .doesNotContain("alert(1)");
-    assertThat(EmailFixtures.body(receipt, "text/plain")).contains("Hallo Sanne", "CONTACT-1042");
+        .doesNotContain("CONTACT-");
+    var related =
+        (jakarta.mail.Multipart)
+            ((jakarta.mail.Multipart) receipt.getContent()).getBodyPart(0).getContent();
+    var logo = related.getBodyPart(1);
+    assertThat(logo.getHeader("Content-ID")).containsExactly("<janek-wordmark>");
+    assertThat(logo.isMimeType("image/png")).isTrue();
+    assertThat(logo.getInputStream().readAllBytes())
+        .isEqualTo(
+            new org.springframework.core.io.ClassPathResource("mail/wordmark.png")
+                .getContentAsByteArray());
   }
 
   @Test

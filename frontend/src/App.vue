@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterView, useRoute } from 'vue-router'
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
+import SiteChat from './components/SiteChat.vue'
 import { defineAsyncComponent, nextTick, watch } from 'vue'
 import { navigationStatus } from './router'
 const AdminLayout = defineAsyncComponent(() => import('./components/AdminLayout.vue'))
@@ -43,4 +44,5 @@ watch(
     </div>
   </component>
   <SiteFooter v-if="!route.meta.admin" />
+  <SiteChat v-if="!route.meta.admin" />
 </template>

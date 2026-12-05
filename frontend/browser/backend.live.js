@@ -20,6 +20,8 @@ test('public project list and detail agree with the running Spring API', async (
     return route.abort('blockedbyclient')
   })
   await page.goto('/projects')
+  // The assistant opens for new visitors; dismiss it before this project-only journey.
+  await page.getByRole('dialog').getByRole('button', { name: 'Close chat', exact: true }).click()
   await page.getByRole('link', { name: `Read about ${project.title}`, exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/projects/${project.id}$`))
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.title)

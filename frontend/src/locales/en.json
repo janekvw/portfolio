@@ -412,5 +412,36 @@
       "date": "Submission date (UTC)",
       "message": "The submitted message (notification body only)"
     }
+  },
+  "chat": {
+    "title": "Janek's assistant",
+    "subtitle": "A little about Janek, a little exploring",
+    "launcher": "Ask Janek",
+    "open": "Open Janek's assistant",
+    "close": "Close chat",
+    "conversation": "Chat conversation",
+    "you": "You",
+    "welcome": "Hey, welcome to Janek's corner of the internet! Ask a question about him or discover something on the website.",
+    "message": "Your chat message",
+    "placeholder": "Ask about Janek or the website…",
+    "send": "Send chat message",
+    "thinking": "Thinking about your question…",
+    "privacy": "Your conversation isn't saved.",
+    "clear": "Clear chat",
+    "offline": "Here is a tip from the site guide.",
+    "error": "I couldn't reply just now. Your message is still here; try again shortly.",
+    "rateLimit": "A little breather! Too many messages. Please try again in 10 minutes.",
+    "openPage": "Open {page}",
+    "suggestions": {
+      "fact": "A fun fact",
+      "work": "Explore his work",
+      "contact": "Get in touch"
+    },
+    "prompts": {
+      "fact": "Tell me a fun fact about Janek.",
+      "work": "Show me your projects.",
+      "contact": "Where can I contact Janek?"
+    },
+    "explore": "Take a look around"
   }
 }

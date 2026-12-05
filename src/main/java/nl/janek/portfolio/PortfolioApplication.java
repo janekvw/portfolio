@@ -7,6 +7,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class PortfolioApplication {
 
   public static void main(String[] args) {
-    SpringApplication.run(PortfolioApplication.class, args);
+    var context = SpringApplication.run(PortfolioApplication.class, args);
+    if (context.getEnvironment().matchesProfiles("queue-worker", "queue-reconcile", "queue-init"))
+      context.close();
   }
 }

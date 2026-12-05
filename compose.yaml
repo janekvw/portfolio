@@ -1,5 +1,35 @@
 # Local development database. These credentials are only for this local setup.
 services:
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    profiles: ["queue"]
+    command: ["azurite-queue", "--queueHost", "0.0.0.0", "--location", "/data", "--skipApiVersionCheck"]
+    cpus: 0.5
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:10001:10001"
+    volumes:
+      - azurite_data:/data
+  assistant:
+    image: portfolio-assistant:minilm
+    build:
+      context: .
+      dockerfile: assistant/Dockerfile
+    # Starts with the normal development stack; stop during heavy test runs.
+    restart: "no"
+    cpus: 1
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 64
+    ports:
+      - "127.0.0.1:8081:8080"
+    read_only: true
+    # Editable local knowledge; model weights stay baked into the image.
+    volumes:
+      - ./assistant/examples.json:/app/examples.json:ro
+      - ./src/main/resources/chat/facts.json:/app/facts.json:ro
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
   redis:
     image: redis:8.2-alpine
     command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
@@ -38,5 +68,6 @@ services:
       start_period: 10s
 
 volumes:
+  azurite_data:
   redis_data:
   postgres_data:

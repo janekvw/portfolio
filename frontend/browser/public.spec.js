@@ -1,6 +1,10 @@
 import { test, expect } from './fixtures.js'
 import { openMenu, expectNoOverflow } from './support.js'
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('site-chat-dismissed', 'true'))
+})
+
 test('project journey preserves an explicit language choice across reloads', async ({ page }) => {
   await page.goto('/')
   await openMenu(page)

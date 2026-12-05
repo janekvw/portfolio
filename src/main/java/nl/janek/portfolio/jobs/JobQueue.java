@@ -5,7 +5,10 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -16,8 +19,23 @@ import org.springframework.web.server.ResponseStatusException;
 public class JobQueue {
   private final JdbcClient jdbc;
 
+  private final String delivery;
+  private final Optional<QueueNotifications> notifications;
+
   public JobQueue(JdbcClient jdbc) {
+    this(jdbc, "jobrunr", Optional.empty());
+  }
+
+  @Autowired
+  public JobQueue(
+      JdbcClient jdbc,
+      @Value("${jobs.delivery:jobrunr}") String delivery,
+      Optional<QueueNotifications> notifications) {
+    if (!List.of("jobrunr", "storage-queue").contains(delivery))
+      throw new IllegalArgumentException("Unsupported jobs.delivery");
     this.jdbc = jdbc;
+    this.delivery = delivery;
+    this.notifications = notifications;
   }
 
   // Joins the caller's transaction: saving the content and its job is one commit.
@@ -25,12 +43,19 @@ public class JobQueue {
   public void enqueue(JobType type, String target) {
     jdbc.sql(
             """
-        INSERT INTO background_jobs(type, target) VALUES (:type, :target)
+        INSERT INTO background_jobs(type, target, delivery_mode) VALUES (:type, :target, :mode)
         ON CONFLICT (type, target) WHERE status IN ('PENDING', 'RUNNING') DO NOTHING
+        RETURNING id, jobrunr_id
         """)
         .param("type", type.name())
         .param("target", target)
-        .update();
+        .param("mode", delivery)
+        .query((rs, n) -> new JobSignal(rs.getLong("id"), rs.getObject("jobrunr_id", UUID.class)))
+        .optional()
+        .ifPresent(
+            signal -> {
+              if (delivery.equals("storage-queue")) notifications.orElseThrow().afterCommit(signal);
+            });
   }
 
   void completed(long id) {
@@ -50,7 +75,7 @@ public class JobQueue {
 
   void terminalFailure(long id) {
     jdbc.sql(
-            "UPDATE background_jobs SET status='FAILED', finished_at=CURRENT_TIMESTAMP WHERE id=:id AND status <> 'SUCCEEDED'")
+            "UPDATE background_jobs SET status='FAILED', finished_at=CURRENT_TIMESTAMP, locked_until=NULL, lock_token=NULL WHERE id=:id AND status <> 'SUCCEEDED'")
         .param("id", id)
         .update();
   }
@@ -97,6 +122,12 @@ public class JobQueue {
         """)
         .param("id", job.id())
         .update();
+    jdbc.sql(
+            "SELECT id,jobrunr_id FROM background_jobs WHERE id=:id AND delivery_mode='storage-queue'")
+        .param("id", job.id())
+        .query((rs, n) -> new JobSignal(rs.getLong("id"), rs.getObject("jobrunr_id", UUID.class)))
+        .optional()
+        .ifPresent(signal -> notifications.ifPresent(n -> n.afterCommit(signal)));
   }
 
   public long failedJob(JobType type, String target) {

@@ -4,6 +4,7 @@ import jakarta.mail.MessagingException;
 import nl.janek.portfolio.email.EmailRenderer;
 import nl.janek.portfolio.email.EmailSettingsService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -40,7 +41,7 @@ public class ContactNotification {
 
   private void send(ContactMessage saved, String kind, String recipient, String replyTo) {
     var current = settings.get();
-    var content = renderer.render(current, kind, saved);
+    var content = renderer.renderForDelivery(current, kind, saved);
     var message = mail.createMimeMessage();
     try {
       var helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -50,6 +51,7 @@ public class ContactNotification {
       helper.setReplyTo(replyTo);
       helper.setSubject(content.subject());
       helper.setText(content.text(), content.html());
+      helper.addInline("janek-wordmark", new ClassPathResource("mail/wordmark.png"), "image/png");
       helper.setSentDate(new java.util.Date());
       // No SMTP errors are swallowed: each recipient has its own JobRunr job.
       mail.send(message);

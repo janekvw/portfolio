@@ -62,6 +62,60 @@ it still needs internet access. These test keys do not block real bots.
 The form allows five attempts per IP every 15 minutes. Local requests through
 Vite share one IP quota. Restarting Spring resets this development limit.
 
+## Local chatbot model
+
+The website chatbot model starts automatically with `docker compose up -d --wait`
+in step 1. The first
+build downloads the pinned multilingual MiniLM model; subsequent starts use the
+image without downloading it again. It is capped at 1 GiB RAM and one CPU core.
+To check it or restart it after stopping it for heavy tests:
+
+```powershell
+docker compose up -d --no-build assistant
+Invoke-RestMethod http://127.0.0.1:8081/health
+```
+
+If the chat says
+“AI is offline”, check `docker compose ps -a assistant` first. After starting
+the model, allow up to 30 seconds for Spring's failure cooldown, then send a new
+message; earlier offline replies remain in the conversation.
+Restart Spring after replacing the old Qwen service so the new classifier protocol
+is loaded. Keep it stopped during heavy checks. Without it, the basic chat guide and navigation still work.
+See [CHAT.md](CHAT.md) for setup, editable facts and production configuration.
+
+## Optional: separate web and background worker
+
+The first Azure migration step adds `web` and `worker` profiles. Keep the normal
+startup above for the smallest local footprint. To test separate processes,
+replace the normal backend command with these commands in two terminals, both
+from the repository root:
+
+```powershell
+# HTTP/CMS only, with development CAPTCHA and seed behavior.
+mvn spring-boot:run "-Dspring-boot.run.profiles=dev,web"
+
+# Background jobs, scheduled publications, statistics and media cleanup; no HTTP.
+mvn spring-boot:run "-Dspring-boot.run.profiles=worker"
+```
+
+Do not add these to an already-running combined backend, and do not combine `web`
+and `worker` in one process. Both terminals need identical database/Redis/media
+configuration and the worker needs the delivery SMTP settings. Two JVMs need more
+RAM. The worker is still continuous; this does not enable Azure scale-to-zero yet.
+See [JOBS.md](JOBS.md#separate-web-and-worker-processes-first-azure-migration-step).
+
+## Experimental: finite queue worker
+
+The next Azure migration step adds an optional local Azure Storage Queue route.
+It uses the `queue`, `queue-init`, `queue-worker` and `queue-reconcile` profiles.
+Setup and important limitations are in
+[JOBS.md](JOBS.md#optional-finite-azure-storage-queue-route-in-development).
+Keep the normal startup for daily work: this route still lacks external
+publication/maintenance triggers and automatic worker startup. Local integration
+and process-exit checks pass; this is not yet a complete production deployment.
+No Azure resources are created automatically. Azurite is opt-in through
+`docker compose --profile queue up -d azurite`; it does not start workers itself.
+
 ## Stop when finished (not part of startup)
 
 Press **Ctrl+C** in each running terminal to stop the frontend and backend.
@@ -189,4 +243,4 @@ This starts its own frontend on port 4173 and checks desktop/mobile interactions
 using controlled API responses. No running backend is needed. With Spring running,
 `npm run test:browser:live` separately checks real project content through the API.
 See [browser verification](docs/BROWSER_CHECKS.md) for the commands, failure reports,
-and how Codex uses screenshots and traces to investigate and repair failures.
+and how Claude Code uses screenshots and traces to investigate and repair failures.

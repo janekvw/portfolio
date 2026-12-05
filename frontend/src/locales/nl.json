@@ -412,5 +412,36 @@
       "date": "Datum van inzending (UTC)",
       "message": "Het ingezonden bericht (alleen de tekst van je eigen melding)"
     }
+  },
+  "chat": {
+    "title": "Janeks assistent",
+    "subtitle": "Leer Janek en zijn website kennen",
+    "launcher": "Vraag Janek",
+    "open": "Open Janeks assistent",
+    "close": "Chat sluiten",
+    "conversation": "Chatgesprek",
+    "you": "Jij",
+    "welcome": "Welkom in Janeks hoekje van het internet! Stel een vraag over hem of ontdek iets op de website.",
+    "message": "Jouw chatbericht",
+    "placeholder": "Vraag iets over Janek of de website…",
+    "send": "Chatbericht versturen",
+    "thinking": "Even nadenken over je vraag…",
+    "privacy": "Je gesprek wordt niet opgeslagen.",
+    "clear": "Chat wissen",
+    "offline": "Een tip van de wegwijzer.",
+    "error": "Het antwoorden lukt nu even niet. Je bericht staat er nog; probeer het zo opnieuw.",
+    "rateLimit": "Even op adem komen! Probeer het over 10 minuten opnieuw.",
+    "openPage": "{page} openen",
+    "suggestions": {
+      "fact": "Een leuk weetje",
+      "work": "Ontdek zijn werk",
+      "contact": "Neem contact op"
+    },
+    "prompts": {
+      "fact": "Vertel me een leuk weetje over Janek.",
+      "work": "Laat me je projecten zien.",
+      "contact": "Waar kan ik contact opnemen met Janek?"
+    },
+    "explore": "Neem een kijkje"
   }
 }

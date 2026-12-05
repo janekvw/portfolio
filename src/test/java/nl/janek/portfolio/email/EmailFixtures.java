@@ -30,13 +30,13 @@ public final class EmailFixtures {
                 "en",
                 "Thanks for your message, {{name}}",
                 "Thanks for saying hello.",
-                "Hello {{name}},\n\nYour message has arrived. Reference: {{reference}}."),
+                "Hello {{name}},\n\nYour message has arrived."),
             template(
                 "receipt",
                 "nl",
                 "Bedankt voor je bericht, {{name}}",
                 "Bedankt voor je bericht.",
-                "Hallo {{name}},\n\nJe bericht is aangekomen. Referentie: {{reference}}.")));
+                "Hallo {{name}},\n\nJe bericht is aangekomen.")));
   }
 
   public static EmailSettings.Template template(
