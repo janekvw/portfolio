@@ -262,6 +262,71 @@ button:focus-visible {
 .header-nav a.is-selected::after {
   transform: scaleX(1);
 }
+/* "Explore" groups the content pages: a dropdown on desktop, a nested list in the mobile menu. */
+.nav-group {
+  position: relative;
+}
+.nav-group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--site-text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nav-group-toggle > svg:first-child {
+  display: none;
+  color: var(--site-muted);
+}
+.nav-group-toggle:hover,
+.nav-group-toggle.is-selected {
+  color: var(--site-accent);
+}
+.nav-group-chevron {
+  flex-shrink: 0;
+  transition: transform 180ms;
+}
+.nav-group.is-open .nav-group-chevron {
+  transform: rotate(180deg);
+}
+.nav-group-list {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 30;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 13rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  transform: translateX(-50%);
+  border: 1px solid var(--site-border);
+  border-radius: 12px;
+  background: var(--site-surface);
+  box-shadow: 0 18px 48px #0003;
+}
+.nav-group-list a {
+  justify-content: flex-start;
+  width: 100%;
+  padding-inline: 0.75rem;
+  border-radius: 8px;
+}
+.nav-group-list a::after {
+  display: none;
+}
+.nav-group-list a:hover,
+.nav-group-list a.is-selected {
+  background: var(--site-hover);
+}
 .theme-toggle {
   position: relative;
   isolation: isolate;
@@ -624,9 +689,9 @@ button:focus-visible {
   color: inherit;
 }
 /*
- * Between 1024px and the 1216px wide container the header is tight: logo, menu,
- * controls and search need about 1056px in a 960px container. A smaller logo,
- * tighter spacing and text-only language buttons make everything fit.
+ * Between 1024px and 1215px the header shares a 960px container with logo, menu,
+ * controls and search. A smaller logo, tighter spacing and text-only language
+ * buttons keep room to spare, also for the longer Dutch labels.
  */
 @media (min-width: 1024px) and (max-width: 1215px) {
   .site-header .header-layout {
@@ -657,6 +722,14 @@ button:focus-visible {
 .column,
 fieldset {
   min-width: 0;
+}
+/* A field only bots fill in: hidden from view, screen readers (aria-hidden) and focus (inert). */
+.form-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .site-wordmark:hover {
   color: var(--site-accent);
@@ -969,6 +1042,47 @@ fieldset {
     margin-inline-start: auto;
     color: var(--site-muted);
   }
+  .nav-group-toggle {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.75rem;
+    gap: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+  .nav-group-toggle > svg:first-child {
+    display: block;
+    flex-shrink: 0;
+  }
+  .nav-group-chevron {
+    margin-inline-start: auto;
+    color: var(--site-muted);
+  }
+  .nav-group-toggle:hover,
+  .nav-group-toggle.is-selected {
+    background: var(--site-hover);
+    border-color: var(--site-border);
+  }
+  .nav-group-toggle:focus-visible {
+    outline-offset: -3px;
+  }
+  /* The tree: child pages hang from a line under their group. */
+  .nav-group-list {
+    position: static;
+    min-width: 0;
+    margin: 0.35rem 0 0 1.6rem;
+    padding: 0 0 0 0.5rem;
+    transform: none;
+    border: 0;
+    border-inline-start: 2px solid var(--site-border);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .nav-group-list a {
+    border-radius: 10px;
+  }
   .header-nav a:hover,
   .header-nav a.is-selected {
     background: var(--site-hover);
@@ -1116,6 +1230,7 @@ fieldset {
   }
   .header-nav a,
   .header-nav a::after,
+  .nav-group-chevron,
   .theme-toggle::before,
   .language-option,
   .work-card {

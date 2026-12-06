@@ -46,11 +46,15 @@ public class AdminSecurity {
                     .hasRole("ADMIN")
                     .anyRequest()
                     .permitAll())
-        // Contact submissions are anonymous and have their own bot protection.
+        // Anonymous visitor endpoints; contact and guestbook have their own bot protection.
         .csrf(
             csrf ->
                 csrf.ignoringRequestMatchers(
-                    "/api/contact", "/api/reads/**", "/api/reactions/**", "/api/chat"))
+                    "/api/contact",
+                    "/api/guestbook",
+                    "/api/reads/**",
+                    "/api/reactions/**",
+                    "/api/chat"))
         .requestCache(cache -> cache.disable())
         .addFilterBefore(
             new AdminLoginRateLimitFilter(), UsernamePasswordAuthenticationFilter.class)

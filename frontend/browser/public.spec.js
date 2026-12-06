@@ -8,10 +8,9 @@ test.beforeEach(async ({ page }) => {
 test('project journey preserves an explicit language choice across reloads', async ({ page }) => {
   await page.goto('/')
   await openMenu(page)
-  await page
-    .getByRole('navigation', { name: 'Main navigation', exact: true })
-    .getByRole('link', { name: 'Work', exact: true })
-    .click()
+  const navigation = page.getByRole('navigation', { name: 'Main navigation', exact: true })
+  await navigation.getByRole('button', { name: 'Explore', exact: true }).click()
+  await navigation.getByRole('link', { name: 'Work', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('On my workbench.')
   await expect(page.getByRole('link', { name: 'A personal workbench', exact: true })).toBeVisible()
   await openMenu(page)
@@ -27,6 +26,39 @@ test('project journey preserves an explicit language choice across reloads', asy
   await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Een eigen werkbank')
   await expectNoOverflow(page)
+})
+
+test('main navigation groups the content pages under Explore', async ({ page }) => {
+  await page.route('**/api/guestbook**', (route) =>
+    route.fulfill({ json: { items: [], page: 0, totalPages: 0 } }),
+  )
+  await page.goto('/projects')
+  await openMenu(page)
+  const navigation = page.getByRole('navigation', { name: 'Main navigation', exact: true })
+  const explore = navigation.getByRole('button', { name: 'Explore', exact: true })
+  const journal = navigation.getByRole('link', { name: 'Journal', exact: true })
+  await expect(navigation.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
+  await expect(navigation.getByRole('link', { name: 'Contact', exact: true })).toBeVisible()
+
+  // The mobile menu opens the group of the current page; on desktop it starts closed.
+  if ((await explore.getAttribute('aria-expanded')) === 'false') await explore.click()
+  await expect(explore).toHaveAttribute('aria-expanded', 'true')
+  await expect(navigation.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expectNoOverflow(page)
+  await journal.focus()
+  await page.keyboard.press('Escape')
+  await expect(explore).toHaveAttribute('aria-expanded', 'false')
+  await expect(explore).toBeFocused()
+  await expect(journal).toBeHidden()
+
+  await explore.click()
+  await navigation.getByRole('link', { name: 'Guestbook', exact: true }).click()
+  await expect(page).toHaveURL(/\/guestbook$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Leave a mark.')
+  await expect(journal).toBeHidden()
 })
 
 test('project request failure is visible and retry recovers', async ({ page }) => {

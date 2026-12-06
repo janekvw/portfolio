@@ -1,13 +1,13 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import JanekWordmark from './JanekWordmark.vue'
+import HeaderNavLink from './HeaderNavLink.vue'
 import SiteSearch from './SiteSearch.vue'
 import { trackHeaderViewport } from '../header-viewport'
 import { navigationStatus } from '../router'
 import { navigateFromHeader } from '../navigation'
-import { preloadPublicPage } from '../public-pages'
 import {
   IconUser,
   IconBriefcase,
@@ -19,7 +19,9 @@ import {
   IconNotebook,
   IconMenu2,
   IconX,
-  IconChevronRight,
+  IconCompass,
+  IconChevronDown,
+  IconMessages,
 } from '../icons.js'
 
 const { t, locale } = useI18n({ useScope: 'global' })
@@ -28,18 +30,26 @@ const header = ref(null)
 const route = useRoute()
 const menuOpen = ref(false)
 const menuButton = ref(null)
-function closeMenuWithEscape() {
-  if (!menuOpen.value) return
-  menuOpen.value = false
-  menuButton.value?.focus()
-}
+const exploreOpen = ref(false)
+const exploreGroup = ref(null)
+const exploreButton = ref(null)
 function handleKeydown(event) {
-  if (event.key === 'Escape' && menuOpen.value) {
+  if (event.key !== 'Escape') return
+  // Escape closes the innermost open layer first: the Explore group, then the menu.
+  if (exploreOpen.value) {
     event.preventDefault()
-    closeMenuWithEscape()
+    exploreOpen.value = false
+    exploreButton.value?.focus()
+  } else if (menuOpen.value) {
+    event.preventDefault()
+    menuOpen.value = false
+    menuButton.value?.focus()
   }
 }
 function closeMenuOutside(event) {
+  if (exploreOpen.value && !exploreGroup.value?.contains(event.target)) {
+    exploreOpen.value = false
+  }
   if (menuOpen.value && !header.value?.contains(event.target)) menuOpen.value = false
 }
 function closeMenuAfterTab(event) {
@@ -53,6 +63,7 @@ function navigate(event, routerNavigate) {
     routerNavigate,
     () => {
       menuOpen.value = false
+      exploreOpen.value = false
     },
     navigationStatus,
   )
@@ -61,15 +72,22 @@ watch(
   () => route.fullPath,
   () => {
     menuOpen.value = false
+    exploreOpen.value = false
   },
 )
-const navigation = [
-  { label: 'nav.home', name: 'home', icon: IconHome },
+// In the mobile menu, show where the visitor is: open the group of the current page.
+watch(menuOpen, (open) => {
+  exploreOpen.value = open && exploreSelected.value
+})
+const home = { label: 'nav.home', name: 'home', icon: IconHome }
+const contact = { label: 'nav.contact', name: 'contact', icon: IconMail }
+const explore = [
   { label: 'nav.about', name: 'about', icon: IconUser },
   { label: 'nav.projects', name: 'projects', icon: IconBriefcase },
   { label: 'journal.label', name: 'journal', icon: IconNotebook },
-  { label: 'nav.contact', name: 'contact', icon: IconMail },
+  { label: 'guestbook.label', name: 'guestbook', icon: IconMessages },
 ]
+const exploreSelected = computed(() => explore.some(isSelected))
 
 function isSelected(item) {
   return (
@@ -147,7 +165,7 @@ onUnmounted(() => {
 
 <template>
   <header ref="header" class="site-header" :class="{ 'is-menu-open': menuOpen }">
-    <div class="container is-max-widescreen header-layout">
+    <div class="container is-max-desktop header-layout">
       <RouterLink v-slot="{ href, navigate: routerNavigate }" to="/" custom>
         <a
           :href="href"
@@ -181,28 +199,28 @@ onUnmounted(() => {
       <div id="site-menu-panel" class="header-panel">
         <p class="mobile-menu-label">{{ t('nav.main') }}</p>
         <nav id="site-navigation" :aria-label="t('nav.main')" class="header-nav">
-          <RouterLink
-            v-for="item in navigation"
-            v-slot="{ href, navigate: routerNavigate }"
-            :key="item.name"
-            :to="{ name: item.name }"
-            custom
-          >
-            <a
-              :href="href"
-              :class="{ 'is-selected': isSelected(item) }"
-              :aria-current="isSelected(item) ? 'page' : undefined"
-              :aria-disabled="navigationStatus.pending || undefined"
-              @pointerenter="preloadPublicPage(item.name)"
-              @focus="preloadPublicPage(item.name)"
-              @pointerdown="preloadPublicPage(item.name)"
-              @click="navigate($event, routerNavigate)"
+          <HeaderNavLink :item="home" :selected="isSelected(home)" :navigate="navigate" />
+          <div ref="exploreGroup" class="nav-group" :class="{ 'is-open': exploreOpen }">
+            <button
+              ref="exploreButton"
+              type="button"
+              class="nav-group-toggle"
+              :class="{ 'is-selected': exploreSelected }"
+              :aria-expanded="exploreOpen"
+              aria-controls="site-navigation-explore"
+              @click="exploreOpen = !exploreOpen"
             >
-              <component :is="item.icon" :size="17" :stroke-width="1.7" aria-hidden="true" />
-              <span>{{ t(item.label) }}</span>
-              <IconChevronRight class="mobile-nav-arrow" :size="18" aria-hidden="true" />
-            </a>
-          </RouterLink>
+              <IconCompass :size="17" :stroke-width="1.7" aria-hidden="true" />
+              <span>{{ t('nav.explore') }}</span>
+              <IconChevronDown class="nav-group-chevron" :size="16" aria-hidden="true" />
+            </button>
+            <ul v-show="exploreOpen" id="site-navigation-explore" class="nav-group-list">
+              <li v-for="item in explore" :key="item.name">
+                <HeaderNavLink :item="item" :selected="isSelected(item)" :navigate="navigate" />
+              </li>
+            </ul>
+          </div>
+          <HeaderNavLink :item="contact" :selected="isSelected(contact)" :navigate="navigate" />
         </nav>
         <div id="site-controls" class="header-controls is-align-items-center">
           <div class="language-switch" role="group" :aria-label="t('nav.language')">

@@ -139,6 +139,36 @@ in the `Accept-Language` language, at most five results per group.
 The frontend waits for a 250 ms pause in typing and aborts the previous request,
 so a slow earlier answer cannot replace newer results (`site-search.js`).
 
+## Guestbook
+
+Visitors sign the guestbook at `/guestbook` (linked from the footer, site search and
+the chat guide); the owner moderates at `/admin/guestbook`. Only a name and message
+are stored: no IP address or e-mail address.
+
+An entry moves through a small workflow:
+
+| Status | Meaning |
+| --- | --- |
+| `PENDING` | Submitted; the spam check has not run yet. Not public. |
+| `PUBLISHED` | Passed the check, or published by the owner. Public. |
+| `SPAM` | Stopped by the check, with a reason the admin shows. |
+| `HIDDEN` | Hidden by the owner afterwards. |
+
+- **Before storing:** the same hidden honeypot field and Turnstile verification as
+  the contact form, and at most 3 entries per address per 15 minutes.
+- **Storing and checking:** `Guestbook.submit` saves the entry and enqueues a
+  `GUESTBOOK_CHECK` job in one transaction, so a stored entry cannot lose its check.
+  The API answers `202 Accepted`; the page reloads the list after 5 and 15 seconds.
+- **The check** (`GuestbookCheckJob`) only acts on a pending entry, so a retry
+  changes nothing. Rules in `GuestbookSpamCheck`: more than one link, a blocked
+  word, mostly capitals, a long run of one character, or the same message as an
+  earlier entry in the last 7 days. They are deliberately simple and explainable;
+  the owner corrects mistakes in the admin.
+- **Moderation uses optimistic locking:** each change sends the version the admin
+  saw. If the check or another tab changed the entry since, the API answers
+  `409 Conflict` and the admin reloads instead of overwriting that change
+  (`@Version` on `GuestbookEntry` also guards the moment of the update itself).
+
 ## Performance choices
 
 - `frontend/src/icons.js` imports individual Tabler icons. Add new icons there

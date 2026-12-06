@@ -6,6 +6,7 @@ import {
   IconBriefcase,
   IconLock,
   IconLayoutDashboard,
+  IconMessages,
   IconNotebook,
   IconSettings,
 } from '../icons.js'
@@ -111,6 +112,13 @@ const { t, locale } = useI18n({ useScope: 'global' })
             :class="{ 'is-active': route.name === 'admin-journal' }"
             :aria-current="route.name === 'admin-journal' ? 'page' : undefined"
             ><IconNotebook :size="19" aria-hidden="true" />{{ t('journal.label') }}</RouterLink
+          >
+          <RouterLink
+            :to="{ name: 'admin-guestbook' }"
+            class="admin-menu-item"
+            :class="{ 'is-active': route.name === 'admin-guestbook' }"
+            :aria-current="route.name === 'admin-guestbook' ? 'page' : undefined"
+            ><IconMessages :size="19" aria-hidden="true" />{{ t('guestbook.label') }}</RouterLink
           >
         </nav>
         <div class="admin-sidebar-note">

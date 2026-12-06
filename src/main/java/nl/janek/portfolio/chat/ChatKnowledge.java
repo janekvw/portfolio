@@ -84,6 +84,13 @@ public class ChatKnowledge {
         "Meet Janek and learn about his development background.",
         "Leer Janek en zijn achtergrond als ontwikkelaar kennen.",
         "about|over (jou|je|janek)|background|achtergrond|experience|ervaring|skills|vaardigheden"),
+    GUESTBOOK(
+        "/guestbook",
+        "Guestbook",
+        "Gastenboek",
+        "Leave a short message for Janek and read what other visitors wrote.",
+        "Laat een kort bericht achter en lees wat andere bezoekers schreven.",
+        "guest ?book|gastenboek|leave a (message|note)|groet"),
     HOME(
         "/",
         "Home",

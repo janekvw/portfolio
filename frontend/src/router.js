@@ -32,6 +32,12 @@ const router = createRouter({
       meta: { title: 'admin.loginTitle', admin: true },
     },
     {
+      path: '/admin/guestbook',
+      name: 'admin-guestbook',
+      component: () => import('./views/AdminGuestbookView.vue'),
+      meta: { title: 'guestbook.panelTitle', admin: true, requiresAdmin: true },
+    },
+    {
       path: '/admin',
       name: 'admin-projects',
       component: () => import('./views/AdminProjectsView.vue'),
@@ -84,6 +90,12 @@ const router = createRouter({
       name: 'journal-entry',
       component: () => import('./views/JournalEntryView.vue'),
       meta: { title: 'journal.pageTitle' },
+    },
+    {
+      path: '/guestbook',
+      name: 'guestbook',
+      component: publicPages.guestbook,
+      meta: { title: 'guestbook.pageTitle' },
     },
     {
       path: '/:pathMatch(.*)*',

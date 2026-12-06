@@ -72,7 +72,7 @@ async function sendMessage() {
           <form :aria-busy="sending" @submit.prevent="sendMessage">
             <fieldset :disabled="sending">
               <legend class="is-sr-only">{{ t('contact.send') }}</legend>
-              <div class="contact-honeypot" aria-hidden="true" inert>
+              <div class="form-honeypot" aria-hidden="true" inert>
                 <label for="contact-website">{{ t('contact.honeypot') }}</label>
                 <input
                   id="contact-website"
@@ -172,13 +172,3 @@ async function sendMessage() {
     </div>
   </main>
 </template>
-
-<style scoped>
-.contact-honeypot {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-</style>

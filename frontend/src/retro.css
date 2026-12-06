@@ -131,7 +131,7 @@
  */
 .is-retro :is(.button, .tag, .work-card, .input, .textarea, .select select, .notification),
 .is-retro :is(.theme-toggle, .language-switch, .crt-toggle, .search-toggle, .navigation-feedback),
-.is-retro :is(.responsive-image, .journal-body pre, .pixel-dialog, .pixel-panel),
+.is-retro :is(.responsive-image, .journal-body pre, .pixel-dialog, .pixel-panel, .nav-group-list),
 .is-retro :is(.pagination-previous, .pagination-next) {
   --frame: var(--px-line);
   border: 0;
@@ -209,7 +209,8 @@
 
 /* The menu cursor: a pixel triangle beside the focused or current choice. */
 .is-retro .px-cursor::before,
-.is-retro .header-nav a::before {
+.is-retro .header-nav a::before,
+.is-retro .nav-group-toggle::before {
   content: '';
   width: 8px;
   height: 14px;
@@ -226,7 +227,8 @@
   flex-shrink: 0;
 }
 .is-retro .px-cursor:is(:hover, :focus-visible)::before,
-.is-retro .header-nav a:is(:hover, :focus-visible, .is-selected)::before {
+.is-retro .header-nav a:is(:hover, :focus-visible, .is-selected)::before,
+.is-retro .nav-group-toggle:is(:hover, :focus-visible, .is-selected)::before {
   visibility: visible;
 }
 
@@ -267,6 +269,31 @@
 .is-retro .header-nav a:hover {
   color: var(--px-text);
   text-decoration: none;
+}
+.is-retro .nav-group-toggle {
+  gap: 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.is-retro .nav-group-toggle:is(:hover, .is-selected) {
+  color: var(--px-text);
+}
+.is-retro .nav-group-chevron {
+  transition: none;
+}
+/* The dropdown is a small game menu: a framed panel with a hard drop shadow. */
+.is-retro .nav-group-list {
+  --frame-extra: calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--px) var(--px-shadow);
+  top: calc(100% + 0.75rem);
+  padding: 0.5rem 0.75rem;
+  background: var(--px-panel);
+}
+.is-retro .nav-group-list a {
+  border-radius: 0;
+}
+.is-retro .nav-group-list a:is(:hover, .is-selected) {
+  background: var(--px-raised);
 }
 .is-retro .header-controls {
   gap: 1rem;
@@ -604,8 +631,19 @@
     --frame: var(--px-line);
     border-radius: 0;
   }
-  .is-retro .header-nav a {
+  .is-retro .header-nav a,
+  .is-retro .nav-group-toggle {
     border-radius: 0;
+  }
+  .is-retro .nav-group-toggle:is(:hover, .is-selected) {
+    border-color: transparent;
+    background: var(--px-raised);
+  }
+  .is-retro .nav-group-list {
+    padding: 0 0 0 0.5rem;
+    background: none;
+    box-shadow: none;
+    border-inline-start: var(--px) dotted var(--px-line);
   }
   .is-retro .header-nav a:hover,
   .is-retro .header-nav a.is-selected {
