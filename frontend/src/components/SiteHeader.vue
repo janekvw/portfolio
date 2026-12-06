@@ -156,6 +156,10 @@ onUnmounted(() => {
           @click="navigate($event, routerNavigate)"
         >
           <JanekWordmark />
+          <!-- Uses the wordmark's coordinates: textLength spans the letters from J to K. -->
+          <svg class="site-surname" viewBox="0 0 222 22" aria-hidden="true" focusable="false">
+            <text x="4" y="18" textLength="216" lengthAdjust="spacing">van Wolfswinkel</text>
+          </svg>
         </a>
       </RouterLink>
       <button

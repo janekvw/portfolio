@@ -22,7 +22,7 @@
     "projects": "Work",
     "contact": "Contact",
     "main": "Main navigation",
-    "brand": "Janek - home",
+    "brand": "Janek van Wolfswinkel - home",
     "light": "Switch to light mode",
     "dark": "Switch to dark mode",
     "crt": "CRT screen effect",
@@ -338,6 +338,16 @@
     "openDashboard": "Open JobRunr dashboard",
     "dashboardLogin": "Opens in a new tab. Your browser asks for the same username and password as the CMS; this is a separate login.",
     "dashboardDisabled": "The job dashboard is not enabled in this environment."
+  },
+  "reactions": {
+    "title": "Reactions",
+    "prompt": "Did this spark something? Leave a reaction.",
+    "label": "{name}: {count}",
+    "heart": "Heart",
+    "star": "Star",
+    "idea": "Idea",
+    "paw": "Wolf paw",
+    "failed": "Your reaction could not be saved. Please try again later."
   },
   "analytics": {
     "label": "Read statistics",

@@ -22,7 +22,7 @@
     "projects": "Werk",
     "contact": "Contact",
     "main": "Hoofdnavigatie",
-    "brand": "Janek - home",
+    "brand": "Janek van Wolfswinkel - home",
     "light": "Schakel naar lichte modus",
     "dark": "Schakel naar donkere modus",
     "crt": "CRT-schermeffect",
@@ -338,6 +338,16 @@
     "openDashboard": "Open JobRunr-dashboard",
     "dashboardLogin": "Opent in een nieuw tabblad. Je browser vraagt om dezelfde gebruikersnaam en hetzelfde wachtwoord als het CMS; dit is een aparte login.",
     "dashboardDisabled": "Het takendashboard is in deze omgeving niet ingeschakeld."
+  },
+  "reactions": {
+    "title": "Reacties",
+    "prompt": "Zette dit je aan het denken? Laat een reactie achter.",
+    "label": "{name}: {count}",
+    "heart": "Hartje",
+    "star": "Ster",
+    "idea": "Idee",
+    "paw": "Wolvenpoot",
+    "failed": "Je reactie kon niet worden opgeslagen. Probeer het later opnieuw."
   },
   "analytics": {
     "label": "Leesstatistieken",

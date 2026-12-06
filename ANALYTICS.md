@@ -55,6 +55,34 @@ Durable PostgreSQL totals remain. There is no fallback that writes a database
 row for every page visit while Redis is unavailable. Jobs have a separate SQL
 outbox precisely because their delivery guarantees need to be stronger.
 
+## Reactions
+
+Below a project or journal entry, visitors can react with four pixel icons:
+heart, star, idea and wolf paw. Pressing an icon again takes the reaction back.
+Only existing projects and published journal entries accept reactions.
+
+A random UUID in `localStorage` (`reaction-visitor`) keeps a visitor's own
+reactions marked across visits. PostgreSQL stores only its SHA-256 digest, one row
+per visitor and reaction in `content_reactions`. Totals are `count(*)` over those
+rows, not a counter column:
+
+- `INSERT ... ON CONFLICT DO NOTHING` on the primary key makes a double click, a
+  retry or simultaneous requests from one visitor store a single row.
+- Different visitors insert different rows, so no increment is lost. A counter
+  read in Java, increased and written back would lose updates under concurrency.
+- `PUT /api/reactions/{type}/{id}/{reaction}` with `{"visitor", "active"}` is
+  idempotent: repeating it has the same effect, unlike a toggle.
+
+The visitor UUID travels in a `Reaction-Visitor` header on reads, keeping it out
+of URLs and logs. Cross-site writes are rejected and each address may change at
+most 60 reactions per 10 minutes (in memory, per instance). Clearing storage lets
+someone react again; reactions show interest, not unique people.
+
+Reactions skip Redis, unlike read counts: they are rare clicks that the visitor
+must see confirmed at once, whereas reads are frequent background events that
+may lag behind. The frontend shows a change immediately and rolls it back with a
+message if the server refuses it.
+
 ## Local test
 
 1. Run the normal commands in [STARTUP.md](STARTUP.md), including Compose's Redis.

@@ -600,6 +600,27 @@ button:focus-visible {
 .site-wordmark .janek-wordmark {
   max-width: 100%;
 }
+/* The surname under the logo, so "Janek" reads as a name rather than a nickname. */
+/* Stretch gives the surname exactly the logo's width. */
+.site-wordmark:has(.site-surname) {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.3rem;
+}
+.site-surname {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--site-muted);
+  fill: currentColor;
+  /* In the logo's 222-unit grid: about 17px on desktop and 13px on phones. */
+  font-size: 20px;
+}
+.site-wordmark:hover .site-surname {
+  color: inherit;
+}
 @media (min-width: 1024px) {
   /* On desktop the logo keeps its size, so longer menu labels (Dutch) cannot shrink it. */
   .site-wordmark {

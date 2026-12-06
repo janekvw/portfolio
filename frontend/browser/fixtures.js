@@ -13,6 +13,8 @@ export function projectFor(language) {
   }
 }
 
+export const emptyReactions = { counts: { HEART: 0, STAR: 0, IDEA: 0, PAW: 0 }, mine: [] }
+
 // Browser-only substitute for the external CAPTCHA. No production bypass exists.
 const captchaScript = `
   window.turnstile = {
@@ -57,6 +59,9 @@ export const test = base.extend({
         }
         if (request.method() === 'GET' && url.pathname === '/api/reads/PROJECT/41') {
           return route.fulfill({ json: { total: 12 } })
+        }
+        if (request.method() === 'GET' && url.pathname.startsWith('/api/reactions/')) {
+          return route.fulfill({ json: emptyReactions })
         }
         unexpected.push(`${request.method()} ${url.pathname}`)
         return route.fulfill({ status: 501, json: { error: 'Unexpected browser test request' } })

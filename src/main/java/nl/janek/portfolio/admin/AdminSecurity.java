@@ -47,7 +47,10 @@ public class AdminSecurity {
                     .anyRequest()
                     .permitAll())
         // Contact submissions are anonymous and have their own bot protection.
-        .csrf(csrf -> csrf.ignoringRequestMatchers("/api/contact", "/api/reads/**", "/api/chat"))
+        .csrf(
+            csrf ->
+                csrf.ignoringRequestMatchers(
+                    "/api/contact", "/api/reads/**", "/api/reactions/**", "/api/chat"))
         .requestCache(cache -> cache.disable())
         .addFilterBefore(
             new AdminLoginRateLimitFilter(), UsernamePasswordAuthenticationFilter.class)

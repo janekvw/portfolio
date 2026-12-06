@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { IconArrowLeft } from '../icons.js'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
+import ReactionBar from '../components/ReactionBar.vue'
 import ReadCounter from '../components/ReadCounter.vue'
 import MarkdownContent from '../components/MarkdownContent.vue'
 import { fetchPublicContent } from '../public-content'
@@ -91,6 +92,7 @@ onUnmounted(() => request?.abort())
         <p class="is-size-5 mb-6">{{ entry.summary }}</p>
         <ResponsiveImage v-if="entry.cover" :image="entry.cover" eager class="journal-cover mb-6" />
         <MarkdownContent :text="entry.body" />
+        <ReactionBar :id="entry.id" :key="entry.id" type="JOURNAL" />
       </article>
     </div>
   </main>

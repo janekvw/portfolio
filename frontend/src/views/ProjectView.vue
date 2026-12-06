@@ -4,6 +4,7 @@ import { onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { IconArrowLeft } from '../icons.js'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
+import ReactionBar from '../components/ReactionBar.vue'
 import ReadCounter from '../components/ReadCounter.vue'
 import { fetchPublicContent } from '../public-content'
 
@@ -117,6 +118,7 @@ onUnmounted(() => request?.abort())
           <h2 id="outcome-heading" class="title is-3">{{ t('project.outcome') }}</h2>
           <p class="project-description">{{ project.outcome }}</p>
         </section>
+        <ReactionBar :id="project.id" :key="project.id" type="PROJECT" />
       </article>
     </div>
   </main>

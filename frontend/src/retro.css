@@ -104,6 +104,10 @@
 .is-retro .home-hero .hero-body {
   padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem);
 }
+/* Room between the headline and the dialog, also when the Dutch headline wraps longer. */
+.is-retro .home-hero .pixel-dialog {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
 .is-retro .eyebrow {
   font-family: inherit;
   font-size: 1rem;
@@ -140,6 +144,8 @@
     var(--frame-extra, 0 0 0 0 transparent);
 }
 .is-retro :is(.input, .textarea, .select select) {
+  /* Fields are flat; without this they inherit a surrounding panel's hard shadow. */
+  --frame-extra: 0 0 0 0 transparent;
   background: var(--px-panel);
   color: var(--px-text);
 }
@@ -176,6 +182,10 @@
 }
 .is-retro .field.has-addons .control :is(.input, .button) {
   height: 44px;
+}
+/* Same frame as the field, so both read as one equal-height row. */
+.is-retro .field.has-addons .control .button:not(:hover) {
+  --frame: var(--px-line);
 }
 .is-retro .button.is-primary {
   --frame: var(--px-ink);
