@@ -7,15 +7,17 @@ import WolfSprite from './WolfSprite.vue'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 const router = useRouter()
+// The chat starts closed so it never covers the page; it reopens only for visitors
+// who left it open. The key keeps its old name, so earlier choices still apply.
 const preferenceKey = 'site-chat-dismissed'
-function dismissed() {
+function leftOpen() {
   try {
-    return localStorage.getItem(preferenceKey) === 'true'
+    return localStorage.getItem(preferenceKey) === 'false'
   } catch {
     return false
   }
 }
-const open = ref(!dismissed())
+const open = ref(leftOpen())
 const launcher = ref(null)
 const input = ref(null)
 const transcript = ref(null)
@@ -46,7 +48,7 @@ function remember(value) {
   }
 }
 function syncPreference(event) {
-  if (event.key === preferenceKey) open.value = event.newValue !== 'true'
+  if (event.key === preferenceKey) open.value = event.newValue === 'false'
 }
 onMounted(() => window.addEventListener('storage', syncPreference))
 function reset() {
@@ -323,6 +325,16 @@ onBeforeUnmount(() => {
   margin-left: 0.6rem;
   font-size: 1rem;
   white-space: nowrap;
+}
+/* On phones the label would cover page buttons; the icon keeps the button's name. */
+@media (max-width: 768px) {
+  .site-chat .chat-launcher {
+    width: 56px;
+    padding: 0;
+  }
+  .chat-launcher-label {
+    display: none;
+  }
 }
 @keyframes chat-attention {
   0%,

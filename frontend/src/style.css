@@ -83,6 +83,11 @@ a {
 #main-content {
   flex: 1 0 auto;
 }
+/* Focus moves here after navigation so screen readers start at the new page.
+   It is not a control, so a ring around the whole page would only distract. */
+#main-content:focus {
+  outline: none;
+}
 .app-content {
   flex: 1 0 auto;
 }

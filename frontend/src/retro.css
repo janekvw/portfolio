@@ -170,6 +170,13 @@
   --frame-extra: inset 0 calc(var(--px) / 2) 0 0 rgb(0 0 0 / 35%);
   transform: translateY(2px);
 }
+/* A button joined to a field: level with it, with room for both frames between them. */
+.is-retro .field.has-addons .control .button {
+  margin: 0 0 0 calc(var(--px) * 2);
+}
+.is-retro .field.has-addons .control :is(.input, .button) {
+  height: 44px;
+}
 .is-retro .button.is-primary {
   --frame: var(--px-ink);
   background: var(--px-moss);
@@ -201,6 +208,12 @@
   -webkit-mask: var(--px-cursor) center / contain no-repeat;
   mask: var(--px-cursor) center / contain no-repeat;
   visibility: hidden;
+}
+/* An invisible twin on the right keeps a button's label centered. */
+.is-retro .button.px-cursor:not(.is-loading)::after {
+  content: '';
+  width: 8px;
+  flex-shrink: 0;
 }
 .is-retro .px-cursor:is(:hover, :focus-visible)::before,
 .is-retro .header-nav a:is(:hover, :focus-visible, .is-selected)::before {
