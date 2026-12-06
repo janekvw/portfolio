@@ -339,6 +339,22 @@
     "dashboardLogin": "Opens in a new tab. Your browser asks for the same username and password as the CMS; this is a separate login.",
     "dashboardDisabled": "The job dashboard is not enabled in this environment."
   },
+  "search": {
+    "open": "Search the site",
+    "title": "Search",
+    "label": "Search pages, projects and the journal",
+    "placeholder": "Try \"java\" or \"contact\"",
+    "close": "Close search",
+    "pages": "Pages",
+    "projects": "Projects",
+    "journal": "Journal",
+    "searching": "Searching...",
+    "found": "Found: {count}",
+    "none": "Nothing found for \"{query}\".",
+    "suggestion": "Did you mean",
+    "error": "Search is unavailable right now. Please try again later.",
+    "hint": "Tip: press / on any page to search."
+  },
   "reactions": {
     "title": "Reactions",
     "prompt": "Did this spark something? Leave a reaction.",

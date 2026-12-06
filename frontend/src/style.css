@@ -151,9 +151,11 @@ button:focus-visible {
 }
 .header-layout {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  /* Logo, navigation, controls and search; the panel's children join this grid. */
+  grid-template-columns: 1fr auto auto auto;
   align-items: center;
-  gap: clamp(1rem, 2.5vw, 2.5rem);
+  --header-gap: clamp(1rem, 2.5vw, 2.5rem);
+  gap: var(--header-gap);
 }
 .menu-toggle,
 .mobile-menu-label,
@@ -621,6 +623,28 @@ button:focus-visible {
 .site-wordmark:hover .site-surname {
   color: inherit;
 }
+/*
+ * Between 1024px and the 1216px wide container the header is tight: logo, menu,
+ * controls and search need about 1056px in a 960px container. A smaller logo,
+ * tighter spacing and text-only language buttons make everything fit.
+ */
+@media (min-width: 1024px) and (max-width: 1215px) {
+  .site-header .header-layout {
+    --header-gap: 1rem;
+  }
+  .site-header .site-wordmark .janek-wordmark {
+    width: 150px;
+  }
+  .is-retro .site-header .header-nav {
+    gap: 0.5rem;
+  }
+  .site-header .language-flag {
+    display: none;
+  }
+  .site-header .language-option {
+    min-width: 44px;
+  }
+}
 @media (min-width: 1024px) {
   /* On desktop the logo keeps its size, so longer menu labels (Dutch) cannot shrink it. */
   .site-wordmark {
@@ -871,7 +895,7 @@ fieldset {
   }
   .header-layout {
     position: relative;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 0.75rem;
   }
   .menu-toggle {

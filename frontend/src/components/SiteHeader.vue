@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import JanekWordmark from './JanekWordmark.vue'
+import SiteSearch from './SiteSearch.vue'
 import { trackHeaderViewport } from '../header-viewport'
 import { navigationStatus } from '../router'
 import { navigateFromHeader } from '../navigation'
@@ -146,7 +147,7 @@ onUnmounted(() => {
 
 <template>
   <header ref="header" class="site-header" :class="{ 'is-menu-open': menuOpen }">
-    <div class="container is-max-desktop header-layout">
+    <div class="container is-max-widescreen header-layout">
       <RouterLink v-slot="{ href, navigate: routerNavigate }" to="/" custom>
         <a
           :href="href"
@@ -269,6 +270,7 @@ onUnmounted(() => {
           </button>
         </div>
       </div>
+      <SiteSearch />
     </div>
   </header>
 </template>

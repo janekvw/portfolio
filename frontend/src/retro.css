@@ -130,7 +130,7 @@
  * the look of a dialog box on a low-resolution screen. --frame sets its color.
  */
 .is-retro :is(.button, .tag, .work-card, .input, .textarea, .select select, .notification),
-.is-retro :is(.theme-toggle, .language-switch, .crt-toggle, .navigation-feedback),
+.is-retro :is(.theme-toggle, .language-switch, .crt-toggle, .search-toggle, .navigation-feedback),
 .is-retro :is(.responsive-image, .journal-body pre, .pixel-dialog, .pixel-panel),
 .is-retro :is(.pagination-previous, .pagination-next) {
   --frame: var(--px-line);

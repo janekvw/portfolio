@@ -339,6 +339,22 @@
     "dashboardLogin": "Opent in een nieuw tabblad. Je browser vraagt om dezelfde gebruikersnaam en hetzelfde wachtwoord als het CMS; dit is een aparte login.",
     "dashboardDisabled": "Het takendashboard is in deze omgeving niet ingeschakeld."
   },
+  "search": {
+    "open": "Doorzoek de site",
+    "title": "Zoeken",
+    "label": "Zoek in pagina's, projecten en het journal",
+    "placeholder": "Probeer \"java\" of \"contact\"",
+    "close": "Zoeken sluiten",
+    "pages": "Pagina's",
+    "projects": "Projecten",
+    "journal": "Journal",
+    "searching": "Bezig met zoeken...",
+    "found": "Gevonden: {count}",
+    "none": "Niets gevonden voor \"{query}\".",
+    "suggestion": "Bedoelde je",
+    "error": "Zoeken is nu niet beschikbaar. Probeer het later opnieuw.",
+    "hint": "Tip: druk op / op elke pagina om te zoeken."
+  },
   "reactions": {
     "title": "Reacties",
     "prompt": "Zette dit je aan het denken? Laat een reactie achter.",

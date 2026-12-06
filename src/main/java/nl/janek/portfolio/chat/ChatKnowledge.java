@@ -123,6 +123,11 @@ public class ChatKnowledge {
       return language.equals("nl") ? nlDescription : enDescription;
     }
 
+    /** Whether the text mentions this page's keywords; shared by the chat and site search. */
+    public boolean mentionedIn(String text) {
+      return keywords.matcher(text).find();
+    }
+
     public static Page matching(String message) {
       return Arrays.stream(values())
           .filter(p -> p.keywords.matcher(message).find())

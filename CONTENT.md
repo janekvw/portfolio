@@ -116,6 +116,29 @@ search. Unpublishing immediately blocks both public detail and search responses,
 even before the queued index cleanup runs. Article responses use a bounded cache
 keyed by published revision and language. See [JOBS.md](JOBS.md) for the workflow.
 
+### Site search
+
+The search button in the header (or the `/` key on any public page) opens one
+search across pages, projects and published journal entries: `GET /api/search?q=`,
+in the `Accept-Language` language, at most five results per group.
+
+- **Journal entries** reuse the full-text index above, so drafts never appear.
+- **Projects** are matched with a text vector built during the query from title,
+  technologies, description and case study, Dutch with English fallback. With a
+  handful of projects an index or stored column would cost more to keep current
+  than it saves; add one if the number of projects grows substantially.
+- **Pages** use the descriptions and keywords the chat guide already has
+  (`ChatKnowledge.Page`); keyword matches rank above description matches.
+- **"Did you mean"**: when nothing matches, each query word is replaced by the most
+  similar known word (trigram similarity of at least 0.3, PostgreSQL `pg_trgm`).
+  Known words come from published titles and summaries, project text,
+  technologies and page labels, collected per suggestion request. Migration V18
+  creates the extension; on Azure Database for PostgreSQL it must first be allowed
+  in the `azure.extensions` server parameter.
+
+The frontend waits for a 250 ms pause in typing and aborts the previous request,
+so a slow earlier answer cannot replace newer results (`site-search.js`).
+
 ## Performance choices
 
 - `frontend/src/icons.js` imports individual Tabler icons. Add new icons there
