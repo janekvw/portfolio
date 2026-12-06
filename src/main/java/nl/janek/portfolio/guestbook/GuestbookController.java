@@ -10,21 +10,26 @@ import java.util.Map;
 import nl.janek.portfolio.contact.ContactCaptcha;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @RestController
 @RequestMapping("/api/guestbook")
 public class GuestbookController {
   private final Guestbook guestbook;
   private final ContactCaptcha captcha;
+  private final GuestbookLiveUpdates live;
 
-  public GuestbookController(Guestbook guestbook, ContactCaptcha captcha) {
+  public GuestbookController(
+      Guestbook guestbook, ContactCaptcha captcha, GuestbookLiveUpdates live) {
     this.guestbook = guestbook;
     this.captcha = captcha;
+    this.live = live;
   }
 
   @GetMapping
@@ -40,6 +45,19 @@ public class GuestbookController {
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
         .body(new EntryPage(items, page, result.getTotalPages()));
+  }
+
+  /**
+   * Keeps a connection open and sends a "changed" event when the public list changes. The servlet
+   * thread is released right away; Spring writes the events later from another thread.
+   */
+  @GetMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  public ResponseEntity<SseEmitter> stream() {
+    return ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        // Asks a buffering reverse proxy such as Nginx to pass events through immediately.
+        .header("X-Accel-Buffering", "no")
+        .body(live.open());
   }
 
   /**

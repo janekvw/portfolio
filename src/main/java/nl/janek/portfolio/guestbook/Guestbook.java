@@ -3,6 +3,7 @@ package nl.janek.portfolio.guestbook;
 import nl.janek.portfolio.guestbook.GuestbookEntry.Status;
 import nl.janek.portfolio.jobs.JobQueue;
 import nl.janek.portfolio.jobs.JobType;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -17,10 +18,12 @@ public class Guestbook {
   private static final Sort NEWEST = Sort.by(Sort.Direction.DESC, "createdAt", "id");
   private final GuestbookRepository entries;
   private final JobQueue jobs;
+  private final ApplicationEventPublisher events;
 
-  public Guestbook(GuestbookRepository entries, JobQueue jobs) {
+  public Guestbook(GuestbookRepository entries, JobQueue jobs, ApplicationEventPublisher events) {
     this.entries = entries;
     this.jobs = jobs;
+    this.events = events;
   }
 
   /**
@@ -53,18 +56,23 @@ public class Guestbook {
   @Transactional
   public GuestbookEntry moderate(long id, Status status, long version) {
     var entry = current(id, version);
+    boolean wasPublic = entry.getStatus() == Status.PUBLISHED;
     try {
       entry.moderate(status);
     } catch (IllegalStateException pending) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "pending");
     }
-    return entries.saveAndFlush(entry);
+    var saved = entries.saveAndFlush(entry);
+    if (wasPublic || status == Status.PUBLISHED) events.publishEvent(new GuestbookChanged(id));
+    return saved;
   }
 
   @Transactional
   public void delete(long id, long version) {
-    entries.delete(current(id, version));
+    var entry = current(id, version);
+    entries.delete(entry);
     entries.flush();
+    if (entry.getStatus() == Status.PUBLISHED) events.publishEvent(new GuestbookChanged(id));
   }
 
   private GuestbookEntry current(long id, long version) {

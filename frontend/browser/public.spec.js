@@ -29,8 +29,9 @@ test('project journey preserves an explicit language choice across reloads', asy
 })
 
 test('main navigation groups the content pages under Explore', async ({ page }) => {
-  await page.route('**/api/guestbook**', (route) =>
-    route.fulfill({ json: { items: [], page: 0, totalPages: 0 } }),
+  await page.route(
+    (url) => url.pathname === '/api/guestbook',
+    (route) => route.fulfill({ json: { items: [], page: 0, totalPages: 0 } }),
   )
   await page.goto('/projects')
   await openMenu(page)

@@ -8,6 +8,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.time.Duration;
+import java.time.Instant;
 import nl.janek.portfolio.contact.ContactCaptcha;
 import nl.janek.portfolio.guestbook.Guestbook;
 import nl.janek.portfolio.guestbook.GuestbookCheckJob;
@@ -21,6 +23,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -177,6 +180,43 @@ class GuestbookIntegrationTests {
         .andExpect(jsonPath("$.errors.name").value("Vul je naam in."))
         .andExpect(jsonPath("$.errors.message").value("Gebruik 2 tot 500 tekens voor je bericht."));
     assertThat(entries.count()).isZero();
+  }
+
+  @Test
+  void openPagesHearAboutAChangeOnlyAfterItCommits() throws Exception {
+    var stream =
+        mvc.perform(get("/api/guestbook/stream"))
+            .andExpect(request().asyncStarted())
+            .andExpect(header().string("Content-Type", "text/event-stream"))
+            .andReturn()
+            .getResponse();
+    var entry = guestbook.submit("Ada", "Hello, live wolf!");
+    // Submitting alone changes nothing public; the check's commit does.
+    run(entry.getId());
+    awaitEvents(stream, 1);
+
+    long version = reload(entry).getVersion();
+    new TransactionTemplate(transactions)
+        .executeWithoutResult(
+            status -> {
+              guestbook.moderate(entry.getId(), Status.HIDDEN, version);
+              status.setRollbackOnly();
+            });
+    guestbook.moderate(entry.getId(), Status.HIDDEN, version);
+    awaitEvents(stream, 2);
+    // The rolled-back change sent nothing: only the check and the committed hide arrived.
+    Thread.sleep(300);
+    assertThat(events(stream)).isEqualTo(2);
+  }
+
+  private void awaitEvents(MockHttpServletResponse stream, int expected) throws Exception {
+    var deadline = Instant.now().plus(Duration.ofSeconds(5));
+    while (events(stream) < expected && Instant.now().isBefore(deadline)) Thread.sleep(25);
+    assertThat(events(stream)).isEqualTo(expected);
+  }
+
+  private int events(MockHttpServletResponse stream) throws Exception {
+    return stream.getContentAsString().split("event:changed", -1).length - 1;
   }
 
   private void run(long id) {

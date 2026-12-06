@@ -158,7 +158,7 @@ An entry moves through a small workflow:
   the contact form, and at most 3 entries per address per 15 minutes.
 - **Storing and checking:** `Guestbook.submit` saves the entry and enqueues a
   `GUESTBOOK_CHECK` job in one transaction, so a stored entry cannot lose its check.
-  The API answers `202 Accepted`; the page reloads the list after 5 and 15 seconds.
+  The API answers `202 Accepted`; the entry appears live once the check publishes it.
 - **The check** (`GuestbookCheckJob`) only acts on a pending entry, so a retry
   changes nothing. Rules in `GuestbookSpamCheck`: more than one link, a blocked
   word, mostly capitals, a long run of one character, or the same message as an
@@ -168,6 +168,16 @@ An entry moves through a small workflow:
   saw. If the check or another tab changed the entry since, the API answers
   `409 Conflict` and the admin reloads instead of overwriting that change
   (`@Version` on `GuestbookEntry` also guards the moment of the update itself).
+- **Live updates:** an open guestbook page listens on `GET /api/guestbook/stream`
+  (Server-Sent Events). Publishing, hiding or deleting a public entry raises
+  `GuestbookChanged`; after the transaction commits, `GuestbookLiveUpdates` sends it
+  over the Redis channel `portfolio:guestbook`, and each web process forwards a
+  `changed` event to its visitors. The page then fetches the list as usual and
+  briefly marks new entries. On page 2 and further nothing reloads. After a
+  reconnect the page catches up; without a stream it falls back to reloading after
+  5 and 15 seconds. Connections close after 5 minutes (the browser reconnects) and
+  are limited to 200 per process. A proxy in front must not buffer `text/event-stream`;
+  the response sends `X-Accel-Buffering: no` for Nginx.
 
 ## Performance choices
 

@@ -20,22 +20,36 @@ const remaining = computed(() => 500 - form.message.length)
 const dateFormat = computed(
   () => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long', year: 'numeric' }),
 )
+const fresh = ref(new Set())
 let refreshes = []
+let stream = null
+let streamWasOpen = false
+let latestLoad = 0
 
-async function load(target = page.value) {
+const entryKey = (entry) => `${entry.createdAt}-${entry.name}`
+
+async function load(target = page.value, { live = false } = {}) {
+  // Live events can start a load while another is running; only the newest may render.
+  const current = ++latestLoad
   loading.value = true
   loadFailed.value = false
   try {
     const response = await fetch(`/api/guestbook?page=${target}`, { cache: 'no-store' })
     if (!response.ok) throw new Error(`Guestbook failed with ${response.status}`)
     const body = await response.json()
+    if (current !== latestLoad) return
+    // Mark entries that arrived while the page was open, so the change is visible.
+    const known = new Set(entries.value.map(entryKey))
+    fresh.value = live
+      ? new Set(body.items.map(entryKey).filter((key) => !known.has(key)))
+      : new Set()
     entries.value = body.items
     page.value = body.page
     totalPages.value = body.totalPages
   } catch {
-    loadFailed.value = true
+    if (current === latestLoad) loadFailed.value = true
   } finally {
-    loading.value = false
+    if (current === latestLoad) loading.value = false
   }
 }
 
@@ -64,9 +78,12 @@ async function submit() {
     if (!response.ok) throw new Error('Sending failed')
     sent.value = true
     Object.assign(form, { name: '', message: '' })
-    // The entry appears after its background check; look again a little later.
-    refreshes.forEach(clearTimeout)
-    refreshes = [5000, 15000].map((delay) => setTimeout(() => load(0), delay))
+    // The live stream shows the entry after its background check. Without a stream
+    // (blocked by a proxy, or reconnecting), look again a little later.
+    if (stream?.readyState !== EventSource.OPEN) {
+      refreshes.forEach(clearTimeout)
+      refreshes = [5000, 15000].map((delay) => setTimeout(() => load(0, { live: true }), delay))
+    }
   } catch {
     error.value = 'guestbook.error'
   } finally {
@@ -78,8 +95,29 @@ async function submit() {
 watch(locale, () => {
   errors.value = {}
 })
-onMounted(() => load(0))
-onUnmounted(() => refreshes.forEach(clearTimeout))
+// Server-Sent Events: the server says when the public list changed; the page then
+// fetches it as usual. Visitors reading older pages are not interrupted.
+function listen() {
+  if (typeof EventSource === 'undefined') return
+  stream = new EventSource('/api/guestbook/stream')
+  stream.addEventListener('changed', () => {
+    if (page.value === 0) load(0, { live: true })
+  })
+  // The browser reconnects by itself. Changes may have happened in between, so catch up.
+  stream.addEventListener('open', () => {
+    if (streamWasOpen && page.value === 0) load(0, { live: true })
+    streamWasOpen = true
+  })
+}
+
+onMounted(() => {
+  load(0)
+  listen()
+})
+onUnmounted(() => {
+  refreshes.forEach(clearTimeout)
+  stream?.close()
+})
 </script>
 
 <template>
@@ -100,8 +138,11 @@ onUnmounted(() => refreshes.forEach(clearTimeout))
           </div>
           <p v-else-if="!entries.length" class="guestbook-empty">{{ t('guestbook.empty') }}</p>
           <ol v-else class="guestbook-list">
-            <li v-for="entry in entries" :key="`${entry.createdAt}-${entry.name}`">
-              <article class="pixel-dialog guestbook-entry">
+            <li v-for="entry in entries" :key="entryKey(entry)">
+              <article
+                class="pixel-dialog guestbook-entry"
+                :class="{ 'is-fresh': fresh.has(entryKey(entry)) }"
+              >
                 <h3 class="pixel-dialog-speaker">{{ entry.name }}</h3>
                 <p class="guestbook-message">{{ entry.message }}</p>
                 <p class="guestbook-date">
@@ -234,6 +275,20 @@ onUnmounted(() => refreshes.forEach(clearTimeout))
 .guestbook-entry .pixel-dialog-speaker {
   margin: 0;
   font-size: 1rem;
+}
+.guestbook-entry.is-fresh {
+  --frame: var(--px-ember);
+  animation: guestbook-arrive 900ms steps(3) 2;
+}
+@keyframes guestbook-arrive {
+  50% {
+    --frame: var(--px-line);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guestbook-entry.is-fresh {
+    animation: none;
+  }
 }
 .guestbook-message {
   white-space: pre-line;

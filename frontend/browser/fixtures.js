@@ -51,6 +51,13 @@ export const test = base.extend({
         }
         if (!url.pathname.startsWith('/api/')) return route.continue()
         const language = request.headers()['accept-language'] || 'en'
+        if (request.method() === 'GET' && url.pathname === '/api/guestbook/stream') {
+          // A quiet live stream; the long retry keeps the browser from reconnecting during a test.
+          return route.fulfill({
+            contentType: 'text/event-stream',
+            body: 'retry: 600000\n: connected\n\n',
+          })
+        }
         if (request.method() === 'GET' && url.pathname === '/api/projects') {
           return route.fulfill({ json: [projectFor(language)] })
         }

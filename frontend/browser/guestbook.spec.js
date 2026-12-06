@@ -4,6 +4,7 @@ test('guestbook lists messages and accepts a new one after verification', async 
   const posts = []
   await page.route('**/api/guestbook**', async (route) => {
     const request = route.request()
+    if (new URL(request.url()).pathname === '/api/guestbook/stream') return route.fallback()
     if (request.method() === 'GET')
       return route.fulfill({
         json: {
@@ -52,4 +53,44 @@ test('guestbook lists messages and accepts a new one after verification', async 
     website: '',
     captchaToken: 'browser-test-token',
   })
+})
+
+test('guestbook shows a message that is published while the page is open', async ({ page }) => {
+  const ada = { name: 'Ada', message: 'Lovely wolf!', createdAt: '2026-12-01T10:00:00Z' }
+  const linus = {
+    name: 'Linus',
+    message: 'Live from the terminal.',
+    createdAt: '2026-12-06T10:00:00Z',
+  }
+  let items = [ada]
+  let stream
+  let streamOpened
+  const opened = new Promise((resolve) => (streamOpened = resolve))
+  await page.route(
+    (url) => url.pathname === '/api/guestbook/stream',
+    (route) => {
+      stream = route
+      streamOpened()
+    },
+  )
+  await page.route(
+    (url) => url.pathname === '/api/guestbook',
+    (route) => route.fulfill({ json: { items, page: 0, totalPages: 1 } }),
+  )
+
+  await page.goto('/guestbook')
+  await expect(page.getByRole('heading', { name: 'Ada', exact: true })).toBeVisible()
+  await opened
+  // The check published Linus' entry; the server announces it on the open stream.
+  items = [linus, ada]
+  await stream.fulfill({
+    contentType: 'text/event-stream',
+    body: 'retry: 600000\nevent: changed\ndata: guestbook\n\n',
+  })
+  const arrived = page.locator('.guestbook-entry', { hasText: 'Live from the terminal.' })
+  await expect(arrived).toBeVisible()
+  await expect(arrived).toHaveClass(/is-fresh/)
+  await expect(page.locator('.guestbook-entry', { hasText: 'Lovely wolf!' })).not.toHaveClass(
+    /is-fresh/,
+  )
 })
