@@ -37,18 +37,18 @@ class ChatServiceTests {
       assertThat(chat.reply(question(text), Locale.ENGLISH).answer())
           .contains("Janek is the developer behind this personal website");
     assertThat(chat.reply(question("Does he know Redis?"), Locale.ENGLISH).answer())
-        .contains("familiar territory");
+        .contains("areas of expertise");
     assertThat(chat.reply(question("Wat is zijn ervaring met Laravel?"), DUTCH).answer())
-        .contains("ervaren PHP- en Laravel-ontwikkelaar");
+        .contains("ervaren softwareontwikkelaar die in systemen denkt");
     assertThat(chat.reply(question("What is Janek curious about?"), Locale.ENGLISH).answer())
-        .contains("curious about the connections");
+        .contains("curious about how the parts of a system work together");
   }
 
   @Test
   void greetingsAndFunFactsUseApprovedTexts() throws Exception {
     var chat = chat();
     assertThat(chat.reply(question("Hello!"), Locale.ENGLISH).answer())
-        .contains("experienced PHP and Laravel developer");
+        .contains("experienced software developer who thinks in systems");
     var fact = chat.reply(question("Vertel een weetje"), DUTCH);
     assertThat(fact.destination()).isNull();
     assertThat(knowledge().facts("nl")).contains(fact.answer());

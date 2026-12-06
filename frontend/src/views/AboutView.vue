@@ -1,5 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
+import { expertise } from '../expertise.js'
 import { RouterLink } from 'vue-router'
 import { IconArrowUpRight } from '../icons.js'
 
@@ -29,12 +30,9 @@ const { t } = useI18n({ useScope: 'global' })
           <div class="pixel-panel">
             <h2 class="eyebrow mb-4">{{ t('common.territory') }}</h2>
             <div class="tags">
-              <span
-                v-for="skill in ['PHP', 'Laravel', 'REST APIs', 'SQL', 'Redis', 'GitLab CI/CD']"
-                :key="skill"
-                class="tag is-light"
-                >{{ skill }}</span
-              >
+              <span v-for="area in expertise" :key="area" class="tag is-light">{{
+                t(`common.expertise.${area}`)
+              }}</span>
             </div>
           </div>
         </aside>

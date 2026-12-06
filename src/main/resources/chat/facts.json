@@ -7,14 +7,14 @@
   },
   {
     "id": "skills",
-    "en": "Janek's familiar territory includes MVC, REST APIs, relational databases, queues, Redis and GitLab CI/CD.",
-    "nl": "Janeks vertrouwde terrein bestaat uit MVC, REST APIs, relationele databases, queues, Redis en GitLab CI/CD.",
-    "keywords": "skills?|vaardigheden|mvc|apis?|databases?|sql|queues?|redis|gitlab|ci/cd|technolog\\w*|languages|talen|programming|programmeer\\w*"
+    "en": "Janek's areas of expertise are application architecture, API design, data modeling, background processing, performance and caching, and continuous delivery. He cares more about the concepts behind a system than about any single language or framework.",
+    "nl": "Janeks expertisegebieden zijn applicatiearchitectuur, API-ontwerp, datamodellering, achtergrondverwerking, performance en caching, en continuous delivery. De concepten achter een systeem vindt hij belangrijker dan één specifieke taal of framework.",
+    "keywords": "skills?|vaardigheden|mvc|apis?|databases?|sql|queues?|redis|gitlab|ci/cd|technolog\\w*|languages|talen|programming|programmeer\\w*|expertise|architect\\w*|frameworks?"
   },
   {
     "id": "interests",
-    "en": "Janek is curious about the connections between APIs, databases, queues and deployment. This personal site brings his projects, ideas and interests together.",
-    "nl": "Janek is nieuwsgierig naar de verbindingen tussen APIs, databases, queues en deployment. Deze persoonlijke website brengt zijn projecten, ideeën en interesses samen.",
+    "en": "Janek is curious about how the parts of a system work together: APIs, data, background processing and deployment. This personal site brings his projects, ideas and interests together.",
+    "nl": "Janek is nieuwsgierig naar hoe de onderdelen van een systeem samenwerken: API’s, data, achtergrondverwerking en deployment. Deze persoonlijke website brengt zijn projecten, ideeën en interesses samen.",
     "keywords": "interests?|interess\\w*|curious|nieuwsgierig|deployment|infrastructur\\w*"
   },
   {
@@ -25,8 +25,8 @@
   },
   {
     "id": "background",
-    "en": "Janek is an experienced PHP and Laravel developer who enjoys understanding how an application fits together, from a request to its infrastructure.",
-    "nl": "Janek is een ervaren PHP- en Laravel-ontwikkelaar die graag begrijpt hoe een applicatie in elkaar zit, van een request tot de infrastructuur.",
+    "en": "Janek is an experienced software developer who thinks in systems: how an application is structured, how its data flows and how it keeps running reliably in production.",
+    "nl": "Janek is een ervaren softwareontwikkelaar die in systemen denkt: hoe een applicatie is opgebouwd, hoe data erdoorheen stroomt en hoe ze in productie betrouwbaar blijft draaien.",
     "keywords": "php|laravel|background|achtergrond|experience|ervaring|developer|ontwikkelaar|who is janek|wie is janek|career|carrière"
   }
 ]
