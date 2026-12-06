@@ -16,6 +16,14 @@
         : matchMedia('(prefers-color-scheme: dark)').matches
           ? 'dark'
           : 'light'
+      // The public site uses the retro theme; the admin area keeps its plain styling.
+      if (!/^\/admin(\/|$)/.test(location.pathname))
+        document.documentElement.classList.add('is-retro')
+      let savedCrt
+      try {
+        savedCrt = localStorage.getItem('site-crt')
+      } catch {}
+      if (savedCrt === 'off') document.documentElement.dataset.crt = 'off'
     </script>
     <meta name="description" content="Janek's developer portfolio and projects." />
     <title>Janek | Developer portfolio</title>

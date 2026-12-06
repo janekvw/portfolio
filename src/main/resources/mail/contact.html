@@ -6,43 +6,55 @@
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <title>[[heading]]</title>
+<!--
+  The website's retro pixel look: a night sky, the pixel wolf, and an RPG dialog box.
+  Mail clients support little CSS, so the layout uses tables with inline styles.
+  The pixel corners come from top and bottom edges that are 4px narrower than the
+  sides. Pixelify Sans is embedded (no remote font requests); clients that ignore
+  @font-face, such as Gmail and Outlook, fall back to Trebuchet MS or Arial.
+  The design is dark on purpose; declaring both color schemes keeps clients from
+  inverting it.
+-->
 <style>
+  @font-face { font-family:'Pixelify Sans'; font-style:normal; font-weight:400; src:url(data:font/woff2;base64,[[fontregular]]) format('woff2'); }
+  @font-face { font-family:'Pixelify Sans'; font-style:normal; font-weight:700; src:url(data:font/woff2;base64,[[fontbold]]) format('woff2'); }
   :root { color-scheme: light dark; supported-color-schemes: light dark; }
-  .sky { background-repeat:no-repeat; background-image: radial-gradient(circle at 90% 5%, #fff6d7 0, transparent 180px), radial-gradient(ellipse at 15% 20%, #edf5fa 0, transparent 260px), linear-gradient(180deg, #9fc9e8, #edf5fa 520px, #f5f3ee 800px); }
-  @media (prefers-color-scheme: dark) {
-    .sky { background-color:#10171c !important; background-image:radial-gradient(circle at 12% 8%, #adcddd 0 1px, transparent 2px), radial-gradient(circle at 76% 5%, #edf1f2 0 1px, transparent 2px), radial-gradient(circle at 92% 28%, #adcddd 0 1px, transparent 2px), radial-gradient(circle at 5% 48%, #aebbc3 0 1px, transparent 2px), radial-gradient(ellipse at 90% 100px, #1c303d, transparent 520px) !important; }
-    .card, .header { background-color:#19232a !important; color:#edf1f2 !important; }
-    .copy, .heading { color:#edf1f2 !important; }
-    .message-panel { background-color:#23333d !important; color:#edf1f2 !important; }
-    .message-label { color:#bfd5df !important; }
-    .metadata { color:#aebbc3 !important; border-color:#303e47 !important; }
-    .footer { color:#aebbc3 !important; }
-  }
+  body, table, td, h1, h2 { font-family:'Pixelify Sans','Trebuchet MS',Arial,sans-serif; }
+  a { color:#f4a940; }
   @media (max-width: 480px) {
-    .outer { padding:24px 12px !important; }
-    .header { padding:28px 24px !important; }
-    .copy { padding:28px 24px 8px !important; }
-    .details { padding:0 24px 28px !important; }
-    .heading { font-size:30px !important; }
+    .outer { padding:24px 10px !important; }
+    .header, .copy, .details { padding-left:20px !important; padding-right:20px !important; }
+    .heading { font-size:26px !important; }
+    .wolf { width:72px !important; height:72px !important; }
   }
 </style>
 </head>
-<body class="sky" style="margin:0;padding:0;background-color:#f5f3ee;color:#22333d;font-family:Arial,Helvetica,sans-serif">
+<body style="margin:0;padding:0;background-color:#16122e;color:#eae6ff;font-family:'Pixelify Sans','Trebuchet MS',Arial,sans-serif">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">[[preheader]]</div>
-<table role="presentation" class="sky" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f5f3ee"><tr><td class="outer" align="center" style="padding:48px 16px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#16122e" style="background-color:#16122e"><tr><td class="outer" align="center" style="padding:40px 16px">
 <!--[if mso]><table role="presentation" width="600" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px"><tr><td style="padding:0 0 28px">
-<table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="#10171c" style="padding:10px 14px;border-radius:8px;background-color:#10171c"><img src="[[logo]]" alt="[[brand]]" width="148" height="40" style="display:block;border:0;width:148px;height:40px;color:#adcddd;font-size:22px;font-weight:bold"></td></tr></table>
-</td></tr></table>
-<table role="presentation" class="card" width="100%" cellspacing="0" cellpadding="0" bgcolor="#fcfbf8" style="max-width:600px;background-color:#fcfbf8;border-radius:16px;overflow:hidden">
-<tr><td style="height:4px;background-color:[[accent]];font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td class="header" style="padding:36px 36px 28px;background-color:#e5edee;color:#22333d">
-<h1 class="heading" style="margin:0;font-size:36px;line-height:1.18;font-weight:700;letter-spacing:-1px;color:#22333d">[[heading]]</h1>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px"><tr>
+<td valign="bottom" style="padding:0 4px 12px"><img src="[[logo]]" alt="[[brand]]" width="148" height="40" style="display:block;border:0;width:148px;height:40px;color:#eae6ff;font-size:22px;font-weight:bold"></td>
+<td valign="bottom" align="right" style="padding:0 8px 0 0"><img class="wolf" src="[[wolf]]" alt="" width="96" height="96" style="display:block;border:0;width:96px;height:96px;image-rendering:pixelated"></td>
+</tr></table>
+<table role="presentation" class="card" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px">
+<tr><td style="padding:0 4px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td height="4" bgcolor="#eae6ff" style="height:4px;background-color:#eae6ff;font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>
+<tr><td bgcolor="#241d47" style="background-color:#241d47;border-left:4px solid #eae6ff;border-right:4px solid #eae6ff">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+<tr><td class="header" style="padding:28px 32px 4px">
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="[[accent]]" style="padding:2px 12px;background-color:[[accent]];color:#0c0a1c;font-size:14px;line-height:1.6;font-weight:700">[[brand]]</td></tr></table>
+<h1 class="heading" style="margin:16px 0 0;font-size:32px;line-height:1.2;font-weight:700;color:#eae6ff;text-shadow:3px 3px 0 #0c0a1c">[[heading]]</h1>
 </td></tr>
-<tr><td class="copy" style="padding:32px 36px 8px;font-size:16px;line-height:1.75;color:#22333d">[[body]]</td></tr>
-<tr><td class="details" style="padding:0 36px 32px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td class="metadata" style="padding-top:20px;border-top:1px solid #d5dcd9;color:#52636c;font-size:12px;line-height:1.6">[[metadata]]</td></tr></table></td></tr>
+<tr><td class="copy" style="padding:24px 32px 4px;font-size:17px;line-height:1.7;color:#eae6ff">[[body]]</td></tr>
+<tr><td class="details" style="padding:0 32px 24px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+<td class="metadata" style="padding-top:16px;border-top:4px dashed #4d4291;color:#b9b1e0;font-size:13px;line-height:1.6">[[metadata]]</td>
+<td align="right" valign="bottom" style="padding-top:16px;border-top:4px dashed #4d4291;color:[[accent]];font-size:14px;line-height:1.6">&#9660;</td>
+</tr></table></td></tr>
 </table>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px"><tr><td class="footer" style="padding:24px 20px 0;text-align:center;font-size:12px;line-height:1.7;color:#52636c">[[footer]]</td></tr></table>
+</td></tr>
+<tr><td style="padding:0 4px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td height="4" bgcolor="#eae6ff" style="height:4px;background-color:#eae6ff;font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>
+</table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px"><tr><td class="footer" style="padding:24px 20px 0;text-align:center;font-size:13px;line-height:1.7;color:#b9b1e0">[[footer]]</td></tr></table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table>
 </body>

@@ -65,6 +65,9 @@ class ContactNotificationTests {
         .isEqualTo(
             new org.springframework.core.io.ClassPathResource("mail/wordmark.png")
                 .getContentAsByteArray());
+    var wolf = related.getBodyPart(2);
+    assertThat(wolf.getHeader("Content-ID")).containsExactly("<janek-wolf>");
+    assertThat(wolf.isMimeType("image/png")).isTrue();
   }
 
   @Test

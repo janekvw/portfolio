@@ -3,6 +3,8 @@ import { onMounted, onUnmounted, ref } from 'vue'
 
 defineOptions({ name: 'SiteStarfield' })
 
+const PIXEL = 3
+
 const canvas = ref(null)
 let cleanup
 
@@ -321,7 +323,9 @@ onMounted(() => {
     if (width === bounds.width && height === bounds.height) return
     width = bounds.width
     height = bounds.height
-    const ratio = Math.min(window.devicePixelRatio || 1, 2)
+    // Low-resolution buffer, scaled up without smoothing: every drawn shape
+    // becomes chunky pixels (3 CSS pixels each) to match the retro theme.
+    const ratio = 1 / PIXEL
     element.width = Math.round(width * ratio)
     element.height = Math.round(height * ratio)
     fogLayer.width = Math.round(width)
@@ -381,9 +385,14 @@ onMounted(() => {
       star.y = (star.y + delta * (-star.speed * 0.3 + star.vy) + height) % height
       const shimmer = 0.55 + Math.sin(elapsed * 0.7 + star.phase) * 0.2
       context.fillStyle = `rgba(${color},${shimmer * (light ? 0.65 : 1)})`
-      context.beginPath()
-      context.arc(star.x, star.y, star.radius * (light ? 1.2 : 1), 0, Math.PI * 2)
-      context.fill()
+      // Stars are square pixels, one or two wide, snapped to the pixel grid.
+      const size = star.radius > 1.2 ? PIXEL * 2 : PIXEL
+      context.fillRect(
+        Math.round(star.x / PIXEL) * PIXEL,
+        Math.round(star.y / PIXEL) * PIXEL,
+        size,
+        size,
+      )
     }
 
     if (light) meteor = null
@@ -520,5 +529,6 @@ onUnmounted(() => cleanup?.())
   display: block;
   width: 100%;
   height: 100vh;
+  image-rendering: pixelated;
 }
 </style>

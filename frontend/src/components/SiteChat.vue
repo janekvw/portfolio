@@ -2,7 +2,8 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { IconArrowRight, IconMessageCircle, IconRobot, IconSend, IconX } from '../icons'
+import { IconArrowRight, IconMessageCircle, IconSend, IconX } from '../icons'
+import WolfSprite from './WolfSprite.vue'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 const router = useRouter()
@@ -129,7 +130,7 @@ onBeforeUnmount(() => {
         @keydown.esc.stop="close"
       >
         <header class="chat-header">
-          <span class="chat-avatar" aria-hidden="true"><IconRobot :size="25" /></span>
+          <span class="chat-avatar" aria-hidden="true"><WolfSprite crop="4 -1 20 20" /></span>
           <div class="is-flex-grow-1">
             <h2 class="has-text-weight-semibold">{{ t('chat.title') }}</h2>
             <p id="chat-description" class="is-size-7">{{ t('chat.subtitle') }}</p>
@@ -159,7 +160,7 @@ onBeforeUnmount(() => {
               v-for="suggestion in ['fact', 'work', 'contact']"
               :key="suggestion"
               type="button"
-              class="button is-small is-rounded"
+              class="button is-small px-cursor"
               :disabled="pending"
               @click="send(t(`chat.prompts.${suggestion}`))"
             >
@@ -247,42 +248,67 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/*
+ * The site guide as an RPG dialog window: a white pixel frame with an ink inner
+ * line, the wolf as the speaker, and framed lines of dialog. The chat only shows on
+ * public pages, so the retro tokens (--px-*) are always available here.
+ * Rules that compete with the global retro button and field styles start with
+ * .site-chat, so they win whatever order the stylesheets load in.
+ */
 .site-chat {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right));
   bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 35;
 }
-.chat-launcher {
+/*
+ * The four one-axis shadows of a notched pixel frame in the element's own --frame
+ * color. Declared on each framed element, because a variable that uses another
+ * variable is resolved where it is declared.
+ */
+.chat-launcher,
+.chat-panel,
+.chat-avatar,
+.chat-bubble,
+.chat-composer,
+.chat-destination {
+  --frame-line:
+    0 calc(-1 * var(--px)) 0 0 var(--frame), 0 var(--px) 0 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 0 var(--frame), var(--px) 0 0 0 var(--frame);
+}
+
+/* Launcher: a raised pixel button that hops twice to say hello. */
+.site-chat .chat-launcher {
+  --frame: var(--px-ink);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 164px;
+  /* Sized by its label, so the pixel font's wider letters never get clipped. */
+  width: auto;
   height: 56px;
   min-height: 56px;
-  padding: 0 16px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--site-accent), var(--site-text) 15%);
-  border-radius: 999px;
-  background: var(--site-accent);
-  color: var(--site-background);
+  margin: 0;
+  padding: 0 18px 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--px-moss);
+  color: var(--px-on-moss);
+  font-weight: 700;
   box-shadow:
-    0 8px 24px #0003,
-    inset 0 1px 0 #fff2;
-  animation: chat-attention 1.8s ease-out 2;
-  transition:
-    transform 0.2s ease,
-    background-color 0.2s ease,
-    color 0.2s ease;
+    var(--frame-line),
+    inset 0 calc(-1 * var(--px)) 0 0 rgb(0 0 0 / 30%),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--px) var(--px-shadow);
+  animation: chat-attention 1.2s steps(1) 2;
+  transition: none;
 }
-.chat-launcher:hover {
-  background: var(--site-accent);
-  color: var(--site-background);
-  transform: translateY(-2px);
+.site-chat .chat-launcher:hover {
+  --frame: var(--px-ember);
+  background: var(--px-moss);
+  color: var(--px-on-moss);
 }
-.chat-launcher:active {
-  transform: scale(0.95);
+.site-chat .chat-launcher:active {
+  transform: translateY(2px);
 }
 .chat-launcher-icon {
   position: relative;
@@ -294,56 +320,40 @@ onBeforeUnmount(() => {
   display: block;
 }
 .chat-launcher-label {
-  max-width: 110px;
   margin-left: 0.6rem;
-  overflow: hidden;
-  font-size: 0.85rem;
+  font-size: 1rem;
   white-space: nowrap;
-  transition:
-    max-width 0.25s ease,
-    margin-left 0.25s ease,
-    opacity 0.15s ease;
 }
 @keyframes chat-attention {
-  0% {
-    box-shadow:
-      0 8px 24px #0003,
-      0 0 0 0 color-mix(in srgb, var(--site-accent), transparent 55%);
-  }
+  0%,
+  40%,
   100% {
-    box-shadow:
-      0 8px 24px #0003,
-      0 0 0 12px transparent;
+    translate: 0 0;
+  }
+  10%,
+  30% {
+    translate: 0 calc(-1 * var(--px));
+  }
+  20% {
+    translate: 0 calc(-2 * var(--px));
   }
 }
 .chat-panel-enter-active,
 .chat-panel-leave-active {
   transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+    opacity 0.16s steps(4),
+    transform 0.16s steps(4);
   transform-origin: bottom right;
 }
 .chat-panel-enter-from,
 .chat-panel-leave-to {
   opacity: 0;
-  transform: translateY(12px) scale(0.97);
+  transform: translateY(calc(var(--px) * 3));
 }
-@media (prefers-reduced-motion: reduce) {
-  .chat-launcher {
-    animation: none;
-  }
-  .chat-launcher,
-  .chat-launcher-label,
-  .chat-panel-enter-active,
-  .chat-panel-leave-active {
-    transition: none;
-  }
-  .chat-launcher:hover,
-  .chat-launcher:active {
-    transform: none;
-  }
-}
+
+/* The dialog window. */
 .chat-panel {
+  --frame: var(--px-text);
   position: absolute;
   right: 0;
   bottom: 0;
@@ -351,33 +361,53 @@ onBeforeUnmount(() => {
   height: min(540px, calc(100dvh - 110px));
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--site-border);
-  border-radius: 16px;
   overflow: hidden;
-  background: var(--site-surface);
-  box-shadow: 0 12px 48px #0003;
-  color: var(--site-text);
+  background: var(--px-panel);
+  color: var(--px-text);
+  box-shadow:
+    var(--frame-line),
+    inset 0 0 0 var(--px) var(--px-ink),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--px) var(--px-shadow);
+}
+/* Dotted pixel lines separate the header, the conversation and the composer. */
+.chat-header,
+.chat-form {
+  --dots: repeating-linear-gradient(
+    90deg,
+    var(--px-line) 0 calc(var(--px) * 2),
+    transparent calc(var(--px) * 2) calc(var(--px) * 4)
+  );
 }
 .chat-header {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 1rem;
-  border-bottom: 1px solid var(--site-border);
+  gap: 0.8rem;
+  padding: 1rem 1rem 0.9rem;
+  background: var(--dots) left bottom / 100% var(--px) no-repeat;
+}
+.chat-header h2 {
+  font-weight: 600;
+  line-height: 1.3;
 }
 .chat-header p,
 .chat-note {
-  color: var(--site-muted);
+  color: var(--px-muted);
 }
+/* The wolf is the guide: its head and shoulders in a small framed portrait. */
 .chat-avatar {
+  --frame: var(--px-line);
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
-  border-radius: 50%;
-  color: var(--site-accent);
-  background: var(--site-tag-bg);
+  margin: var(--px);
+  background: var(--px-night);
+  box-shadow: var(--frame-line);
+}
+.chat-avatar svg {
+  width: 40px;
+  height: 40px;
 }
 .chat-transcript {
   flex: 1;
@@ -387,51 +417,55 @@ onBeforeUnmount(() => {
   padding: 1rem;
 }
 .chat-bubble {
-  padding: 0.8rem 1rem;
-  margin-bottom: 0.75rem;
-  border-radius: 12px;
-  font-size: 0.9rem;
-  line-height: 1.6;
+  --frame: var(--px-line);
+  padding: 0.7rem 0.9rem;
+  margin: var(--px) var(--px) calc(var(--px) * 4);
+  font-size: 1rem;
+  line-height: 1.55;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+  box-shadow: var(--frame-line);
 }
 .chat-assistant {
-  background: var(--site-hover);
-  margin-right: 1rem;
+  margin-right: 1.25rem;
+  background: var(--px-raised);
 }
 .chat-visitor {
-  background: var(--site-tag-bg);
-  border: 1px solid var(--site-tag-border);
-  margin-left: 1.5rem;
+  --frame: var(--px-moss);
+  margin-left: 1.75rem;
+  background: var(--px-night);
 }
 .chat-suggestions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.25rem 0.5rem;
 }
-.chat-suggestions .button {
-  background: var(--site-surface);
-  color: var(--site-text);
-  border-color: var(--site-border);
-  white-space: normal;
+.site-chat .chat-suggestions .button {
+  gap: 0.4rem;
   height: auto;
-  min-height: 2rem;
+  min-height: 2.25rem;
+  font-size: 0.95rem;
+  white-space: normal;
 }
+
+/* Composer: one framed field with the send button inside it. */
 .chat-form {
-  padding: 0.8rem 1rem;
-  border-top: 1px solid var(--site-border);
+  padding: 0.9rem 1rem 0.8rem;
+  background: var(--dots) left top / 100% var(--px) no-repeat;
 }
-.chat-composer {
+.site-chat .chat-composer {
+  --frame: var(--px-line);
   display: flex;
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid var(--site-border);
-  border-radius: 8px;
-  background: var(--site-background);
+  margin: var(--px) var(--px) 0.6rem;
+  /* A small inset keeps the send button visibly inside the frame. */
+  padding: 2px;
+  background: var(--px-night);
+  box-shadow: var(--frame-line);
 }
-.chat-composer:focus-within {
-  outline: 2px solid var(--site-accent);
-  outline-offset: 2px;
+.site-chat .chat-composer:focus-within {
+  --frame: var(--px-ember);
 }
 .chat-composer .control {
   display: flex;
@@ -441,25 +475,32 @@ onBeforeUnmount(() => {
 .chat-composer .control.is-expanded {
   flex: 1;
 }
-.chat-composer .input,
-.chat-composer .button {
+.site-chat .chat-composer .input,
+.site-chat .chat-composer .button {
   height: 44px;
   margin: 0;
   border: 0;
   border-radius: 0;
-}
-.chat-composer .input {
-  font-size: 0.875rem;
-  background: transparent;
-  color: var(--site-text);
   box-shadow: none;
 }
-.chat-composer .button {
+.site-chat .chat-composer .input {
+  /* 16px also stops iOS from zooming in when the field gets focus. */
+  font-size: 1rem;
+  background: transparent;
+  color: var(--px-text);
+}
+/* The frame turns amber while typing, so the field needs no extra outline. */
+.site-chat .chat-composer .input:focus-visible {
+  outline: none;
+}
+.site-chat .chat-composer .button {
   display: grid;
   place-items: center;
   flex: none;
   width: 44px;
   padding: 0;
+  background: var(--px-moss);
+  color: var(--px-on-moss);
 }
 .chat-composer .button svg {
   display: block;
@@ -467,16 +508,17 @@ onBeforeUnmount(() => {
   height: 20px;
   margin: 0;
 }
-.chat-composer .button:focus-visible {
+.site-chat .chat-composer .button:focus-visible {
+  outline: 3px solid var(--px-ember);
   outline-offset: -4px;
 }
 .chat-form .input::placeholder {
-  color: var(--site-muted);
+  color: var(--px-muted);
   opacity: 1;
 }
 .button.is-text,
 .button.is-ghost {
-  color: var(--site-accent);
+  color: var(--px-moss);
 }
 .chat-form-footer {
   display: flex;
@@ -485,20 +527,27 @@ onBeforeUnmount(() => {
   gap: 0.5rem;
 }
 .chat-note {
-  font-size: 0.7rem;
+  font-size: 0.85rem;
 }
+
+/* A suggested destination: a framed choice that moves the cursor on hover. */
 .chat-destination {
+  --frame: var(--px-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--site-tag-border);
-  border-radius: 10px;
-  background: var(--site-tag-bg);
-  color: var(--site-accent);
+  margin: var(--px);
+  padding: 0.6rem 0.8rem;
+  background: var(--px-panel);
+  box-shadow: var(--frame-line);
+  color: var(--px-moss);
   text-decoration: none;
   white-space: normal;
+}
+.chat-destination:hover {
+  --frame: var(--px-ember);
+  text-decoration: none;
 }
 .chat-destination small,
 .chat-destination strong {
@@ -506,29 +555,40 @@ onBeforeUnmount(() => {
   color: inherit;
 }
 .chat-destination small {
-  font-size: 0.7rem;
-  color: var(--site-muted);
+  font-size: 0.85rem;
+  color: var(--px-muted);
 }
 .chat-destination svg {
   flex-shrink: 0;
-  transition: transform 0.2s ease;
 }
 .chat-destination:hover svg {
-  transform: translateX(4px);
+  translate: var(--px) 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .chat-destination svg {
+  .site-chat .chat-launcher {
+    animation: none;
+  }
+  .chat-panel-enter-active,
+  .chat-panel-leave-active {
     transition: none;
+  }
+  .site-chat .chat-launcher:active,
+  .chat-destination:hover svg {
     transform: none;
+    translate: none;
   }
 }
 @media (max-height: 450px) {
   .chat-header {
-    padding: 0.5rem 1rem;
+    padding-block: 0.5rem;
   }
   .chat-avatar {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
+  }
+  .chat-avatar svg {
+    width: 20px;
+    height: 20px;
   }
 }
 </style>

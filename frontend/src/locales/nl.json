@@ -17,6 +17,7 @@
     "brand": "Janek - home",
     "light": "Schakel naar lichte modus",
     "dark": "Schakel naar donkere modus",
+    "crt": "CRT-schermeffect",
     "language": "Taal",
     "menu": "Menu",
     "closeMenu": "Menu sluiten",
@@ -38,22 +39,19 @@
     "note": "Een persoonlijke website, met zorg gemaakt."
   },
   "home": {
-    "intro": "Janek / Developer & nieuwsgierig mens",
+    "wolf": "Zeg hallo tegen de wolf",
     "thoughtful": "Doordachte",
     "code": "code.",
     "curious": "Nieuwsgierige geest.",
     "description": "Ik bouw voor het web. Hier krijgen mijn projecten, ideeën en de verhalen erachter een plek.",
     "aboutLink": "Een beetje over mij",
-    "aboutLabel": "01 / Over mij",
     "person": "De persoon",
     "behind": "achter de code.",
     "background": "Ik ben een ervaren PHP- en Laravel-developer. Ik ontdek graag hoe alles samenwerkt: van een API-request tot de infrastructuur die het draaiende houdt.",
     "projectsIntro": "Hier vind je mijn projecten, met een kijkje in de ideeën en keuzes erachter.",
     "more": "Meer over mij",
-    "workLabel": "02 / Werk",
     "workDescription": "Een kijkje in mijn projecten en de keuzes erachter.",
     "allProjects": "Bekijk alle projecten",
-    "nowLabel": "03 / Nu",
     "nowHeading": "Mijn nieuwsgierigheid volgen.",
     "nowDescription": "Een paar dingen die mij bezighouden.",
     "development": "Ontwikkeling",
@@ -99,7 +97,7 @@
   },
   "notFound": {
     "heading": "Pagina niet gevonden",
-    "description": "Er is geen pagina op dit adres.",
+    "description": "Er is geen pagina op dit adres. De wolf heeft overal gesnuffeld, maar dit pad loopt hier dood.",
     "back": "Terug naar home"
   },
   "contact": {

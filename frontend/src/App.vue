@@ -13,6 +13,11 @@ const route = useRoute()
 function reloadPage() {
   window.location.reload()
 }
+// Retro styling applies to public pages only. index.html sets it before the first paint.
+watch(
+  () => Boolean(route.meta.admin),
+  (admin) => document.documentElement.classList.toggle('is-retro', !admin),
+)
 watch(
   () => route.path,
   async () => {

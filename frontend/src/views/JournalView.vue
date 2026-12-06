@@ -83,7 +83,7 @@ onUnmounted(() => request?.abort())
       <form
         role="search"
         :aria-label="t('journal.search')"
-        class="mb-5"
+        class="pixel-panel mb-6"
         @submit.prevent="runSearch"
       >
         <label for="journal-search" class="label">{{ t('journal.search') }}</label>

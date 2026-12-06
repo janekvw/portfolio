@@ -90,14 +90,14 @@ class EmailRendererTests {
       assertThat(preview.html())
           .contains(
               "data:image/png;base64,",
-              "prefers-color-scheme: dark",
-              "#9fc9e8",
-              "#10171c",
+              "data:font/woff2;base64,",
+              "font-family:'Pixelify Sans'",
+              "#16122e",
               "alt=\"JANEK\"")
           .doesNotContain("CONTACT-", "[[");
       assertThat(preview.text()).doesNotContain("CONTACT-", "reference", "Referentie");
       assertThat(delivery.html())
-          .contains("src=\"cid:janek-wordmark\"")
+          .contains("src=\"cid:janek-wordmark\"", "src=\"cid:janek-wolf\"")
           .doesNotContain("data:image");
       assertThat(delivery.text()).isEqualTo(preview.text());
     }

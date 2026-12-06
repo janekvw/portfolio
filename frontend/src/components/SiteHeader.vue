@@ -14,6 +14,7 @@ import {
   IconMail,
   IconSun,
   IconMoon,
+  IconDeviceTvOld,
   IconNotebook,
   IconMenu2,
   IconX,
@@ -98,6 +99,18 @@ function toggleTheme() {
   }
 }
 
+// The CRT screen effect is on by default; index.html applies a saved "off" before paint.
+const crt = ref(document.documentElement.dataset.crt !== 'off')
+function toggleCrt() {
+  crt.value = !crt.value
+  if (crt.value) delete document.documentElement.dataset.crt
+  else document.documentElement.dataset.crt = 'off'
+  try {
+    localStorage.setItem('site-crt', crt.value ? 'on' : 'off')
+  } catch {
+    // Storage may be blocked; the selection still works for this visit.
+  }
+}
 function followSystemTheme(event) {
   if (hasThemeChoice) return
   theme.value = event.matches ? 'dark' : 'light'
@@ -229,6 +242,16 @@ onUnmounted(() => {
               <span>NL</span>
             </button>
           </div>
+          <button
+            type="button"
+            class="crt-toggle"
+            :aria-pressed="crt"
+            :aria-label="t('nav.crt')"
+            :title="t('nav.crt')"
+            @click="toggleCrt"
+          >
+            <IconDeviceTvOld :size="20" aria-hidden="true" />
+          </button>
           <button
             type="button"
             class="theme-toggle"

@@ -21,13 +21,22 @@ public class EmailRenderer {
       Set.of("name", "email", "reference", "date", "site_name");
   private final String layout;
   private final String previewLogo;
+  private final String previewWolf;
+  // Pixelify Sans is embedded in the email, so no client has to fetch a remote font.
+  private final String fontRegular;
+  private final String fontBold;
 
   public EmailRenderer() throws IOException {
     layout = new ClassPathResource("mail/contact.html").getContentAsString(StandardCharsets.UTF_8);
-    previewLogo =
-        "data:image/png;base64,"
-            + Base64.getEncoder()
-                .encodeToString(new ClassPathResource("mail/wordmark.png").getContentAsByteArray());
+    previewLogo = "data:image/png;base64," + base64("mail/wordmark.png");
+    previewWolf = "data:image/png;base64," + base64("mail/wolf.png");
+    fontRegular = base64("mail/fonts/pixelify-sans-400.woff2");
+    fontBold = base64("mail/fonts/pixelify-sans-700.woff2");
+  }
+
+  private static String base64(String resource) throws IOException {
+    return Base64.getEncoder()
+        .encodeToString(new ClassPathResource(resource).getContentAsByteArray());
   }
 
   public void validate(EmailSettings settings) {
@@ -74,16 +83,18 @@ public class EmailRenderer {
     if (!errors.isEmpty()) throw new EmailTemplateException(errors);
   }
 
+  /** For the admin preview: images are embedded as data URIs. */
   public Rendered render(EmailSettings settings, String kind, ContactMessage message) {
-    return render(settings, kind, message, previewLogo);
+    return render(settings, kind, message, previewLogo, previewWolf);
   }
 
+  /** For sending: images refer to inline attachments (see ContactNotification). */
   public Rendered renderForDelivery(EmailSettings settings, String kind, ContactMessage message) {
-    return render(settings, kind, message, "cid:janek-wordmark");
+    return render(settings, kind, message, "cid:janek-wordmark", "cid:janek-wolf");
   }
 
   private Rendered render(
-      EmailSettings settings, String kind, ContactMessage message, String logo) {
+      EmailSettings settings, String kind, ContactMessage message, String logo, String wolf) {
     validate(settings);
     var template =
         settings.templates().stream()
@@ -116,10 +127,10 @@ public class EmailRenderer {
             ? (kind.equals("receipt") ? "Jouw bericht" : "Bericht van de bezoeker")
             : (kind.equals("receipt") ? "Your message" : "Message from the visitor");
     String quote =
-        "<div style=\"padding:8px 0 24px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"table-layout:fixed\"><tr><td class=\"message-panel\" style=\"padding:20px 22px;line-height:1.75;background-color:#e5edee;border-left:3px solid "
+        "<div style=\"padding:4px 0 24px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"table-layout:fixed\"><tr><td class=\"message-panel\" bgcolor=\"#30285e\" style=\"padding:18px 20px 0;line-height:1.7;background-color:#30285e;border-left:4px solid "
             + settings.accentColor()
-            + ";border-radius:0 8px 8px 0;color:#22333d\">"
-            + "<h2 class=\"message-label\" style=\"margin:0 0 12px;font-size:13px;line-height:1.5;font-weight:700;color:#376781\">"
+            + ";color:#eae6ff\">"
+            + "<h2 class=\"message-label\" style=\"margin:0 0 10px;font-size:14px;line-height:1.5;font-weight:700;color:#b9b1e0\">"
             + messageLabel
             + "</h2>"
             + paragraphs(message.getMessage())
@@ -137,6 +148,9 @@ public class EmailRenderer {
     var chrome =
         Map.ofEntries(
             Map.entry("logo", logo),
+            Map.entry("wolf", wolf),
+            Map.entry("fontregular", fontRegular),
+            Map.entry("fontbold", fontBold),
             Map.entry(
                 "metadata",
                 kind.equals("owner")

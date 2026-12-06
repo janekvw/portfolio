@@ -52,6 +52,7 @@ public class ContactNotification {
       helper.setSubject(content.subject());
       helper.setText(content.text(), content.html());
       helper.addInline("janek-wordmark", new ClassPathResource("mail/wordmark.png"), "image/png");
+      helper.addInline("janek-wolf", new ClassPathResource("mail/wolf.png"), "image/png");
       helper.setSentDate(new java.util.Date());
       // No SMTP errors are swallowed: each recipient has its own JobRunr job.
       mail.send(message);

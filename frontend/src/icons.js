@@ -1,6 +1,5 @@
 // Import only the icons this site uses. The package-wide entry loads thousands
 // of icons in Vite development, even though production builds tree-shake them.
-export { default as IconRobot } from '@tabler/icons-vue/dist/esm/icons/IconRobot.mjs'
 export { default as IconMessageCircle } from '@tabler/icons-vue/dist/esm/icons/IconMessageCircle.mjs'
 export { default as IconSend } from '@tabler/icons-vue/dist/esm/icons/IconSend.mjs'
 export { default as IconArrowDown } from '@tabler/icons-vue/dist/esm/icons/IconArrowDown.mjs'
@@ -12,6 +11,7 @@ export { default as IconBrandLinkedin } from '@tabler/icons-vue/dist/esm/icons/I
 export { default as IconBriefcase } from '@tabler/icons-vue/dist/esm/icons/IconBriefcase.mjs'
 export { default as IconChevronRight } from '@tabler/icons-vue/dist/esm/icons/IconChevronRight.mjs'
 export { default as IconDeviceFloppy } from '@tabler/icons-vue/dist/esm/icons/IconDeviceFloppy.mjs'
+export { default as IconDeviceTvOld } from '@tabler/icons-vue/dist/esm/icons/IconDeviceTvOld.mjs'
 export { default as IconHome } from '@tabler/icons-vue/dist/esm/icons/IconHome.mjs'
 export { default as IconLayoutDashboard } from '@tabler/icons-vue/dist/esm/icons/IconLayoutDashboard.mjs'
 export { default as IconLock } from '@tabler/icons-vue/dist/esm/icons/IconLock.mjs'

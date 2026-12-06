@@ -1,0 +1,624 @@
+/*
+ * Retro pixel theme for the public site ("Janek's overworld").
+ * Active only while <html> has .is-retro, which App.vue removes on admin routes,
+ * so the CMS keeps its plain styling. Tokens here override the --site-* tokens
+ * from style.css; components below add pixel frames, the menu cursor and the CRT layer.
+ */
+.is-retro {
+  /* One "pixel" of the visual language. Frames, bevels and steps use multiples of it. */
+  --px: 4px;
+  --px-ink: #0c0a1c;
+  --px-night: #16122e;
+  --px-panel: #241d47;
+  --px-raised: #30285e;
+  --px-line: #4d4291;
+  --px-text: #eae6ff;
+  --px-muted: #b9b1e0;
+  --px-moss: #6cc177;
+  --px-on-moss: #0c0a1c;
+  --px-ember: #f4a940;
+  --px-berry: #e0607e;
+  --px-shadow: #0c0a1c;
+  /* Mask shapes: a pixel triangle used as menu cursor (▶) and "more text" marker (▼). */
+  --px-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z'/%3E%3C/svg%3E");
+
+  --site-background: var(--px-night);
+  --site-surface: var(--px-panel);
+  --site-border: var(--px-line);
+  --site-text: var(--px-text);
+  --site-muted: var(--px-muted);
+  --site-accent: var(--px-moss);
+  --site-header-bg: var(--px-night);
+  --site-hover: var(--px-raised);
+  --site-hero-glow: #2a2160;
+  --site-tag-bg: var(--px-raised);
+  --site-tag-text: var(--px-text);
+  --site-tag-border: var(--px-line);
+  --site-footer-bg: var(--px-ink);
+  --bulma-link-h: 127deg;
+  --bulma-link-s: 42%;
+  --bulma-link-l: 59%;
+  --bulma-primary-h: 127deg;
+  --bulma-primary-s: 42%;
+  --bulma-primary-l: 59%;
+  --bulma-radius: 0;
+  --bulma-radius-small: 0;
+  --bulma-radius-large: 0;
+  --bulma-radius-rounded: 0;
+  --bulma-family-primary: 'Pixelify Sans', system-ui, sans-serif;
+  --bulma-family-secondary: 'Pixelify Sans', system-ui, sans-serif;
+  --bulma-family-code: 'Pixelify Sans', ui-monospace, monospace;
+}
+.is-retro[data-theme='light'] {
+  /* Daytime: the same world under a pale sky. */
+  --px-ink: #1b1640;
+  --px-night: #dceaff;
+  --px-panel: #f7f5ff;
+  --px-raised: #e6e1ff;
+  --px-line: #7d72bf;
+  --px-text: #1b1640;
+  --px-muted: #464070;
+  --px-moss: #2c7a3a;
+  --px-on-moss: #ffffff;
+  --px-ember: #b45f06;
+  --px-berry: #b8324f;
+  --px-shadow: #a9a2d6;
+  --site-hero-glow: #c3dcf7;
+  --site-footer-bg: #c9c2f0;
+  --bulma-link-h: 128deg;
+  --bulma-link-s: 47%;
+  --bulma-link-l: 33%;
+  --bulma-primary-h: 128deg;
+  --bulma-primary-s: 47%;
+  --bulma-primary-l: 33%;
+}
+
+/* Type: one pixel family everywhere, sized up so long text stays readable. */
+.is-retro body,
+.is-retro button,
+.is-retro input,
+.is-retro select,
+.is-retro textarea {
+  font-family: var(--bulma-family-primary);
+}
+.is-retro body {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: auto;
+}
+.is-retro .title,
+.is-retro .subtitle {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.is-retro .hero-title {
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.05;
+}
+/* The hero title carries the theme: big pixel letters with a hard, offset shadow. */
+.is-retro .home-hero .hero-title {
+  font-size: clamp(2.6rem, 6.4vw, 5rem);
+  text-shadow: var(--px) var(--px) 0 var(--px-line);
+}
+.is-retro .home-hero .hero-body {
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem);
+}
+.is-retro .eyebrow {
+  font-family: inherit;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--px-ember);
+}
+.is-retro ::selection {
+  background: var(--px-ember);
+  color: var(--px-ink);
+}
+.is-retro a:not(.button):hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/*
+ * Pixel frames: four one-axis shadows draw a border with notched corners,
+ * the look of a dialog box on a low-resolution screen. --frame sets its color.
+ */
+.is-retro :is(.button, .tag, .work-card, .input, .textarea, .select select, .notification),
+.is-retro :is(.theme-toggle, .language-switch, .crt-toggle, .navigation-feedback),
+.is-retro :is(.responsive-image, .journal-body pre, .pixel-dialog, .pixel-panel),
+.is-retro :is(.pagination-previous, .pagination-next) {
+  --frame: var(--px-line);
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--frame),
+    0 var(--px) 0 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 0 var(--frame),
+    var(--px) 0 0 0 var(--frame),
+    var(--frame-extra, 0 0 0 0 transparent);
+}
+.is-retro :is(.input, .textarea, .select select) {
+  background: var(--px-panel);
+  color: var(--px-text);
+}
+.is-retro :is(.input, .textarea, .select select):focus {
+  --frame: var(--px-ember);
+}
+.is-retro :is(a, button, .button, input, textarea, select):focus-visible {
+  outline: 3px solid var(--px-ember);
+  outline-offset: calc(var(--px) + 4px);
+}
+
+/* Buttons: a raised block with a bottom bevel that presses down. */
+.is-retro .button {
+  --frame-extra: inset 0 calc(-1 * var(--px)) 0 0 rgb(0 0 0 / 35%);
+  margin: var(--px);
+  padding-block: 0.55em 0.7em;
+  background: var(--px-raised);
+  color: var(--px-text);
+  font-weight: 600;
+  transition: none;
+}
+.is-retro .button:hover {
+  --frame: var(--px-ember);
+  background: var(--px-raised);
+  color: var(--px-text);
+}
+.is-retro .button:active {
+  --frame-extra: inset 0 calc(var(--px) / 2) 0 0 rgb(0 0 0 / 35%);
+  transform: translateY(2px);
+}
+.is-retro .button.is-primary {
+  --frame: var(--px-ink);
+  background: var(--px-moss);
+  color: var(--px-on-moss);
+}
+.is-retro .button.is-primary:hover {
+  --frame: var(--px-ember);
+  background: var(--px-moss);
+  color: var(--px-on-moss);
+}
+.is-retro .button.is-text {
+  --frame: transparent;
+  --frame-extra: 0 0 0 0 transparent;
+  background: transparent;
+}
+.is-retro .button.is-text:hover {
+  --frame: var(--px-line);
+  background: var(--px-raised);
+}
+
+/* The menu cursor: a pixel triangle beside the focused or current choice. */
+.is-retro .px-cursor::before,
+.is-retro .header-nav a::before {
+  content: '';
+  width: 8px;
+  height: 14px;
+  flex-shrink: 0;
+  background: var(--px-ember);
+  -webkit-mask: var(--px-cursor) center / contain no-repeat;
+  mask: var(--px-cursor) center / contain no-repeat;
+  visibility: hidden;
+}
+.is-retro .px-cursor:is(:hover, :focus-visible)::before,
+.is-retro .header-nav a:is(:hover, :focus-visible, .is-selected)::before {
+  visibility: visible;
+}
+
+/* Tags read like inventory items. */
+.is-retro .tag.is-light,
+.is-retro .tag.is-primary.is-light {
+  --frame: var(--px-line);
+  margin: var(--px);
+  border: 0;
+  border-radius: 0;
+  background: var(--px-raised);
+  color: var(--px-text);
+  font-size: 1rem;
+}
+
+/* Header: a game menu bar on a solid ground line. */
+.is-retro .site-header {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--px-night);
+  box-shadow: 0 var(--px) 0 0 var(--px-ink);
+}
+.is-retro .header-nav {
+  /* Narrows on smaller desktops so the wider pixel labels leave the logo room. */
+  gap: clamp(0.6rem, 1.4vw, 1.2rem);
+}
+.is-retro .header-nav a {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  gap: 0.5rem;
+  transition: none;
+}
+.is-retro .header-nav a::after {
+  display: none;
+}
+.is-retro .header-nav a.is-selected,
+.is-retro .header-nav a:hover {
+  color: var(--px-text);
+  text-decoration: none;
+}
+.is-retro .header-controls {
+  gap: 1rem;
+}
+.is-retro .language-switch {
+  margin: var(--px);
+  padding: 0;
+  background: var(--px-panel);
+}
+.is-retro .language-option {
+  border-radius: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  transition: none;
+}
+.is-retro .language-option.is-active {
+  background: var(--px-raised);
+  color: var(--px-ember);
+  box-shadow: none;
+}
+.is-retro .language-flag {
+  border-radius: 0;
+}
+.is-retro .theme-toggle,
+.is-retro .crt-toggle {
+  margin: var(--px);
+  background: var(--px-panel);
+}
+.is-retro .theme-toggle {
+  border-radius: 0;
+}
+.is-retro .theme-toggle::before {
+  border-radius: 0;
+  background: var(--px-raised);
+  box-shadow: none;
+  transition: none;
+}
+.is-retro .theme-toggle:not(.is-dark) svg:first-of-type,
+.is-retro .theme-toggle.is-dark svg:last-of-type {
+  color: var(--px-ember);
+}
+.crt-toggle {
+  display: none;
+}
+.is-retro .crt-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--px-muted);
+  cursor: pointer;
+}
+.is-retro .crt-toggle[aria-pressed='true'] {
+  color: var(--px-ember);
+}
+.is-retro .crt-toggle:hover {
+  --frame: var(--px-ember);
+}
+
+/* Section breaks are a dotted pixel path instead of a hairline. */
+.is-retro .section-divider::before,
+.is-retro .site-footer::before {
+  height: var(--px);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--px-line) 0 calc(var(--px) * 2),
+    transparent calc(var(--px) * 2) calc(var(--px) * 4)
+  );
+}
+
+/* Cards are framed panels; hover moves the frame color, not the card. */
+.is-retro .work-card {
+  --frame-extra: calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--px) var(--px-shadow);
+  margin: var(--px);
+  height: calc(100% - var(--px) * 2);
+  background: var(--px-panel);
+  transition: none;
+}
+.is-retro .work-card:hover {
+  --frame: var(--px-ember);
+  transform: none;
+}
+.is-retro .responsive-image {
+  border-radius: 0;
+}
+.is-retro .now-grid .column {
+  border-top: var(--px) solid var(--px-line);
+}
+.is-retro .now-grid .column + .column {
+  border-top-color: var(--px-moss);
+}
+
+/* Page titles carry the hero's hard pixel shadow, so every page opens the same way. */
+.is-retro main .title.is-1 {
+  text-shadow: var(--px) var(--px) 0 var(--px-line);
+}
+
+/*
+ * A framed side panel, like a game's inventory or status window. Used for the
+ * skills on About, the contact details and the journal search.
+ */
+.is-retro .pixel-panel {
+  --frame-extra: calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--px) var(--px-shadow);
+  margin: var(--px) var(--px) calc(var(--px) * 4);
+  padding: 1.25rem 1.5rem;
+  background: var(--px-panel);
+}
+.is-retro .pixel-panel > :last-child {
+  margin-bottom: 0;
+}
+
+/* Notifications are small framed messages; the frame color carries the meaning. */
+.is-retro .notification {
+  margin: var(--px) var(--px) 1.5rem;
+  background: var(--px-panel);
+  color: var(--px-text);
+}
+.is-retro .notification.is-success {
+  --frame: var(--px-moss);
+}
+.is-retro .notification.is-danger {
+  --frame: var(--px-berry);
+}
+.is-retro .help.is-danger {
+  color: var(--px-berry);
+}
+.is-retro .label {
+  color: var(--px-text);
+  font-weight: 600;
+}
+
+/* Pagination reads like the page buttons of an in-game book. */
+.is-retro :is(.pagination-previous, .pagination-next) {
+  margin: var(--px);
+  background: var(--px-raised);
+  color: var(--px-text);
+  font-weight: 600;
+}
+.is-retro :is(.pagination-previous, .pagination-next):not([disabled]):hover {
+  --frame: var(--px-ember);
+}
+.is-retro :is(.pagination-previous, .pagination-next)[disabled] {
+  background: var(--px-panel);
+  color: var(--px-muted);
+  opacity: 0.6;
+}
+
+.is-retro .journal-body,
+.is-retro #about .content,
+.is-retro .project-description {
+  font-size: 1.2rem;
+  line-height: 1.75;
+}
+.is-retro .journal-body pre {
+  margin: var(--px);
+  border-radius: 0;
+}
+.is-retro .journal-body blockquote {
+  margin-inline: 0;
+  padding: 0.75rem 1.25rem;
+  border-left: var(--px) solid var(--px-moss);
+  background: var(--px-panel);
+  color: var(--px-text);
+}
+.is-retro .journal-body hr {
+  height: var(--px);
+  border: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--px-line) 0 calc(var(--px) * 2),
+    transparent calc(var(--px) * 2) calc(var(--px) * 4)
+  );
+}
+.is-retro .journal-body :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 0;
+  background: var(--px-raised);
+  color: var(--px-ember);
+  font-size: 0.95em;
+}
+
+/* Footer: the night ends on a strip of pixel grass. */
+.is-retro .site-footer::before {
+  top: calc(var(--px) * -3);
+  width: 100%;
+  height: calc(var(--px) * 3);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 3' shape-rendering='crispEdges'%3E%3Cpath fill='%236cc177' d='M0 1h1V0h1v1h2V0h1v1h1V0h1v1h1v2H0z'/%3E%3Cpath fill='%233f8f4d' d='M0 2h8v1H0z'/%3E%3C/svg%3E")
+    0 0 / calc(var(--px) * 8) 100% repeat-x;
+}
+.is-retro .site-footer {
+  margin-top: calc(var(--px) * 3);
+  box-shadow: none;
+}
+.is-retro .navigation-feedback {
+  border: 0;
+  border-radius: 0;
+}
+.is-retro .navigation-spinner {
+  border-radius: 0;
+  animation-timing-function: steps(4);
+}
+
+/*
+ * RPG dialog box: speaker plate, text, choices, and a blinking ▼ when the text
+ * has finished. Used by the homepage introduction.
+ */
+.pixel-dialog {
+  position: relative;
+  margin: calc(var(--px) * 2) var(--px) var(--px);
+  padding: 1.6rem clamp(1.25rem, 3vw, 2rem) 1.25rem;
+  background: var(--px-panel);
+  color: var(--px-text);
+  --frame: var(--px-text);
+  --frame-extra: inset 0 0 0 var(--px) var(--px-ink);
+}
+.pixel-dialog-speaker {
+  position: absolute;
+  top: calc(var(--px) * -5);
+  left: 1.25rem;
+  padding: 0 0.75rem;
+  background: var(--px-ember);
+  color: var(--px-ink);
+  font-weight: 600;
+  line-height: 1.7;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--px-ink),
+    0 var(--px) 0 0 var(--px-ink),
+    calc(-1 * var(--px)) 0 0 0 var(--px-ink),
+    var(--px) 0 0 0 var(--px-ink);
+}
+.pixel-dialog-text {
+  display: grid;
+  max-width: 62ch;
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.55;
+}
+/* The full text reserves the final size, so typing never shifts the layout. */
+.pixel-dialog-text > span {
+  grid-area: 1 / 1;
+}
+.pixel-dialog-ghost {
+  visibility: hidden;
+}
+.pixel-dialog-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1.25rem;
+}
+.pixel-dialog-choices .button {
+  gap: 0.6rem;
+}
+.pixel-dialog-more {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1rem;
+  width: 14px;
+  height: 8px;
+  background: var(--px-ember);
+  -webkit-mask: var(--px-cursor) center / contain no-repeat;
+  mask: var(--px-cursor) center / contain no-repeat;
+  transform: rotate(90deg);
+  animation: pixel-blink 1s steps(1) infinite;
+}
+@keyframes pixel-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/*
+ * CRT layer: fine scanlines plus a soft vignette over the whole public site.
+ * It never receives pointer events. Visitors can switch it off in the header
+ * (data-crt="off" on <html>, remembered in localStorage).
+ */
+.is-retro:not([data-crt='off']) body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 58%, rgb(6 4 18 / 55%) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgb(6 4 18 / 26%) 0 1px,
+      transparent 1px 2px,
+      transparent 2px 4px
+    );
+  animation: crt-hum 9s steps(1) infinite;
+}
+.is-retro[data-theme='light']:not([data-crt='off']) body::after {
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 62%, rgb(27 22 64 / 22%) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgb(27 22 64 / 9%) 0 1px,
+      transparent 1px 2px,
+      transparent 2px 4px
+    );
+}
+/* A barely visible brightness hum, like an old tube settling. */
+@keyframes crt-hum {
+  0%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.82;
+  }
+  98% {
+    opacity: 0.95;
+  }
+}
+
+@media (max-width: 1023px) {
+  .is-retro .site-header {
+    border-bottom: 0;
+  }
+  .is-retro .header-panel {
+    border: 0;
+    border-radius: 0;
+    background: var(--px-panel);
+    box-shadow:
+      0 calc(-1 * var(--px)) 0 0 var(--px-line),
+      0 var(--px) 0 0 var(--px-line),
+      calc(-1 * var(--px)) 0 0 0 var(--px-line),
+      var(--px) 0 0 0 var(--px-line),
+      calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--px) var(--px-shadow);
+  }
+  .is-retro .menu-toggle {
+    --frame: var(--px-line);
+    border-radius: 0;
+  }
+  .is-retro .header-nav a {
+    border-radius: 0;
+  }
+  .is-retro .header-nav a:hover,
+  .is-retro .header-nav a.is-selected {
+    border-color: transparent;
+    background: var(--px-raised);
+  }
+  .is-retro .mobile-menu-label {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 1rem;
+    color: var(--px-ember);
+  }
+  .is-retro .header-controls {
+    border-top: var(--px) dotted var(--px-line);
+  }
+}
+@media (min-width: 1024px) {
+  /* Desktop menu shows words with the cursor; icons stay in the mobile menu. */
+  .is-retro .header-nav a > svg:not(.mobile-nav-arrow) {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .pixel-dialog-text {
+    font-size: 1.15rem;
+  }
+  .pixel-dialog-choices {
+    display: grid;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-retro:not([data-crt='off']) body::after,
+  .pixel-dialog-more {
+    animation: none;
+  }
+  .is-retro .button:active {
+    transform: none;
+  }
+}

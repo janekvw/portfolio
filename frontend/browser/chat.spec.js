@@ -28,7 +28,7 @@ test('chat opens accessibly, shows a fact and clears its temporary conversation'
   await launcher.click()
   const dialog = page.getByRole('dialog', { name: "Janek's assistant", exact: true })
   await expect(dialog.getByLabel('Your chat message')).toBeFocused()
-  await expect(dialog.getByLabel('Your chat message')).toHaveCSS('font-size', '14px')
+  await expect(dialog.getByLabel('Your chat message')).toHaveCSS('font-size', '16px')
   await expect(dialog).not.toContainText(/\bAI\b/)
   await dialog.getByRole('button', { name: 'A fun fact', exact: true }).click()
   await expect(dialog.getByRole('log')).toContainText('Janek enjoys understanding')
@@ -61,12 +61,12 @@ test('chat opens accessibly, shows a fact and clears its temporary conversation'
   await page.screenshot({ path: test.info().outputPath('chat-open.png') })
   await page.emulateMedia({ colorScheme: 'dark' })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(dialog.locator('.chat-composer')).toHaveCSS('background-color', 'rgb(16, 23, 28)')
+  await expect(dialog.locator('.chat-composer')).toHaveCSS('background-color', 'rgb(22, 18, 46)')
   await expect(dialog.getByLabel('Your chat message')).toHaveCSS(
     'background-color',
     'rgba(0, 0, 0, 0)',
   )
-  await expect(dialog.getByLabel('Your chat message')).toHaveCSS('color', 'rgb(237, 241, 242)')
+  await expect(dialog.getByLabel('Your chat message')).toHaveCSS('color', 'rgb(234, 230, 255)')
   await page.screenshot({ path: test.info().outputPath('chat-dark.png') })
   await page.setViewportSize({ width: 390, height: 460 })
   await expect(dialog.getByLabel('Your chat message')).toBeInViewport()

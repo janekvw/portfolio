@@ -21,7 +21,6 @@
   --site-tag-text: #bfd5df;
   --site-tag-border: #394e5b;
   --site-footer-bg: #151f26;
-  --wolf-halo: #7399b333;
 }
 html {
   scroll-behavior: smooth;
@@ -62,7 +61,6 @@ a {
   --site-tag-text: #376078;
   --site-tag-border: #cad9df;
   --site-footer-bg: #eceeea;
-  --wolf-halo: #79b9e86b;
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -597,6 +595,15 @@ button:focus-visible {
 .site-wordmark .janek-wordmark {
   max-width: 100%;
 }
+@media (min-width: 1024px) {
+  /* On desktop the logo keeps its size, so longer menu labels (Dutch) cannot shrink it. */
+  .site-wordmark {
+    min-width: auto;
+  }
+  .site-wordmark .janek-wordmark {
+    max-width: none;
+  }
+}
 .column,
 fieldset {
   min-width: 0;
@@ -943,7 +950,7 @@ fieldset {
     font-size: clamp(2.5rem, 5.5vw, 3.75rem);
     line-height: 1.07;
   }
-  .home-hero .wolf-art {
+  .home-hero .pixel-wolf {
     max-width: 320px;
   }
   .admin-workspace {
@@ -993,7 +1000,7 @@ fieldset {
   .home-hero .hero-title {
     font-size: clamp(2.25rem, 9vw, 3.75rem);
   }
-  .home-hero .wolf-art {
+  .home-hero .pixel-wolf {
     max-width: 260px;
     margin-block: 1.5rem 0;
   }

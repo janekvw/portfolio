@@ -1,0 +1,229 @@
+"""Generate the homepage wolf: a small, hand-drawn 24x24 pixel sprite.
+
+The sitting wolf is drawn by hand as a grid of letters (see PALETTE). The other
+frames reuse it: barking opens the jaw, panting also closes the eyes and lets
+the tongue hang out (two lengths), and walking puts the same head on a
+side-view body with four legs that step back and forth.
+
+All frames face right; the browser mirrors them when the wolf walks left.
+
+Output: frontend/src/wolf-sprite.js with one grid of letters per frame. The site
+renders those grids as SVG, so it needs no Python.
+
+Usage, from frontend/:
+    python tools/wolf_sprite.py                        # write src/wolf-sprite.js
+    python tools/wolf_sprite.py --preview some/folder  # also write wolf-sheet.png and wolf.gif
+    python tools/wolf_sprite.py --mail                 # also write the email image
+The preview and the email image need Pillow (python -m pip install pillow); the
+module does not. Emails cannot show SVG, so they use a transparent PNG of one
+frame: src/main/resources/mail/wolf.png (8x, shown at half size for sharp
+pixels on high-density screens).
+"""
+
+import argparse
+from pathlib import Path
+
+SIZE = 24
+# Letter -> color. Keep in step with the classes in PixelWolf.vue.
+PALETTE = {
+    'K': '#16122e',  # outline, eyes, nose
+    'D': '#4b4f8a',  # dark fur
+    'M': '#7d84c6',  # fur
+    'L': '#b4bae8',  # light fur
+    'W': '#eef0ff',  # white mask, chest and paws
+    'T': '#e0607e',  # tongue
+}
+
+SIT = [
+    '.........K.......K......',
+    '........KMK.....KMK.....',
+    '........KDMKKKKKMDK.....',
+    '.......KMDMMMMMMMDMK....',
+    '......KMMMMMMMMMMMMK....',
+    '.....KMMMMMMMMMMMMMK....',
+    '.....KMMMMKMMMMKMMMKKKK.',
+    '.....KMMMMKMMMMKMMLLLLKK',
+    '.....KMMLWWWWLLLLLLLLLKK',
+    '......KLWWWWWWWWWWWWKK..',
+    '.......KWWWWWWWKKKKK....',
+    '........KKWWWWWK........',
+    '........KMMKWWWWWWK.....',
+    '.......KMMMKWWWWWLK.....',
+    '......KMMMMMKWWWWLK.....',
+    '.....KMMMMMMMKWWWMMK....',
+    '.....KMMMMMMMKWWWMMK....',
+    '....KDMMMMMMMKMLKMLK....',
+    '..KKKDMMMMDMMKMLKMLK....',
+    '.KWLKDMMMDDMMKMLKMLK....',
+    'KWLMKDDMDMMMMKMLKMLK....',
+    'KLMMMKDDMMMMKWWLKWWK....',
+    '.KMDDDDDDDDDKWWWKWWWK...',
+    '..KKKKKKKKKKKKKKKKKKK...',
+]
+
+# Barking: the lower jaw drops open (rows 9-11).
+OPEN_JAW = [
+    '......KLWWWWWWKKKKKKKK..',
+    '.......KWWWWWKTTTTTK....',
+    '........KKWWWWKKKKK.....',
+]
+# Panting: the mouth stays open and the tongue hangs out, long and short.
+TONGUE_LONG = [
+    '......KLWWWWWWKKKKKKKK..',
+    '.......KWWWWWKTTTTTK....',
+    '........KKWWWWKTTKK.....',
+    '..............KTTK......',
+    '..............KKKK......',
+]
+TONGUE_SHORT = [
+    '......KLWWWWWWKKKKKKKK..',
+    '.......KWWWWWKTTTTTK....',
+    '........KKWWWWKTTKK.....',
+    '..............KKKK......',
+]
+
+# Walking: a side-view body (rows 10-18) painted over the sitting head, tail raised.
+SIDE_BODY = [
+    'KK......................',
+    'KWK.....................',
+    'KLMK............K.......',
+    'KMMKKKKKKMWWWWWWWK......',
+    '.KMMMMMMMMMWWWWWWWK.....',
+    '.KMMMMMMMMMMWWWWWWLK....',
+    '.KMMMMMMMMMMMWWWWWLK....',
+    '.KDMMMMMMMMMMMMWWLLK....',
+    '..KDDDDDDDDDDDDDMMLK....',
+]
+# (left column, colors) per leg: far legs first, so the near legs cover them.
+LEGS = ((3, 'DD'), (13, 'DD'), (6, 'ML'), (16, 'ML'))
+
+
+def grid(rows):
+    return [list(row) for row in rows]
+
+
+def paint(g, x0, y0, rows):
+    """Copy rows onto the grid at (x0, y0); '.' leaves a pixel unchanged."""
+    for dy, row in enumerate(rows):
+        for dx, letter in enumerate(row):
+            if letter != '.':
+                g[y0 + dy][x0 + dx] = letter
+    return g
+
+
+def closed_eyes(g):
+    # Happy closed eyes while panting: a small arch instead of the two-pixel eye.
+    for x in (10, 15):
+        g[6][x] = 'K'
+        g[7][x] = 'M'
+        g[7][x - 1] = 'K'
+        g[7][x + 1] = 'K'
+    return g
+
+
+def walk(shifts):
+    """Side view; shifts move each leg's lower half back (-1) or forward (+1)."""
+    g = grid(['.' * SIZE] * SIZE)
+    paint(g, 0, 1, SIT[:12])
+    paint(g, 0, 10, SIDE_BODY)
+    for (x, colors), dx in zip(LEGS, shifts):
+        paint(g, x - 1, 19, ['K' + colors + 'K', 'K' + colors + 'K'])
+        paint(g, x - 1 + dx, 21, ['K' + colors + 'K', 'KWWK', 'KKKK'])
+    return g
+
+
+def frames():
+    sprite = {
+        'sit': grid(SIT),
+        'woof': paint(grid(SIT), 0, 9, OPEN_JAW),
+        'pant0': paint(closed_eyes(grid(SIT)), 0, 9, TONGUE_LONG),
+        'pant1': paint(closed_eyes(grid(SIT)), 0, 9, TONGUE_SHORT),
+        # Diagonal pairs step together: far hind, far front, near hind, near front.
+        'walk0': walk((0, 0, 0, 0)),
+        'walk1': walk((-1, 1, 1, -1)),
+        'walk2': walk((1, -1, -1, 1)),
+    }
+    for name, g in sprite.items():
+        assert len(g) == SIZE and all(len(row) == SIZE for row in g), name
+    return {name: [''.join(row) for row in g] for name, g in sprite.items()}
+
+
+def write_module(sprite, path):
+    lines = [
+        '// Generated by tools/wolf_sprite.py: edit that script, not this file.',
+        '// Each frame is a grid of letters; see PALETTE in the script.',
+        f'export const WOLF_SIZE = {SIZE}',
+        'export const wolfFrames = {',
+    ]
+    for name, rows in sprite.items():
+        lines.append(f'  {name}: [')
+        lines += [f"    '{row}'," for row in rows]
+        lines.append('  ],')
+    lines.append('}')
+    path.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
+
+
+def render(rows, scale, background, mirror=False):
+    from PIL import Image, ImageDraw
+
+    image = Image.new('RGB', ((SIZE + 2) * scale, (SIZE + 2) * scale), background)
+    draw = ImageDraw.Draw(image)
+    for y, row in enumerate(rows):
+        for x, letter in enumerate(row[::-1] if mirror else row):
+            if letter != '.':
+                left, top = (x + 1) * scale, (y + 1) * scale
+                draw.rectangle([left, top, left + scale - 1, top + scale - 1], fill=PALETTE[letter])
+    return image
+
+
+def write_preview(sprite, folder):
+    from PIL import Image
+
+    folder.mkdir(parents=True, exist_ok=True)
+    scale = 10
+    tiles = [[render(rows, scale, bg) for rows in sprite.values()] for bg in ('#1c3a33', '#dceaff')]
+    tile_w, tile_h = tiles[0][0].size
+    sheet = Image.new('RGB', (tile_w * len(sprite), tile_h * 2))
+    for row, line in enumerate(tiles):
+        for column, tile in enumerate(line):
+            sheet.paste(tile, (column * tile_w, row * tile_h))
+    sheet.save(folder / 'wolf-sheet.png')
+
+    # A short loop: walk right, walk left, sit, pant, bark.
+    steps = ['walk1', 'walk0', 'walk2', 'walk0'] * 3
+    order = [(name, False) for name in steps] + [(name, True) for name in steps]
+    order += [('sit', False)] * 4 + [('pant0', False), ('pant1', False)] * 6
+    order += [('sit', False)] * 3 + [('woof', False)] * 6
+    gif = [render(sprite[name], scale, '#1c3a33', mirror) for name, mirror in order]
+    gif[0].save(folder / 'wolf.gif', save_all=True, append_images=gif[1:], duration=140, loop=0)
+
+
+def write_mail_image(rows, path, scale=8):
+    from PIL import Image, ImageDraw
+
+    image = Image.new('RGBA', (SIZE * scale, SIZE * scale), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    for y, row in enumerate(rows):
+        for x, letter in enumerate(row):
+            if letter != '.':
+                left, top = x * scale, y * scale
+                draw.rectangle([left, top, left + scale - 1, top + scale - 1], fill=PALETTE[letter])
+    image.save(path, optimize=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--preview', type=Path, help='folder for wolf-sheet.png and wolf.gif')
+    parser.add_argument('--mail', action='store_true', help='write the email image as well')
+    args = parser.parse_args()
+    sprite = frames()
+    frontend = Path(__file__).resolve().parent.parent
+    write_module(sprite, frontend / 'src' / 'wolf-sprite.js')
+    if args.mail:
+        write_mail_image(sprite['pant0'], frontend.parent / 'src' / 'main' / 'resources' / 'mail' / 'wolf.png')
+    if args.preview:
+        write_preview(sprite, args.preview)
+
+
+if __name__ == '__main__':
+    main()

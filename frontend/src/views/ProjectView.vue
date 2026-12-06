@@ -89,7 +89,7 @@ onUnmounted(() => request?.abort())
         </button>
       </div>
       <article v-else-if="project" class="project-detail">
-        <p class="is-size-7 is-uppercase has-text-weight-bold mb-4">{{ t('project.label') }}</p>
+        <p class="eyebrow mb-4">{{ t('project.label') }}</p>
         <h1 class="title is-1 is-size-2-mobile">{{ project.title }}</h1>
         <ReadCounter :id="project.id" :key="project.id" type="PROJECT" />
         <ul class="tags mb-5" :aria-label="t('common.technologies')">

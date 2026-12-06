@@ -156,15 +156,17 @@ async function sendMessage() {
           </form>
         </div>
         <aside class="column">
-          <h2 class="title is-4">{{ t('contact.elsewhere') }}</h2>
-          <p class="mb-4">{{ t('contact.details') }}</p>
-          <p class="is-flex is-align-items-center mb-3">
-            <IconMail :size="20" class="mr-2" aria-hidden="true" /> {{ t('common.emailSoon') }}
-          </p>
-          <p class="is-flex is-align-items-center">
-            <IconBrandLinkedin :size="20" class="mr-2" aria-hidden="true" />
-            {{ t('common.linkedinSoon') }}
-          </p>
+          <div class="pixel-panel">
+            <h2 class="title is-4">{{ t('contact.elsewhere') }}</h2>
+            <p class="mb-4">{{ t('contact.details') }}</p>
+            <p class="is-flex is-align-items-center mb-3">
+              <IconMail :size="20" class="mr-2" aria-hidden="true" /> {{ t('common.emailSoon') }}
+            </p>
+            <p class="is-flex is-align-items-center">
+              <IconBrandLinkedin :size="20" class="mr-2" aria-hidden="true" />
+              {{ t('common.linkedinSoon') }}
+            </p>
+          </div>
         </aside>
       </div>
     </div>
