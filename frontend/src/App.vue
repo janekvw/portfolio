@@ -4,12 +4,21 @@ import { RouterView, useRoute } from 'vue-router'
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import SiteChat from './components/SiteChat.vue'
-import { defineAsyncComponent, nextTick, watch } from 'vue'
+import BootScreen from './components/BootScreen.vue'
+import QuestToast from './components/QuestToast.vue'
+import SiteHud from './components/SiteHud.vue'
+import { defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { navigationStatus } from './router'
 const AdminLayout = defineAsyncComponent(() => import('./components/AdminLayout.vue'))
 
 const { t } = useI18n({ useScope: 'global' })
 const route = useRoute()
+// index.html decides before the first paint whether this visit starts with the boot screen.
+const booting = ref(document.documentElement.dataset.boot === 'on')
+function bootDone() {
+  booting.value = false
+  delete document.documentElement.dataset.boot
+}
 function reloadPage() {
   window.location.reload()
 }
@@ -50,4 +59,7 @@ watch(
   </component>
   <SiteFooter v-if="!route.meta.admin" />
   <SiteChat v-if="!route.meta.admin" />
+  <SiteHud v-if="!route.meta.admin" />
+  <QuestToast v-if="!route.meta.admin" />
+  <BootScreen v-if="booting" @done="bootDone" />
 </template>

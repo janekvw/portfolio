@@ -9,5 +9,12 @@ import '@fontsource/pixelify-sans/600.css'
 import '@fontsource/pixelify-sans/700.css'
 import './style.css'
 import './retro.css'
+import './print.css'
+import { trackDaypart } from './daypart'
+import { installClickSounds } from './sound'
+import { trackQuests } from './quests'
 
+trackDaypart()
+installClickSounds()
+trackQuests(router)
 createApp(App).use(i18n).use(router).mount('#app')

@@ -26,6 +26,7 @@
     "brand": "Janek van Wolfswinkel - home",
     "light": "Schakel naar lichte modus",
     "dark": "Schakel naar donkere modus",
+    "sound": "8-bit geluidjes",
     "crt": "CRT-schermeffect",
     "language": "Taal",
     "menu": "Menu",
@@ -84,6 +85,8 @@
     "read": "Lees over {title}"
   },
   "about": {
+    "print": "Afdrukken of opslaan als pdf",
+    "printSource": "Janek van Wolfswinkel, {address}",
     "label": "Over mij",
     "heading": "De persoon achter de code.",
     "intro": "Ik ben Janek, een ervaren softwareontwikkelaar. Ik begrijp een systeem graag als geheel, van het request dat een applicatie binnenkomt tot de infrastructuur die het draaiende houdt, en maak keuzes die overeind blijven als het groeit.",
@@ -105,9 +108,12 @@
     "outcome": "Het resultaat"
   },
   "notFound": {
-    "heading": "Pagina niet gevonden",
-    "description": "Er is geen pagina op dit adres. De wolf heeft overal gesnuffeld, maar dit pad loopt hier dood.",
-    "back": "Terug naar home"
+    "heading": "Game over",
+    "subtitle": "Pagina niet gevonden",
+    "description": "Het level {path} bestaat niet. De wolf heeft overal gesnuffeld, maar dit pad loopt hier dood.",
+    "continue": "Doorgaan?",
+    "back": "Ja, terug naar home",
+    "search": "Zoek op de site"
   },
   "contact": {
     "heading": "Laten we in gesprek gaan.",
@@ -528,5 +534,74 @@
       "contact": "Waar kan ik contact opnemen met Janek?"
     },
     "explore": "Neem een kijkje"
+  },
+  "boot": {
+    "system": "JANEK-OS v2.6",
+    "sprite": "Wolf wakker maken",
+    "map": "Kaart uitvouwen",
+    "ready": "Klaar.",
+    "skip": "Druk op een toets of tik om over te slaan"
+  },
+  "quests": {
+    "heading": "Questlog.",
+    "progress": "{done} van {total} voltooid",
+    "done": "Voltooid",
+    "open": "Nog niet",
+    "reset": "Opnieuw beginnen",
+    "confirmReset": "Je questvoortgang in deze browser vergeten?",
+    "toast": "Quest voltooid: {title}",
+    "items": {
+      "explorer": {
+        "title": "Ontdekker",
+        "goal": "Bezoek Over mij, Werk en het Dagboek."
+      },
+      "reader": {
+        "title": "Boekenwurm",
+        "goal": "Lees een dagboekpost."
+      },
+      "inspector": {
+        "title": "Inspecteur",
+        "goal": "Open een project."
+      },
+      "seeker": {
+        "title": "Zoeker",
+        "goal": "Vind iets met de zoekfunctie."
+      },
+      "signer": {
+        "title": "Eregast",
+        "goal": "Teken het gastenboek."
+      },
+      "fan": {
+        "title": "Fan",
+        "goal": "Laat een reactie achter bij een post of project."
+      },
+      "tinkerer": {
+        "title": "Knutselaar",
+        "goal": "Verander het thema, het schermeffect of het geluid."
+      },
+      "friend": {
+        "title": "Goede vriend",
+        "goal": "Geef de wolf een bot."
+      },
+      "lost": {
+        "title": "Van de kaart",
+        "goal": "Vind een pagina die niet bestaat."
+      }
+    }
+  },
+  "hud": {
+    "label": "Spelmenu",
+    "quests": "Quests: {done} van {total} voltooid",
+    "close": "Sluiten"
+  },
+  "bag": {
+    "label": "Rugzak: leeg | Rugzak: 1 botje | Rugzak: {count} botjes",
+    "title": "Rugzak",
+    "hint": "Sleep een bot naar de wolf, of kies er een om te geven.",
+    "away": "De wolf woont op de homepage.",
+    "goHome": "Bezoek de wolf",
+    "empty": "Je rugzak is leeg. Bij je volgende bezoek zit hij weer vol.",
+    "bone": "Geef de wolf een bot",
+    "thanks": "De wolf is blij!"
   }
 }

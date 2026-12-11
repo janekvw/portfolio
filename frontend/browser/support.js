@@ -32,6 +32,14 @@ export const test = base.extend({
       await page.addInitScript(() => {
         Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' })
       })
+      // Tests start mid-visit; boot.spec.js opts back in to the boot screen.
+      await page.addInitScript(() => {
+        try {
+          sessionStorage.setItem('site-booted', 'true')
+        } catch {
+          // Pages without storage access do not show the intro either.
+        }
+      })
       await use()
       await testInfo.attach('browser-events', {
         body: JSON.stringify(events, null, 2),

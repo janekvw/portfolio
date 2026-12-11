@@ -24,6 +24,19 @@
         savedCrt = localStorage.getItem('site-crt')
       } catch {}
       if (savedCrt === 'off') document.documentElement.dataset.crt = 'off'
+      // Each visit (browser session) opens with the short boot screen (BootScreen.vue).
+      let booted
+      try {
+        booted = sessionStorage.getItem('site-booted')
+      } catch {
+        booted = 'unknown'
+      }
+      if (
+        !booted &&
+        document.documentElement.classList.contains('is-retro') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+        document.documentElement.dataset.boot = 'on'
     </script>
     <meta name="description" content="Janek's developer portfolio and projects." />
     <title>Janek | Developer portfolio</title>

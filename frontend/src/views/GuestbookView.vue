@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ContactCaptcha from '../components/ContactCaptcha.vue'
+import { completeQuest } from '../quests'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 const entries = ref([])
@@ -77,6 +78,7 @@ async function submit() {
     }
     if (!response.ok) throw new Error('Sending failed')
     sent.value = true
+    completeQuest('signer')
     Object.assign(form, { name: '', message: '' })
     // The live stream shows the entry after its background check. Without a stream
     // (blocked by a proxy, or reconnecting), look again a little later.

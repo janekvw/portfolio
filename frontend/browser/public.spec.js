@@ -137,3 +137,45 @@ test('contact form prevents invalid submissions and displays server field errors
   ])
   await expectNoOverflow(page)
 })
+
+test('unknown addresses show a game over screen with ways to continue', async ({ page }) => {
+  await page.goto('/old-page')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Game over\s*Page not found/)
+  await expect(
+    page.getByText('The level /old-page does not exist.', { exact: false }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Search the site', exact: true }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'Yes, back to home', exact: true }).click()
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('about page prints as a clean paper version', async ({ page }) => {
+  await page.goto('/about')
+  await expect(
+    page.getByRole('button', { name: 'Print or save as PDF', exact: true }),
+  ).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.site-header')).toBeHidden()
+  await expect(page.locator('.site-footer')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Print or save as PDF', exact: true })).toBeHidden()
+  await expect(page.getByText(/Janek van Wolfswinkel, http.*\/about/)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})
+
+test('8-bit sounds are on until the visitor turns them off', async ({ page }) => {
+  await page.goto('/')
+  await openMenu(page)
+  const sound = page.getByRole('button', { name: '8-bit sounds', exact: true })
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+  await sound.click()
+  await expect(sound).toHaveAttribute('aria-pressed', 'false')
+  expect(await page.evaluate(() => localStorage.getItem('site-sound'))).toBe('off')
+  await page.reload()
+  await openMenu(page)
+  await expect(page.getByRole('button', { name: '8-bit sounds', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+})

@@ -49,6 +49,13 @@
   --bulma-family-secondary: 'Pixelify Sans', system-ui, sans-serif;
   --bulma-family-code: 'Pixelify Sans', ui-monospace, monospace;
 }
+/* While the first-visit boot screen runs, the page waits behind it (see index.html). */
+[data-boot='on'] body {
+  background: var(--px-ink);
+}
+[data-boot='on'] #app > :not(.boot-screen) {
+  visibility: hidden;
+}
 .is-retro[data-theme='light'] {
   /* Daytime: the same world under a pale sky. */
   --px-ink: #1b1640;
@@ -130,7 +137,8 @@
  * the look of a dialog box on a low-resolution screen. --frame sets its color.
  */
 .is-retro :is(.button, .tag, .work-card, .input, .textarea, .select select, .notification),
-.is-retro :is(.theme-toggle, .language-switch, .crt-toggle, .search-toggle, .navigation-feedback),
+.is-retro :is(.theme-toggle, .language-switch, .search-toggle),
+.is-retro .navigation-feedback,
 .is-retro :is(.responsive-image, .journal-body pre, .pixel-dialog, .pixel-panel, .nav-group-list),
 .is-retro :is(.pagination-previous, .pagination-next) {
   --frame: var(--px-line);
@@ -317,12 +325,9 @@
 .is-retro .language-flag {
   border-radius: 0;
 }
-.is-retro .theme-toggle,
-.is-retro .crt-toggle {
+.is-retro .theme-toggle {
   margin: var(--px);
   background: var(--px-panel);
-}
-.is-retro .theme-toggle {
   border-radius: 0;
 }
 .is-retro .theme-toggle::before {
@@ -335,25 +340,6 @@
 .is-retro .theme-toggle.is-dark svg:last-of-type {
   color: var(--px-ember);
 }
-.crt-toggle {
-  display: none;
-}
-.is-retro .crt-toggle {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  color: var(--px-muted);
-  cursor: pointer;
-}
-.is-retro .crt-toggle[aria-pressed='true'] {
-  color: var(--px-ember);
-}
-.is-retro .crt-toggle:hover {
-  --frame: var(--px-ember);
-}
-
 /* Section breaks are a dotted pixel path instead of a hairline. */
 .is-retro .section-divider::before,
 .is-retro .site-footer::before {

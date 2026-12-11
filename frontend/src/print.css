@@ -1,0 +1,88 @@
+/*
+ * Paper version of every page, used by "Print / save as PDF" on About.
+ * Ink on white, no screen chrome, pixel frames flattened to thin rules,
+ * and the address of each link written out because paper cannot be clicked.
+ */
+.print-only {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  :root,
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .site-header,
+  .site-footer,
+  .site-chat,
+  .site-hud,
+  .quest-toast-region,
+  .skip-link,
+  .navigation-feedback,
+  .reaction-bar,
+  .print-hidden,
+  .button,
+  dialog {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  /* The CRT scanlines are a screen effect. */
+  html body::after,
+  html body::before {
+    display: none !important;
+  }
+  .section {
+    padding: 0 !important;
+  }
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    color: inherit;
+  }
+  .pixel-dialog,
+  .pixel-panel {
+    margin: 1rem 0 !important;
+    padding: 0.75rem 1rem !important;
+    border: 1px solid #999 !important;
+    background: none !important;
+  }
+  .pixel-dialog-speaker {
+    position: static !important;
+    display: block !important;
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+  }
+  .tag {
+    border: 1px solid #999 !important;
+    background: none !important;
+  }
+  .content a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  .pixel-dialog,
+  .pixel-panel,
+  li {
+    break-inside: avoid;
+  }
+  .columns {
+    display: block !important;
+  }
+  .column {
+    width: auto !important;
+    padding: 0 !important;
+  }
+}

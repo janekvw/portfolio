@@ -27,3 +27,9 @@ export function isTypingTarget(target) {
 export function resultCount(results) {
   return results ? results.pages.length + results.projects.length + results.journal.length : 0
 }
+
+// Lets other parts of the page open the header search, such as the 404 page.
+export const OPEN_SEARCH_EVENT = 'site-search:open'
+export function openSiteSearch() {
+  window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))
+}

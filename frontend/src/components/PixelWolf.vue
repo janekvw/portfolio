@@ -1,11 +1,14 @@
 <script setup>
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { WOLF_SIZE } from '../wolf-sprite.js'
+import { iconPath, reactionIcons } from '../reaction-icons'
+import { HOWL_SECONDS, playHowl } from '../sound'
+import { registerWolf, treats, unregisterWolf } from '../wolf-treats'
 import WolfSprite from './WolfSprite.vue'
 
 // The wolf wanders the hero, sits down to pant, now and then chases its own
-// tail in a few quick circles, and says "Woof!" when clicked. Frames come from
+// tail in a few quick circles, and howls "Awoooo!" when clicked or fed. Frames come from
 // tools/wolf_sprite.py.
 const { t } = useI18n({ useScope: 'global' })
 
@@ -16,6 +19,11 @@ const TICK = 150 // milliseconds per walking frame
 const WALK_CYCLE = ['1', '0', '2', '0']
 
 const stage = ref(null)
+const actor = ref(null)
+const hearts = ref([])
+const heartPath = iconPath(reactionIcons.HEART)
+let looking
+let nextHeart = 0
 const wolf = reactive({ x: 0, y: 0, frame: 'sit', mirrored: false })
 const barking = ref(false)
 let bounds = { width: 0, height: 0 }
@@ -120,13 +128,55 @@ function walk() {
   move()
 }
 
-function woof() {
+// While a bone from the HUD bag is dragged, the wolf stops, turns to it and pants.
+function lookAt(bone) {
+  const box = actor.value?.getBoundingClientRect()
+  if (box) wolf.mirrored = bone.x < box.left + box.width / 2
+}
+watch(
+  () => treats.drag,
+  (bone, before) => {
+    if (bone && !before) {
+      clearTimeout(timer)
+      let breaths = 0
+      clearInterval(looking)
+      looking = setInterval(() => {
+        wolf.frame = breaths++ % 2 ? 'pant1' : 'pant0'
+      }, 220)
+    }
+    if (bone) lookAt(bone)
+    if (!bone && before) {
+      clearInterval(looking)
+      wolf.frame = 'sit'
+      later(900, idle)
+    }
+  },
+)
+// A bone given: a happy hop and a few pixel hearts rising from the wolf.
+watch(
+  () => treats.fed,
+  () => {
+    const batch = [0, 1, 2].map((index) => ({ id: nextHeart++, index }))
+    hearts.value = [...hearts.value, ...batch]
+    setTimeout(() => {
+      const gone = new Set(batch.map((heart) => heart.id))
+      hearts.value = hearts.value.filter((heart) => !gone.has(heart.id))
+    }, 1800)
+    howl(500)
+  },
+)
+
+// Mouth open, "Awoooo!" in the bubble and the chiptune howl, then sit.
+function howl(rest = 800) {
+  clearInterval(looking)
+  clearTimeout(timer)
   wolf.frame = 'woof'
   barking.value = true
-  later(1600, () => {
+  playHowl()
+  later(HOWL_SECONDS * 1000, () => {
     barking.value = false
     wolf.frame = 'sit'
-    later(800, idle)
+    later(rest, idle)
   })
 }
 
@@ -142,9 +192,12 @@ onMounted(() => {
     onScreen = entry.isIntersecting
   })
   visibilityObserver.observe(stage.value)
+  registerWolf(actor.value)
   later(1500, idle)
 })
 onUnmounted(() => {
+  unregisterWolf(actor.value)
+  clearInterval(looking)
   clearTimeout(timer)
   resizeObserver?.disconnect()
   visibilityObserver?.disconnect()
@@ -154,19 +207,42 @@ onUnmounted(() => {
 <template>
   <div ref="stage" class="wolf-meadow">
     <div
+      ref="actor"
       class="wolf-actor"
       :style="{ transform: `translate(${wolf.x}px, ${wolf.y}px)`, width: `${SPRITE}px` }"
     >
       <span class="wolf-shadow" aria-hidden="true"></span>
-      <button type="button" class="wolf-button" :aria-label="t('home.wolf')" @click="woof">
+      <button
+        type="button"
+        class="wolf-button"
+        :aria-label="t('home.wolf')"
+        data-sound="none"
+        @click="howl()"
+      >
         <WolfSprite
           :frame="wolf.frame"
-          :class="{ 'is-mirrored': wolf.mirrored, 'is-barking': barking }"
+          :class="{
+            'is-mirrored': wolf.mirrored,
+            'is-barking': barking || hearts.length > 0,
+          }"
         />
       </button>
-      <span v-if="barking" class="woof-bubble" aria-hidden="true">Woof!</span>
+      <svg
+        v-for="heart in hearts"
+        :key="heart.id"
+        class="wolf-heart"
+        :class="`is-heart-${heart.index}`"
+        viewBox="0 0 9 9"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+      >
+        <path :d="heartPath" />
+      </svg>
+      <span v-if="barking" class="woof-bubble" aria-hidden="true">Awoooo!</span>
     </div>
-    <span class="is-sr-only" aria-live="polite">{{ barking ? 'Woof!' : '' }}</span>
+    <span class="is-sr-only" aria-live="polite">{{
+      barking ? 'Awoooo!' : hearts.length ? t('bag.thanks') : ''
+    }}</span>
   </div>
 </template>
 
@@ -264,9 +340,55 @@ onUnmounted(() => {
     translate: 0 -8px;
   }
 }
+/* Hearts rise from the wolf's head, one after another, and fade. */
+.wolf-heart {
+  position: absolute;
+  top: 10%;
+  width: 18%;
+  fill: var(--px-berry, #e0607e);
+  filter: drop-shadow(3px 3px 0 rgb(12 10 28 / 55%));
+  pointer-events: none;
+  opacity: 0;
+  animation: wolf-heart 1.4s steps(7) forwards;
+}
+.wolf-heart.is-heart-0 {
+  left: 30%;
+}
+.wolf-heart.is-heart-1 {
+  left: 50%;
+  animation-delay: 200ms;
+}
+.wolf-heart.is-heart-2 {
+  left: 16%;
+  animation-delay: 400ms;
+}
+@keyframes wolf-heart {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -90px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .wolf-button svg.is-barking {
     animation: none;
+  }
+  .wolf-heart {
+    animation: wolf-heart-still 1.4s steps(1) forwards;
+  }
+  @keyframes wolf-heart-still {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
   }
 }
 </style>

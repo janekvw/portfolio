@@ -1,4 +1,5 @@
 <script setup>
+import { completeQuest } from '../quests'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { iconPath, reactionIcons, reactionOrder } from '../reaction-icons'
@@ -47,6 +48,7 @@ async function react(reaction) {
     })
     if (!response.ok) throw new Error(`Reaction failed with ${response.status}`)
     summary.value = await response.json()
+    if (next.active) completeQuest('fan')
   } catch (error) {
     if (error.name === 'AbortError') return
     summary.value = before
@@ -70,6 +72,7 @@ async function react(reaction) {
         class="button reaction-button"
         :class="`is-${reaction.toLowerCase()}`"
         :aria-pressed="summary.mine.includes(reaction)"
+        :data-sound="summary.mine.includes(reaction) ? 'cancel' : 'confirm'"
         :aria-label="
           t('reactions.label', {
             name: t(`reactions.${reaction.toLowerCase()}`),

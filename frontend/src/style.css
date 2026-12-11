@@ -792,13 +792,41 @@ fieldset {
 }
 /* Light mode uses blue skies and a pale sun behind drifting clouds. */
 [data-theme='light'] .home-page {
+  --sky-top: #9fc9e8;
+  --sky-middle: #d1e6f4;
+  --sky-low: #edf5fa;
   background: linear-gradient(
     180deg,
-    #9fc9e8 0px,
-    #d1e6f4 calc(var(--home-hero-height, 700px) * 0.42),
-    #edf5fa calc(var(--home-hero-height, 700px) * 0.72),
+    var(--sky-top) 0px,
+    var(--sky-middle) calc(var(--home-hero-height, 700px) * 0.42),
+    var(--sky-low) calc(var(--home-hero-height, 700px) * 0.72),
     #fff var(--home-hero-height, 700px)
   );
+}
+/*
+ * The sky follows the visitor's clock (data-daypart, set by daypart.js): a rosy
+ * dawn, a warm dusk and a cooler night. Daytime keeps the colors above.
+ */
+[data-theme='light'][data-daypart='dawn'] .home-page {
+  --sky-top: #f0bfcf;
+  --sky-middle: #f8dccf;
+  --sky-low: #fdf1e8;
+}
+[data-theme='light'][data-daypart='dusk'] .home-page {
+  --sky-top: #eea889;
+  --sky-middle: #f6cfae;
+  --sky-low: #fcebdd;
+}
+[data-theme='light'][data-daypart='night'] .home-page {
+  --sky-top: #9fb0da;
+  --sky-middle: #c8d3ee;
+  --sky-low: #e9eefa;
+}
+[data-theme='dark'][data-daypart='dawn'] .home-page {
+  --site-hero-glow: #43265e;
+}
+[data-theme='dark'][data-daypart='dusk'] .home-page {
+  --site-hero-glow: #522447;
 }
 .section-divider {
   border-top: 1px solid var(--site-border);
@@ -857,7 +885,8 @@ fieldset {
 .site-footer {
   background: var(--site-footer-bg);
   border-top: 1px solid var(--site-border);
-  padding-block: 4rem 2rem;
+  /* Room below the last line for the HUD and chat buttons in the bottom corners. */
+  padding-block: 4rem 6rem;
 }
 .site-footer > .container > .columns .title {
   font-size: clamp(2rem, 4.5vw, 3.5rem);
@@ -1157,6 +1186,9 @@ fieldset {
   .site-footer {
     padding-inline: 1.25rem;
     padding-block: 2.5rem;
+  }
+  .site-footer {
+    padding-bottom: 6rem;
   }
   .home-hero .hero-body {
     padding: 2.5rem 1.25rem 2rem;

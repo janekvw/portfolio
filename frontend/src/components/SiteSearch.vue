@@ -3,7 +3,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { IconSearch, IconX } from '../icons'
-import { isTypingTarget, latestRequest, resultCount } from '../site-search'
+import { completeQuest } from '../quests'
+import { OPEN_SEARCH_EVENT, isTypingTarget, latestRequest, resultCount } from '../site-search'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 const route = useRoute()
@@ -55,6 +56,7 @@ async function search() {
     })
     if (!outcome) return
     results.value = outcome.value
+    if (resultCount(outcome.value) > 0) completeQuest('seeker')
     searching.value = false
   } catch {
     results.value = null
@@ -83,9 +85,13 @@ function shortcut(event) {
   event.preventDefault()
   open()
 }
-onMounted(() => document.addEventListener('keydown', shortcut))
+onMounted(() => {
+  document.addEventListener('keydown', shortcut)
+  window.addEventListener(OPEN_SEARCH_EVENT, open)
+})
 onUnmounted(() => {
   document.removeEventListener('keydown', shortcut)
+  window.removeEventListener(OPEN_SEARCH_EVENT, open)
   clearTimeout(pause)
 })
 </script>

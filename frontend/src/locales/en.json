@@ -26,6 +26,7 @@
     "brand": "Janek van Wolfswinkel - home",
     "light": "Switch to light mode",
     "dark": "Switch to dark mode",
+    "sound": "8-bit sounds",
     "crt": "CRT screen effect",
     "language": "Language",
     "menu": "Menu",
@@ -84,6 +85,8 @@
     "read": "Read about {title}"
   },
   "about": {
+    "print": "Print or save as PDF",
+    "printSource": "Janek van Wolfswinkel, {address}",
     "label": "About me",
     "heading": "The person behind the code.",
     "intro": "I'm Janek, an experienced software developer. I like to understand a system as a whole, from the request entering an application to the infrastructure that keeps it running, and to make choices that still hold up as it grows.",
@@ -105,9 +108,12 @@
     "outcome": "The outcome"
   },
   "notFound": {
-    "heading": "Page not found",
-    "description": "There isn't a page at this address. The wolf sniffed around, but this path ends here.",
-    "back": "Back to home"
+    "heading": "Game over",
+    "subtitle": "Page not found",
+    "description": "The level {path} does not exist. The wolf sniffed around, but this path ends here.",
+    "continue": "Continue?",
+    "back": "Yes, back to home",
+    "search": "Search the site"
   },
   "contact": {
     "heading": "Let's start a conversation.",
@@ -528,5 +534,74 @@
       "contact": "Where can I contact Janek?"
     },
     "explore": "Take a look around"
+  },
+  "boot": {
+    "system": "JANEK-OS v2.6",
+    "sprite": "Waking the wolf",
+    "map": "Unfolding the map",
+    "ready": "Ready.",
+    "skip": "Press any key or tap to skip"
+  },
+  "quests": {
+    "heading": "Quest log.",
+    "progress": "{done} of {total} complete",
+    "done": "Complete",
+    "open": "Not yet",
+    "reset": "Start over",
+    "confirmReset": "Forget your quest progress in this browser?",
+    "toast": "Quest complete: {title}",
+    "items": {
+      "explorer": {
+        "title": "Explorer",
+        "goal": "Visit About, Work and the Journal."
+      },
+      "reader": {
+        "title": "Bookworm",
+        "goal": "Read a journal post."
+      },
+      "inspector": {
+        "title": "Inspector",
+        "goal": "Open a project."
+      },
+      "seeker": {
+        "title": "Seeker",
+        "goal": "Find something with the search."
+      },
+      "signer": {
+        "title": "Guest of honour",
+        "goal": "Sign the guestbook."
+      },
+      "fan": {
+        "title": "Fan",
+        "goal": "Leave a reaction on a post or project."
+      },
+      "tinkerer": {
+        "title": "Tinkerer",
+        "goal": "Change the theme, screen effect or sound."
+      },
+      "friend": {
+        "title": "Good friend",
+        "goal": "Give the wolf a bone."
+      },
+      "lost": {
+        "title": "Off the map",
+        "goal": "Find a page that does not exist."
+      }
+    }
+  },
+  "hud": {
+    "label": "Game menu",
+    "quests": "Quests: {done} of {total} complete",
+    "close": "Close"
+  },
+  "bag": {
+    "label": "Bag: empty | Bag: 1 bone | Bag: {count} bones",
+    "title": "Bag",
+    "hint": "Drag a bone to the wolf, or choose one to give it.",
+    "away": "The wolf lives on the home page.",
+    "goHome": "Visit the wolf",
+    "empty": "Your bag is empty. It fills up again on your next visit.",
+    "bone": "Give a bone to the wolf",
+    "thanks": "The wolf is happy!"
   }
 }
