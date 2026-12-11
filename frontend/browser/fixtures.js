@@ -58,6 +58,16 @@ export const test = base.extend({
             body: 'retry: 600000\n: connected\n\n',
           })
         }
+        if (request.method() === 'GET' && url.pathname === '/api/howls/stream') {
+          return route.fulfill({
+            contentType: 'text/event-stream',
+            body: 'retry: 600000\n: connected\n\n',
+          })
+        }
+        if (request.method() === 'POST' && url.pathname === '/api/howls') {
+          const { id } = request.postDataJSON()
+          return route.fulfill({ json: { id, total: 1234 } })
+        }
         if (request.method() === 'GET' && url.pathname === '/api/projects') {
           return route.fulfill({ json: [projectFor(language)] })
         }

@@ -594,6 +594,10 @@
     "quests": "Quests: {done} of {total} complete",
     "close": "Close"
   },
+  "pack": {
+    "number": "Howl #{number} for the pack",
+    "others": "Another wolf howls along | {count} other wolves howl along"
+  },
   "bag": {
     "label": "Bag: empty | Bag: 1 bone | Bag: {count} bones",
     "title": "Bag",

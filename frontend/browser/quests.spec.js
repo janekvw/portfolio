@@ -1,5 +1,7 @@
 import { test, expect } from './fixtures.js'
 
+const WOLF = 'Say hello to the wolf'
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('site-chat-dismissed', 'true'))
 })
@@ -60,4 +62,43 @@ test('away from home the bag points to the wolf', async ({ page }) => {
   ).toBeDisabled()
   await page.getByRole('link', { name: 'Visit the wolf', exact: true }).click()
   await expect(page).toHaveURL(/\/$/)
+})
+
+test('each howl shows its number in the pack', async ({ page }) => {
+  await page.goto('/')
+  const howl = page.waitForRequest(
+    (request) => request.method() === 'POST' && new URL(request.url()).pathname === '/api/howls',
+  )
+  await page.getByRole('button', { name: WOLF, exact: true }).click()
+  expect((await howl).postDataJSON().id).toMatch(/^[0-9a-f-]{36}$/)
+  await expect(page.getByText('Howl #1,234 for the pack')).toBeVisible()
+  // Own howls never come back as another wolf, and the message goes away again.
+  await expect(page.getByText(/other wol(f|ves) howls? along/i)).toHaveCount(0)
+  await expect(page.getByText('Howl #1,234 for the pack')).toHaveCount(0, { timeout: 5000 })
+})
+
+test('fast howling updates one message instead of queueing', async ({ page }) => {
+  let total = 100
+  await page.route('**/api/howls', (route) =>
+    route.fulfill({ json: { id: route.request().postDataJSON().id, total: ++total } }),
+  )
+  await page.goto('/')
+  const wolf = page.getByRole('button', { name: WOLF, exact: true })
+  for (let index = 0; index < 4; index++) await wolf.click()
+  await expect(page.getByText('Howl #104 for the pack')).toBeVisible()
+  await expect(page.locator('.hud-toast')).toHaveCount(1)
+})
+
+test('howls from other visitors add up in one message', async ({ page }) => {
+  // Registered after the shared fixture, so this route answers first.
+  const howl = (id, total) => `event: howl\ndata: {"id":"${id}","total":${total}}\n\n`
+  await page.route('**/api/howls/stream', (route) =>
+    route.fulfill({
+      contentType: 'text/event-stream',
+      body: `retry: 600000\n${howl('a', 50)}${howl('b', 51)}`,
+    }),
+  )
+  await page.goto('/')
+  await expect(page.getByText('2 other wolves howl along')).toBeVisible()
+  await expect(page.locator('.hud-toast')).toHaveCount(1)
 })

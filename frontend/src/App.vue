@@ -5,7 +5,7 @@ import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import SiteChat from './components/SiteChat.vue'
 import BootScreen from './components/BootScreen.vue'
-import QuestToast from './components/QuestToast.vue'
+import HudToast from './components/HudToast.vue'
 import SiteHud from './components/SiteHud.vue'
 import { defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { navigationStatus } from './router'
@@ -60,6 +60,6 @@ watch(
   <SiteFooter v-if="!route.meta.admin" />
   <SiteChat v-if="!route.meta.admin" />
   <SiteHud v-if="!route.meta.admin" />
-  <QuestToast v-if="!route.meta.admin" />
+  <HudToast v-if="!route.meta.admin" />
   <BootScreen v-if="booting" @done="bootDone" />
 </template>

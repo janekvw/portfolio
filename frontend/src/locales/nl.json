@@ -594,6 +594,10 @@
     "quests": "Quests: {done} van {total} voltooid",
     "close": "Sluiten"
   },
+  "pack": {
+    "number": "Huil #{number} van de roedel",
+    "others": "Een andere wolf huilt mee | {count} andere wolven huilen mee"
+  },
   "bag": {
     "label": "Rugzak: leeg | Rugzak: 1 botje | Rugzak: {count} botjes",
     "title": "Rugzak",

@@ -54,6 +54,7 @@ public class AdminSecurity {
                     "/api/guestbook",
                     "/api/reads/**",
                     "/api/reactions/**",
+                    "/api/howls",
                     "/api/chat"))
         .requestCache(cache -> cache.disable())
         .addFilterBefore(

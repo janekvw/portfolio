@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { WOLF_SIZE } from '../wolf-sprite.js'
 import { iconPath, reactionIcons } from '../reaction-icons'
 import { HOWL_SECONDS, playHowl } from '../sound'
+import { announceHowl, howlToPack, joinPack } from '../pack-howls'
 import { registerWolf, treats, unregisterWolf } from '../wolf-treats'
 import WolfSprite from './WolfSprite.vue'
 
@@ -26,6 +27,8 @@ let looking
 let nextHeart = 0
 const wolf = reactive({ x: 0, y: 0, frame: 'sit', mirrored: false })
 const barking = ref(false)
+let lastDistant = 0
+let leavePack
 let bounds = { width: 0, height: 0 }
 let timer
 let reducedMotion
@@ -173,6 +176,8 @@ function howl(rest = 800) {
   wolf.frame = 'woof'
   barking.value = true
   playHowl()
+  // Its number in the pack appears in the HUD corner once the server has counted it.
+  howlToPack().then((total) => total && announceHowl({ kind: 'own', number: total }))
   later(HOWL_SECONDS * 1000, () => {
     barking.value = false
     wolf.frame = 'sit'
@@ -180,7 +185,18 @@ function howl(rest = 800) {
   })
 }
 
+// Another visitor's wolf howled: a message in the HUD corner and a quieter howl (at
+// most one every few seconds, so a busy pack does not turn into noise).
+function heardOther() {
+  announceHowl({ kind: 'other' })
+  if (Date.now() - lastDistant > 6000 && !document.hidden) {
+    lastDistant = Date.now()
+    playHowl({ distant: true })
+  }
+}
+
 onMounted(() => {
+  leavePack = joinPack(heardOther)
   reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   measure()
   // Start near the middle of the meadow.
@@ -196,6 +212,7 @@ onMounted(() => {
   later(1500, idle)
 })
 onUnmounted(() => {
+  leavePack?.()
   unregisterWolf(actor.value)
   clearInterval(looking)
   clearTimeout(timer)

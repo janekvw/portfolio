@@ -61,8 +61,11 @@ const HOWL_URL = `${import.meta.env?.BASE_URL ?? '/'}sounds/wolf-howl.wav`
 export const HOWL_SECONDS = 2.7
 let howl
 
-export function playHowl() {
+// distant: another visitor's wolf, quieter and in its own voice. It never starts audio by
+// itself: only once this visitor's own click has started it.
+export function playHowl({ distant = false } = {}) {
   if (!soundEnabled() || typeof AudioContext === 'undefined') return
+  if (distant && context?.state !== 'running') return
   context ??= new AudioContext()
   howl ??= fetch(HOWL_URL)
     .then((response) => {
@@ -75,7 +78,8 @@ export function playHowl() {
       const source = context.createBufferSource()
       const volume = context.createGain()
       source.buffer = buffer
-      volume.gain.value = 0.06
+      volume.gain.value = distant ? 0.025 : 0.06
+      if (distant) source.playbackRate.value = 0.85 + Math.random() * 0.25
       source.connect(volume).connect(context.destination)
       source.start()
     })
