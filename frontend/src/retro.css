@@ -53,6 +53,9 @@
 [data-boot='on'] body {
   background: var(--px-ink);
 }
+.is-retro[data-theme='light'][data-boot='on'] body {
+  background: var(--px-panel);
+}
 [data-boot='on'] #app > :not(.boot-screen) {
   visibility: hidden;
 }

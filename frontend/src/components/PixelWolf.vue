@@ -290,14 +290,14 @@ onUnmounted(() => {
 .wolf-button svg.is-barking {
   animation: wolf-hop 300ms steps(2) 1;
 }
-/* A pixel speech bubble above the wolf's head. */
+/* A pixel speech bubble above the wolf's head: light fill, dark ink in both themes. */
 .woof-bubble {
   position: absolute;
   bottom: calc(100% + 12px);
   left: 50%;
   translate: -50% 0;
   padding: 0.15rem 0.7rem 0.3rem;
-  background: var(--px-text, #eae6ff);
+  background: var(--bubble-fill, var(--px-text, #eae6ff));
   color: var(--px-ink, #0c0a1c);
   font-size: 1.3rem;
   font-weight: 700;
@@ -310,13 +310,18 @@ onUnmounted(() => {
     -4px 0 0 0 var(--px-ink, #0c0a1c),
     4px 0 0 0 var(--px-ink, #0c0a1c);
 }
+/* In the light theme --px-text is the dark ink itself, so the page hands the
+   bubble its light panel color instead. */
+:global(.is-retro[data-theme='light']) {
+  --bubble-fill: var(--px-panel);
+}
 /* The bubble's tail: two stepped squares pointing down at the wolf. */
 .woof-bubble::before,
 .woof-bubble::after {
   content: '';
   position: absolute;
   left: 50%;
-  background: var(--px-text, #eae6ff);
+  background: var(--bubble-fill, var(--px-text, #eae6ff));
   box-shadow:
     4px 0 0 0 var(--px-ink, #0c0a1c),
     -4px 0 0 0 var(--px-ink, #0c0a1c),

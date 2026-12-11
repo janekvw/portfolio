@@ -60,10 +60,15 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   padding: 2rem;
-  background: var(--px-ink);
+  background: var(--boot-fill, var(--px-ink));
   color: var(--px-text);
   font-size: clamp(1.1rem, 2.5vw, 1.5rem);
   transition: opacity 300ms steps(3);
+}
+/* In the light theme --px-ink and --px-text are the same dark color, so the
+   page hands the screen its light panel color instead. */
+:global(.is-retro[data-theme='light']) {
+  --boot-fill: var(--px-panel);
 }
 .boot-screen.is-leaving {
   opacity: 0;
