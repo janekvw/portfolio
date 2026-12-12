@@ -56,9 +56,7 @@ investigating a difference between local and GitHub results.
 ## What happens on GitHub
 
 `.github/workflows/ci.yml` is the equivalent of a GitLab CI configuration. It runs on
-pull requests to `master`, which in practice are Dependabot's updates. A push to
-`master` does not start it, because a private repository has a limited amount of free
-compute per month: run the checks locally before pushing. **Run workflow** in the
+every push to `master`, on pull requests, and every Monday. **Run workflow** in the
 repository's **Actions** tab starts it by hand. Three jobs run on Ubuntu:
 
 | Check | What it runs |
@@ -68,12 +66,17 @@ repository's **Actions** tab starts it by hand. Three jobs run on Ubuntu:
 | Browser | The Playwright suite in Chromium, desktop and mobile, with controlled API responses |
 
 Dependency caches speed up subsequent runs without skipping checks. New runs cancel
-older runs for the same Git ref. These jobs have timeouts, read-only repository
+older runs for the same Git ref. The checks have timeouts, read-only repository
 permissions and no secrets. Reports are kept for seven days; successful frontend
 builds are also available as downloadable artifacts.
 
-CI verifies code; deployment is a separate step. Docker and Azure deployment can
-be added when the hosting setup is ready and understood.
+When all checks pass on `master`, GitHub builds the two Docker images and stores them in
+its container registry as `ghcr.io/janekvw/portfolio-app` and `portfolio-web`. Each gets the
+tag `latest` and the commit's own tag, to go back to an older version. The Monday run also
+picks up security fixes in Linux, Java and Caddy. The captcha's public key comes from the
+repository variable `TURNSTILE_SITE_KEY`.
+
+Putting the images on a server is not automated yet.
 
 ## Automatic updates
 
@@ -86,17 +89,18 @@ be added when the hosting setup is ready and understood.
 | Major version | Its own pull request, which waits for you |
 | Prettier | None; a new version formats existing files differently. Update it by hand and run `npm run format` |
 | A check fails | Not merged; you are mentioned in the pull request |
+| Building fails after merging | The old images stay; you are mentioned in a new issue |
 
-Regular updates wait until a version is five days old. GitHub's own auto-merge and
-branch protection need a paid plan on a private repository, so the last job in the
-workflow does the merging. It only merges the commit that was tested.
+Regular updates wait until a version is five days old. A job in the workflow does the
+merging. It only merges the commit that was tested, and then starts the checks and image
+builds for the new `master`.
 
 - The bot pushes to `master` too. Get its changes before you push:
   `git pull --rebase`, and `npm ci` in `frontend/` when the lockfile changed.
 - Security fixes need **Dependabot alerts** and **Dependabot security updates**
   turned on once in the repository's settings.
-- Without a payment method, GitHub blocks runs when the free compute is used up.
-  With one, set the Actions budget to $0 to avoid costs. Updates then wait.
+- These runs are free because the repository is public. A private repository has a monthly
+  limit.
 - Undo a bad update with `git revert <commit>`.
 
 ## Editor setup

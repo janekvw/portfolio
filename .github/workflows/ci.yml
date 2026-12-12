@@ -1,10 +1,14 @@
 name: CI
 
-# Not on pushes to master: the free minutes are for testing updates. Run the checks locally.
 on:
-  workflow_dispatch:
+  push:
+    branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch:
+  # Weekly, so the images also get security fixes in Linux, Java and Caddy.
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
@@ -98,7 +102,50 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The only jobs that may write. They run no code from the pull request.
+  # Only from master and only when every check passed, so each image was tested.
+  images:
+    name: Build images
+    needs: [backend, frontend, browser]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: app
+            context: .
+          - name: web
+            context: frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build and store the image
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          # Always start from the newest Linux, Java and Caddy.
+          pull: true
+          push: true
+          # "latest" is what the server runs; the commit's own tag makes it possible to go back.
+          tags: |
+            ghcr.io/${{ github.repository }}-${{ matrix.name }}:latest
+            ghcr.io/${{ github.repository }}-${{ matrix.name }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          build-args: ${{ matrix.name == 'web' && format('VITE_TURNSTILE_SITE_KEY={0}', vars.TURNSTILE_SITE_KEY) || '' }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,scope=${{ matrix.name }},mode=max
+
+  # These jobs may change the repository. They run no code from the pull request.
   merge-update:
     name: Merge small update
     needs: [backend, frontend, browser]
@@ -106,6 +153,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -113,6 +161,7 @@ jobs:
         id: update
         uses: dependabot/fetch-metadata@v3
       - name: Merge unless it is a major version
+        id: merge
         if: contains(fromJSON('["version-update:semver-minor", "version-update:semver-patch"]'), steps.update.outputs.update-type)
         # Exactly the commit that was tested, also when the branch moved on in the meantime.
         run: gh pr merge "$NUMBER" --repo "$REPOSITORY" --squash --delete-branch --match-head-commit "$TESTED"
@@ -121,18 +170,37 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
           REPOSITORY: ${{ github.repository }}
           TESTED: ${{ github.event.pull_request.head.sha }}
+      # A merge by this token starts no other workflow, so ask for the images to be built.
+      - name: Test and build the new master
+        if: steps.merge.outcome == 'success'
+        run: gh workflow run ci.yml --repo "$REPOSITORY" --ref master
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
 
-  # GitHub reports a failed run to whoever started it, which is Dependabot here.
+  # GitHub reports a failed run to whoever started it. Tell the owner when that was a bot.
   report-failure:
     name: Report failed update
-    needs: [backend, frontend, browser]
-    if: failure() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    needs: [backend, frontend, browser, images]
+    if: >-
+      failure() && (github.event.pull_request.user.login == 'dependabot[bot]'
+      || (github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      issues: write
       pull-requests: write
     steps:
-      - name: Mention the owner
+      - name: Mention the owner in a new issue
+        if: github.event_name == 'workflow_dispatch'
+        run: gh issue create --repo "$REPOSITORY" --title "The site could not be built after an update" --body "@$OWNER the new version was not built. Details - $RUN"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      - name: Mention the owner in the pull request
+        if: github.event_name == 'pull_request'
         run: gh pr comment "$NUMBER" --repo "$REPOSITORY" --body "@$OWNER this update fails a check, so it was not merged. Details - $RUN"
         env:
           GH_TOKEN: ${{ github.token }}
