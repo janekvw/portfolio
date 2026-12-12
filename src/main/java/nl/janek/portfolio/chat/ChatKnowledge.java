@@ -98,6 +98,13 @@ public class ChatKnowledge {
         "Draw together with other visitors, one pixel at a time.",
         "Teken samen met andere bezoekers, pixel voor pixel.",
         "canvas|pixel|draw|pixeldoek|doek"),
+    ARCADE(
+        "/arcade",
+        "Arcade",
+        "Speelhal",
+        "Play Wolf Run, a small game with a high score list, or draw on the pixel canvas.",
+        "Speel Wolvenren, een klein spel met een scorelijst, of teken op het pixeldoek.",
+        "arcade|games?\\b|play\\b|wolf run|high ?score|speelhal|spel\\b|spelen|spelletje|wolvenren|scorelijst"),
     HOME(
         "/",
         "Home",

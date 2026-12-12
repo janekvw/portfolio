@@ -38,6 +38,12 @@ const router = createRouter({
       meta: { title: 'guestbook.panelTitle', admin: true, requiresAdmin: true },
     },
     {
+      path: '/admin/scores',
+      name: 'admin-scores',
+      component: () => import('./views/AdminScoresView.vue'),
+      meta: { title: 'game.panelTitle', admin: true, requiresAdmin: true },
+    },
+    {
       path: '/admin/canvas',
       name: 'admin-canvas',
       component: () => import('./views/AdminCanvasView.vue'),
@@ -102,6 +108,18 @@ const router = createRouter({
       name: 'guestbook',
       component: publicPages.guestbook,
       meta: { title: 'guestbook.pageTitle' },
+    },
+    {
+      path: '/arcade',
+      name: 'arcade',
+      component: publicPages.arcade,
+      meta: { title: 'arcade.pageTitle' },
+    },
+    {
+      path: '/arcade/wolf-run',
+      name: 'wolf-run',
+      component: () => import('./views/WolfRunView.vue'),
+      meta: { title: 'game.pageTitle' },
     },
     {
       path: '/canvas',

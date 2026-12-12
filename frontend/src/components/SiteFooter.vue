@@ -27,6 +27,7 @@ const year = new Date().getFullYear()
             <RouterLink :to="{ name: 'guestbook' }" class="py-2">{{
               t('guestbook.visit')
             }}</RouterLink>
+            <RouterLink :to="{ name: 'arcade' }" class="py-2">{{ t('arcade.visit') }}</RouterLink>
             <RouterLink :to="{ name: 'contact' }" class="py-2">{{
               t('footer.contact')
             }}</RouterLink>

@@ -34,6 +34,7 @@ const allowedPaths = new Set([
   '/contact',
   '/guestbook',
   '/canvas',
+  '/arcade',
 ])
 
 async function show() {

@@ -672,5 +672,44 @@
     "empty": "Je rugzak is leeg. Bij je volgende bezoek zit hij weer vol.",
     "bone": "Geef de wolf een bot",
     "thanks": "De wolf is blij!"
+  },
+  "arcade": {
+    "name": "Speelhal",
+    "pageTitle": "Speelhal | Janek",
+    "heading": "Kies een kast.",
+    "description": "Muntjes zijn niet nodig.",
+    "visit": "Naar de speelhal",
+    "game": "Spring door het bos en zet je naam op de lijst.",
+    "canvas": "Teken met iedereen mee, pixel voor pixel."
+  },
+  "game": {
+    "name": "Wolvenren",
+    "pageTitle": "Wolvenren | Janek",
+    "panelTitle": "Scorelijst-CMS | Janek",
+    "heading": "Wolvenren",
+    "description": "Spring met spatie of een tik. Houd vast voor een hogere sprong en ren onder de uilen door.",
+    "start": "Start",
+    "again": "Opnieuw",
+    "best": "Record {score}",
+    "over": "{score} punten",
+    "nameLabel": "Je naam op de lijst",
+    "save": "Bewaren",
+    "saved": "Bewaard! Je staat op plek {rank}.",
+    "nameError": "Gebruik hooguit 12 letters, cijfers of spaties.",
+    "saveError": "Je score is niet bewaard. Probeer het opnieuw.",
+    "offline": "Deze score kan niet worden bewaard: de server gaf geen antwoord.",
+    "scores": "Scorelijst",
+    "scoresEmpty": "Er staat nog niemand op de lijst.",
+    "scoresError": "De scorelijst kon niet worden geladen.",
+    "admin": {
+      "heading": "Scorelijst",
+      "description": "Verwijder een score als de naam niet op de site hoort.",
+      "name": "Naam",
+      "score": "Score",
+      "date": "Datum",
+      "delete": "Verwijderen",
+      "deleteNamed": "Score van {name} verwijderen",
+      "confirm": "Score van {name} ({score}) verwijderen?"
+    }
   }
 }

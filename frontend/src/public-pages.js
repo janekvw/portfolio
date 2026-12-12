@@ -7,6 +7,7 @@ export const publicPages = {
   journal: () => import('./views/JournalView.vue'),
   guestbook: () => import('./views/GuestbookView.vue'),
   canvas: () => import('./views/CanvasView.vue'),
+  arcade: () => import('./views/ArcadeView.vue'),
 }
 
 export function preloadPublicPage(name) {

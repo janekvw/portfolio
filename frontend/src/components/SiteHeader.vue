@@ -16,13 +16,12 @@ import {
   IconMail,
   IconSun,
   IconMoon,
-  IconNotebook,
   IconMenu2,
   IconX,
   IconCompass,
   IconChevronDown,
   IconMessages,
-  IconPalette,
+  IconDeviceGamepad2,
 } from '../icons.js'
 
 const { t, locale } = useI18n({ useScope: 'global' })
@@ -85,9 +84,8 @@ const contact = { label: 'nav.contact', name: 'contact', icon: IconMail }
 const explore = [
   { label: 'nav.about', name: 'about', icon: IconUser },
   { label: 'nav.projects', name: 'projects', icon: IconBriefcase },
-  { label: 'journal.label', name: 'journal', icon: IconNotebook },
   { label: 'guestbook.label', name: 'guestbook', icon: IconMessages },
-  { label: 'canvas.name', name: 'canvas', icon: IconPalette },
+  { label: 'arcade.name', name: 'arcade', icon: IconDeviceGamepad2 },
 ]
 const exploreSelected = computed(() => explore.some(isSelected))
 
@@ -95,7 +93,7 @@ function isSelected(item) {
   return (
     route.name === item.name ||
     (route.name === 'project' && item.name === 'projects') ||
-    (route.name === 'journal-entry' && item.name === 'journal')
+    (['canvas', 'wolf-run'].includes(route.name) && item.name === 'arcade')
   )
 }
 let resizeObserver

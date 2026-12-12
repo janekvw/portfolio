@@ -56,6 +56,8 @@ public class AdminSecurity {
                     "/api/reactions/**",
                     "/api/howls",
                     "/api/canvas/pixels",
+                    "/api/game/runs",
+                    "/api/game/scores",
                     "/api/chat"))
         .requestCache(cache -> cache.disable())
         .addFilterBefore(

@@ -672,5 +672,44 @@
     "empty": "Your bag is empty. It fills up again on your next visit.",
     "bone": "Give a bone to the wolf",
     "thanks": "The wolf is happy!"
+  },
+  "arcade": {
+    "name": "Arcade",
+    "pageTitle": "Arcade | Janek",
+    "heading": "Pick a machine.",
+    "description": "No coins needed.",
+    "visit": "Visit the arcade",
+    "game": "Jump through the forest and get your name on the list.",
+    "canvas": "Draw with everyone, one pixel at a time."
+  },
+  "game": {
+    "name": "Wolf Run",
+    "pageTitle": "Wolf Run | Janek",
+    "panelTitle": "High scores CMS | Janek",
+    "heading": "Wolf Run",
+    "description": "Jump with space or a tap. Hold it to jump higher, and run under the owls.",
+    "start": "Start",
+    "again": "Run again",
+    "best": "Record {score}",
+    "over": "{score} points",
+    "nameLabel": "Your name on the list",
+    "save": "Save",
+    "saved": "Saved! You are number {rank}.",
+    "nameError": "Use up to 12 letters, numbers or spaces.",
+    "saveError": "Your score was not saved. Try again.",
+    "offline": "This score cannot be saved: the server did not answer.",
+    "scores": "High scores",
+    "scoresEmpty": "Nobody is on the list yet.",
+    "scoresError": "The high scores could not be loaded.",
+    "admin": {
+      "heading": "High scores",
+      "description": "Delete a score when its name does not belong on the site.",
+      "name": "Name",
+      "score": "Score",
+      "date": "Date",
+      "delete": "Delete",
+      "deleteNamed": "Delete the score of {name}",
+      "confirm": "Delete the score of {name} ({score})?"
+    }
   }
 }

@@ -10,6 +10,7 @@ import {
   IconNotebook,
   IconPalette,
   IconSettings,
+  IconTrophy,
 } from '../icons.js'
 import JanekWordmark from './JanekWordmark.vue'
 
@@ -127,6 +128,13 @@ const { t, locale } = useI18n({ useScope: 'global' })
             :class="{ 'is-active': route.name === 'admin-canvas' }"
             :aria-current="route.name === 'admin-canvas' ? 'page' : undefined"
             ><IconPalette :size="19" aria-hidden="true" />{{ t('canvas.name') }}</RouterLink
+          >
+          <RouterLink
+            :to="{ name: 'admin-scores' }"
+            class="admin-menu-item"
+            :class="{ 'is-active': route.name === 'admin-scores' }"
+            :aria-current="route.name === 'admin-scores' ? 'page' : undefined"
+            ><IconTrophy :size="19" aria-hidden="true" />{{ t('game.admin.heading') }}</RouterLink
           >
         </nav>
         <div class="admin-sidebar-note">
