@@ -1,3 +1,6 @@
+# Small updates come as one pull request per ecosystem, which CI tests and merges by itself.
+# Major versions get their own pull request and wait for a person. A new version must be out
+# for a few days first, so a hacked release is likely to be noticed; security fixes do not wait.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -5,13 +8,33 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    cooldown:
+      default-days: 5
   - package-ecosystem: maven
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    cooldown:
+      default-days: 5
+    groups:
+      maven-small:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      maven-security:
+        applies-to: security-updates
+        update-types: [minor, patch]
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    cooldown:
+      default-days: 5
+    groups:
+      npm-small:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        update-types: [minor, patch]

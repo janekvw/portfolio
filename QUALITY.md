@@ -55,48 +55,48 @@ investigating a difference between local and GitHub results.
 
 ## What happens on GitHub
 
-`.github/workflows/ci.yml` is the equivalent of a GitLab CI configuration. Once
-committed and pushed, GitHub discovers it automatically. Automatic runs on pushes
-and pull requests are currently disabled. Use **Run workflow** in the repository's
-**Actions** tab to run two independent jobs on Ubuntu when needed:
+`.github/workflows/ci.yml` is the equivalent of a GitLab CI configuration. It runs on
+pull requests to `master`, which in practice are Dependabot's updates. A push to
+`master` does not start it, because a private repository has a limited amount of free
+compute per month: run the checks locally before pushing. **Run workflow** in the
+repository's **Actions** tab starts it by hand. Three jobs run on Ubuntu:
 
 | Check | What it runs |
 | --- | --- |
 | Backend | Java 21, Maven wrapper, Spotless, tests including PostgreSQL integration, JAR packaging |
 | Frontend | Node 24, locked dependencies, Prettier, ESLint, frontend tests, production build |
+| Browser | The Playwright suite in Chromium, desktop and mobile, with controlled API responses |
 
-Dependency caches speed up subsequent runs without skipping checks. New manual runs
-cancel older runs for the same Git ref. Jobs have timeouts and read-only repository
-permissions. They require no deployment secrets. Test reports are kept for seven
-days, including when backend tests fail; successful frontend builds are also
-available as downloadable artifacts. Artifacts are outputs of a build, not a
-running website.
-
-Open your repository's **Actions** tab to inspect runs and logs. **Run workflow**
-is available after this workflow exists on the default branch. Run the local
-checks before pushing while automatic CI is disabled.
+Dependency caches speed up subsequent runs without skipping checks. New runs cancel
+older runs for the same Git ref. These jobs have timeouts, read-only repository
+permissions and no secrets. Reports are kept for seven days; successful frontend
+builds are also available as downloadable artifacts.
 
 CI verifies code; deployment is a separate step. Docker and Azure deployment can
 be added when the hosting setup is ready and understood.
 
-## Make the checks enforceable
+## Automatic updates
 
-When automatic CI is re-enabled, configure a rule for your default branch in repository
-Settings. Require pull requests and the **Backend** and **Frontend** status checks
-before merging. Apply the rule to administrators too if you want it to enforce
-your own workflow. As a solo developer, required checks are useful without
-requiring another person's review.
+`.github/dependabot.yml` asks GitHub to look for updates every week.
 
-GitHub's plan and whether the repository is public or private affect which branch
-protection features are available. See
-[GitHub's branch protection documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
-Writing a workflow does not itself enable branch protection; that is a repository
-setting.
+| Update | What happens |
+| --- | --- |
+| Minor or patch version | One pull request for Maven and one for npm, merged when all three checks pass |
+| Security fix | The same, but as soon as GitHub knows about it |
+| Major version | Its own pull request, which waits for you |
+| A check fails | Not merged; you are mentioned in the pull request |
 
-`.github/dependabot.yml` asks GitHub to propose weekly updates for Maven, npm, and
-GitHub Actions dependencies, with at most three open update PRs per ecosystem.
-Those PRs do not trigger CI while automatic runs are disabled. Run the checks
-locally or start a manual workflow for their branch before merging.
+Regular updates wait until a version is five days old. GitHub's own auto-merge and
+branch protection need a paid plan on a private repository, so the last job in the
+workflow does the merging. It only merges the commit that was tested.
+
+- The bot pushes to `master` too. Get its changes before you push:
+  `git pull --rebase`, and `npm ci` in `frontend/` when the lockfile changed.
+- Security fixes need **Dependabot alerts** and **Dependabot security updates**
+  turned on once in the repository's settings.
+- Without a payment method, GitHub blocks runs when the free compute is used up.
+  With one, set the Actions budget to $0 to avoid costs. Updates then wait.
+- Undo a bad update with `git revert <commit>`.
 
 ## Editor setup
 
