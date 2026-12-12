@@ -33,11 +33,19 @@ export function setSoundEnabled(on, storage = globalThis.localStorage) {
   }
 }
 
+// Browsers only allow audio once the visitor has clicked or typed. A finished quest can
+// come earlier (opening a page directly), and then stays silent.
+function startAudio() {
+  if (globalThis.navigator?.userActivation?.hasBeenActive === false) return false
+  context ??= new AudioContext()
+  if (context.state === 'suspended') context.resume()
+  return true
+}
+
 export function playSound(name) {
   const notes = tunes[name]
   if (!notes || !soundEnabled() || typeof AudioContext === 'undefined') return
-  // Browsers allow audio after a click, which is always where sounds start here.
-  context ??= new AudioContext()
+  if (!startAudio()) return
   let start = context.currentTime
   for (const [frequency, length] of notes) {
     const oscillator = context.createOscillator()
@@ -66,7 +74,7 @@ let howl
 export function playHowl({ distant = false } = {}) {
   if (!soundEnabled() || typeof AudioContext === 'undefined') return
   if (distant && context?.state !== 'running') return
-  context ??= new AudioContext()
+  if (!startAudio()) return
   howl ??= fetch(HOWL_URL)
     .then((response) => {
       if (!response.ok) throw new Error(`Howl not loaded: ${response.status}`)

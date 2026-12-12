@@ -116,6 +116,8 @@ class HowlIntegrationTests {
         .content("{\"id\":\"%s\"}".formatted(id))
         .with(
             request -> {
+              // MockMvc leaves this empty; a real server fills it, and the limit checks it.
+              request.setServletPath("/api/howls");
               request.setRemoteAddr(address);
               return request;
             });

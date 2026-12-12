@@ -538,7 +538,7 @@
   "boot": {
     "system": "JANEK-OS v2.6",
     "sprite": "Wolf wakker maken",
-    "map": "Kaart uitvouwen",
+    "bag": "Botjes inpakken",
     "ready": "Klaar.",
     "skip": "Druk op een toets of tik om over te slaan"
   },

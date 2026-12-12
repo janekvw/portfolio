@@ -102,3 +102,18 @@ test('howls from other visitors add up in one message', async ({ page }) => {
   await expect(page.getByText('2 other wolves howl along')).toBeVisible()
   await expect(page.locator('.hud-toast')).toHaveCount(1)
 })
+
+test('the HUD, its bag and the chat button never cover each other', async ({ page }) => {
+  await page.goto('/')
+  const hud = page.getByRole('group', { name: 'Game menu', exact: true })
+  const chat = await page.locator('.chat-launcher').boundingBox()
+  for (const button of await hud.getByRole('button').all()) {
+    const box = await button.boundingBox()
+    expect(box.x + box.width).toBeLessThan(chat.x)
+  }
+  await hud.getByRole('button', { name: /^Bag/ }).click()
+  const panel = await page.locator('.bone-bag-panel').boundingBox()
+  expect(panel.x).toBeGreaterThanOrEqual(0)
+  expect(panel.x + panel.width).toBeLessThanOrEqual(page.viewportSize().width)
+  expect(panel.y).toBeGreaterThanOrEqual(0)
+})

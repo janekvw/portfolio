@@ -137,4 +137,25 @@ function toggleSound() {
 .site-hud .hud-count {
   color: var(--px-moss, var(--site-accent));
 }
+/* Phones: icons only, so the HUD and the chat button fit side by side. */
+@media (max-width: 768px) {
+  .site-hud {
+    gap: 0.5rem;
+  }
+  .site-hud .hud-button {
+    padding: 0;
+  }
+  .site-hud .hud-count {
+    display: none;
+  }
+}
+/* Wide screens: a column in the margin, next to the text instead of over it. */
+@media (min-width: 1180px) {
+  .site-hud {
+    flex-direction: column;
+  }
+  .site-hud .hud-button {
+    width: calc(100% - 2 * var(--px, 0px));
+  }
+}
 </style>

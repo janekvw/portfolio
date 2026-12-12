@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 const emit = defineEmits(['done'])
 const { t } = useI18n({ useScope: 'global' })
-const lines = ['boot.system', 'boot.sprite', 'boot.map', 'boot.ready']
+const lines = ['boot.system', 'boot.sprite', 'boot.bag', 'boot.ready']
 const shown = ref(0)
 const leaving = ref(false)
 let timers = []

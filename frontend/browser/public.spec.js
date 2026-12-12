@@ -144,7 +144,9 @@ test('unknown addresses show a game over screen with ways to continue', async ({
   await expect(
     page.getByText('The level /old-page does not exist.', { exact: false }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Search the site', exact: true }).click()
+  await expectNoOverflow(page)
+  // The header has a search button with the same name; use the one on the page.
+  await page.getByRole('main').getByRole('button', { name: 'Search the site', exact: true }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Yes, back to home', exact: true }).click()

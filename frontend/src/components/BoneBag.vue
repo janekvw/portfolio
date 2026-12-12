@@ -212,4 +212,17 @@ onUnmounted(() => {
   translate: -50% -50%;
   pointer-events: none;
 }
+/* Phones: line the panel up with the whole HUD, so it stays on the screen. */
+@media (max-width: 768px) {
+  .bone-bag {
+    position: static;
+  }
+}
+/* Wide screens: the HUD is a column, so the bag opens beside it. */
+@media (min-width: 1180px) {
+  .bone-bag-panel {
+    bottom: 0;
+    left: calc(100% + 1rem);
+  }
+}
 </style>

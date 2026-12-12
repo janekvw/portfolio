@@ -24,7 +24,7 @@ onUnmounted(() => clearInterval(timer))
 <template>
   <main class="section">
     <div class="container is-max-desktop">
-      <div class="columns is-vcentered is-variable is-8">
+      <div class="columns is-vcentered is-variable is-8-tablet">
         <div class="column is-narrow">
           <WolfSprite frame="sit" class="not-found-wolf" />
         </div>

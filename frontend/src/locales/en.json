@@ -538,7 +538,7 @@
   "boot": {
     "system": "JANEK-OS v2.6",
     "sprite": "Waking the wolf",
-    "map": "Unfolding the map",
+    "bag": "Packing the bones",
     "ready": "Ready.",
     "skip": "Press any key or tap to skip"
   },

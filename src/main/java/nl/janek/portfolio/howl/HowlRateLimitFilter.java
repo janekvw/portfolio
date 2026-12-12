@@ -17,7 +17,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
@@ -25,8 +24,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *
  * <p>Unlike the in-memory limits of the contact form, chat and reactions, this one lives in Redis:
  * every web process shares the same count, so adding a second server does not double the limit.
+ *
+ * <p>Registered in {@link HowlConfiguration} rather than as a {@code @Component}:
+ * {@code @WebMvcTest} loads every component filter, and those tests have no Redis.
  */
-@Component
 public class HowlRateLimitFilter extends OncePerRequestFilter {
   static final int LIMIT = 20;
   static final Duration WINDOW = Duration.ofMinutes(1);

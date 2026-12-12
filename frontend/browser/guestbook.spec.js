@@ -18,7 +18,7 @@ test('guestbook lists messages and accepts a new one after verification', async 
       })
     const body = request.postDataJSON()
     posts.push(body)
-    if (body.message.length < 2)
+    if (body.message.trim().length < 2)
       return route.fulfill({
         status: 400,
         json: { errors: { message: 'Use between 2 and 500 characters for your message.' } },
@@ -33,7 +33,8 @@ test('guestbook lists messages and accepts a new one after verification', async 
 
   const submit = page.getByRole('button', { name: 'Sign the guestbook', exact: true })
   await page.getByLabel('Name', { exact: true }).fill('Linus')
-  await page.getByLabel('Message', { exact: true }).fill('x')
+  // Spaces pass the browser's own length check; the server trims and refuses them.
+  await page.getByLabel('Message', { exact: true }).fill('   ')
   await expect(submit).toBeDisabled()
   await page.getByRole('button', { name: 'Complete test verification' }).click()
   await submit.click()

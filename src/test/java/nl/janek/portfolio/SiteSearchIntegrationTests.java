@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Locale;
 import nl.janek.portfolio.journal.JournalEditRequest;
+import nl.janek.portfolio.journal.JournalPublicationJob;
 import nl.janek.portfolio.journal.JournalWorkflow;
 import nl.janek.portfolio.search.SiteSearch;
 import nl.janek.portfolio.search.SiteSearch.Hit;
@@ -18,6 +19,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(
     properties = {
@@ -31,6 +34,8 @@ class SiteSearchIntegrationTests {
   private static final Locale DUTCH = Locale.forLanguageTag("nl");
   @Autowired SiteSearch search;
   @Autowired JournalWorkflow workflow;
+  @Autowired JournalPublicationJob publication;
+  @Autowired PlatformTransactionManager transactions;
   @Autowired JdbcTemplate jdbc;
   @Autowired MockMvc mvc;
 
@@ -44,8 +49,16 @@ class SiteSearchIntegrationTests {
             'Weerstation', 'Verzamelt metingen van sensoren.'),
             ('Recipe planner', 'Plans meals for the week.', '{Rust}', NULL, NULL)
         """);
-    workflow.save(null, story("garden-notes", "Notes from the garden", true), "owner");
-    workflow.save(null, story("secret-plans", "Secret greenhouse plans", false), "owner");
+    index(story("garden-notes", "Notes from the garden", true));
+    index(story("secret-plans", "Secret greenhouse plans", false));
+  }
+
+  // The worker is off here, so run its job directly: it writes the search document. Running it
+  // for the draft too shows that a draft stays out of the index.
+  private void index(JournalEditRequest request) {
+    var entry = workflow.save(null, request, "owner");
+    new TransactionTemplate(transactions)
+        .executeWithoutResult(status -> publication.execute(entry.getId().toString()));
   }
 
   // Other tests may share this database and expect an empty project table.

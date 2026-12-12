@@ -121,6 +121,12 @@ onUnmounted(() => {
   height: 18px;
   fill: var(--px-ember);
 }
+/* Above the HUD column on wide screens (SiteHud.vue). */
+@media (min-width: 1180px) {
+  .hud-toast-region {
+    bottom: 18rem;
+  }
+}
 @keyframes hud-toast-arrive {
   from {
     transform: translateY(1.5rem);

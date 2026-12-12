@@ -10,6 +10,8 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('a visit starts with a short boot screen that a key skips', async ({ page }) => {
+  // The suite prefers less motion by default, which leaves the boot screen out.
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const boot = page.locator('.boot-screen')
   await expect(boot).toBeVisible()
