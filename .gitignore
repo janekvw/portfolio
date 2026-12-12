@@ -44,8 +44,11 @@ uploads/
 ### Local AI task notes and validation tools ###
 .ai-workflow/
 
-# Claude Code personal settings
-.claude/settings.local.json
+# Claude Code instructions, notes and experiments, only for this computer
+CLAUDE.md
+.claude/
+docs/
+agent-eval/
 
 # Python bytecode from the sprite tool
 __pycache__/

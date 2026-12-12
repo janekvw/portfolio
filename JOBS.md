@@ -64,8 +64,7 @@ This is NOT yet the scale-to-zero deployment. The worker still polls PostgreSQL
 and must not be deployed as a sleeping event job. Next steps are finite
 queue-triggered work, durable retries/reconciliation and external publication
 wakeups, followed by shared Blob media storage and production origin/session
-configuration. The [low-cost proposal](docs/AZURE_LOW_COST_PLAN.md) describes that
-remaining work. No Azure services are created by selecting these local profiles.
+configuration. No Azure services are created by selecting these local profiles.
 
 Configuration checks: `ApplicationRoleTests` exercises all four actual scheduled
 components under the role profiles. `WorkerApplicationIntegrationTests` starts
@@ -193,8 +192,8 @@ at least 1.13 GiB available; all task-owned containers were cleaned up.
 An earlier three-JVM process-test harness was stopped by the unchanged 1 GiB
 memory guard. The successful retry reduced harness process count rather than
 relaxing assertions, timeouts or the emergency floor. The developer explicitly
-authorized these bounded runs near 2 GiB; the normal 3 GiB project rule in
-CLAUDE.md remains the default for future full suites/builds. This validates the
+authorized these bounded runs near 2 GiB; the normal 3 GiB project rule
+remains the default for future full suites/builds. This validates the
 current local queue foundation, not automatic Azure scaling, external publication
 triggers, Blob storage, or the rest of the proposed production migration.
 

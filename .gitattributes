@@ -10,3 +10,5 @@
 *.sh text eol=lf
 mvnw text eol=lf
 *.cmd text eol=crlf
+# Dependabot updates this file with its own line endings; keep them as they are.
+mvnw.cmd -text
