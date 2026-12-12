@@ -84,6 +84,7 @@ be added when the hosting setup is ready and understood.
 | Minor or patch version | One pull request for Maven and one for npm, merged when all three checks pass |
 | Security fix | The same, but as soon as GitHub knows about it |
 | Major version | Its own pull request, which waits for you |
+| Prettier | None; a new version formats existing files differently. Update it by hand and run `npm run format` |
 | A check fails | Not merged; you are mentioned in the pull request |
 
 Regular updates wait until a version is five days old. GitHub's own auto-merge and

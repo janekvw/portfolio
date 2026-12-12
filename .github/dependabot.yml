@@ -31,6 +31,14 @@ updates:
     open-pull-requests-limit: 3
     cooldown:
       default-days: 5
+    # A new Prettier formats existing files differently, which fails the format check and holds
+    # back the whole group. Update it by hand, together with `npm run format`.
+    ignore:
+      - dependency-name: prettier
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
     groups:
       npm-small:
         applies-to: version-updates

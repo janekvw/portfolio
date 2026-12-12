@@ -56,6 +56,12 @@ class AdminSecurityTests {
             mvc.perform(
                     post("/api/admin/login")
                         .session(initial)
+                        // Like a browser's cookie. Without it, login keeps the same id.
+                        .with(
+                            request -> {
+                              request.setRequestedSessionId(initialId);
+                              return request;
+                            })
                         .with(csrf())
                         .param("username", "owner")
                         .param("password", "test-password-only"))
