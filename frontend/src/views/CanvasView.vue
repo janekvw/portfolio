@@ -1,8 +1,17 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { cellAt, clock, createPicture, PALETTE, SIZE } from '../canvas-state'
-import { IconZoomIn, IconZoomOut } from '../icons.js'
+import {
+  cellAt,
+  clock,
+  createPicture,
+  createReplay,
+  paint,
+  PALETTE,
+  replayDuration,
+  SIZE,
+} from '../canvas-state'
+import { IconHistory, IconPlayerPause, IconPlayerPlay, IconZoomIn, IconZoomOut } from '../icons.js'
 import { playSound } from '../sound'
 import { visitorId } from '../visitor-id'
 
@@ -24,6 +33,15 @@ const error = ref('')
 const pings = ref([])
 const now = ref(Date.now())
 const waitUntil = ref(0)
+// The film of the drawing. While it is open, live pixels only go into `picture`.
+const replay = shallowRef(null)
+const shown = ref(0)
+const playing = ref(false)
+const startingReplay = ref(false)
+const replayButton = ref(null)
+const playButton = ref(null)
+let frame
+let gone = false
 let visitor
 let stream
 let ticker
@@ -39,7 +57,7 @@ function startWait(seconds) {
 }
 
 function draw(x, y) {
-  const context = board.value?.getContext('2d')
+  const context = replay.value ? null : board.value?.getContext('2d')
   if (!context) return
   const value = picture.colorAt(x, y)
   // An empty cell shows the paper behind the canvas.
@@ -49,7 +67,7 @@ function draw(x, y) {
   context.fillRect(x, y, 1, 1)
 }
 function drawAll() {
-  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) draw(x, y)
+  if (!replay.value) paint(board.value, picture.colorAt)
 }
 
 async function load() {
@@ -79,9 +97,12 @@ function listen() {
   stream = new EventSource('/api/canvas/stream')
   // Every time it (re)connects, catch up on pixels placed while it was not listening.
   stream.addEventListener('open', load)
+  // The owner took pixels away, or brought them back.
+  stream.addEventListener('redraw', load)
   stream.addEventListener('pixel', (event) => {
     const pixel = JSON.parse(event.data)
     if (!picture.apply(pixel)) return
+    if (replay.value) return
     draw(pixel.x, pixel.y)
     const ping = { id: pixel.id, ...position(pixel) }
     pings.value = [...pings.value, ping].slice(-12)
@@ -95,6 +116,7 @@ function select(next) {
   error.value = ''
 }
 function pick(event) {
+  if (replay.value) return
   const next = cellAt(event.clientX, event.clientY, board.value.getBoundingClientRect())
   // A second click on the chosen cell places the pixel.
   if (cell.value && cell.value.x === next.x && cell.value.y === next.y) return place()
@@ -102,6 +124,7 @@ function pick(event) {
 }
 const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 function onKey(event) {
+  if (replay.value) return
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
     if (cell.value) place()
@@ -165,6 +188,71 @@ async function place() {
   }
 }
 
+async function openReplay() {
+  startingReplay.value = true
+  message.value = ''
+  error.value = ''
+  try {
+    const response = await fetch('/api/canvas/history', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+    })
+    if (!response.ok) throw new Error(`Replay failed with ${response.status}`)
+    const history = await response.json()
+    if (gone) return
+    if (!history.steps.length) {
+      message.value = 'canvas.replayEmpty'
+      return
+    }
+    pings.value = []
+    replay.value = createReplay(history)
+    play()
+    await nextTick()
+    playButton.value?.focus()
+  } catch {
+    error.value = 'canvas.replayError'
+  } finally {
+    startingReplay.value = false
+  }
+}
+function show(count) {
+  shown.value = count
+  replay.value.seek(count)
+  paint(board.value, replay.value.colorAt)
+}
+function play() {
+  const { total } = replay.value
+  // At the end, playing starts over.
+  const from = shown.value >= total ? 0 : shown.value
+  const started = performance.now()
+  playing.value = true
+  show(from)
+  const step = () => {
+    const passed = (performance.now() - started) / replayDuration(total)
+    const count = Math.min(total, from + Math.floor(passed * total))
+    if (count !== shown.value) show(count)
+    if (count >= total) playing.value = false
+    else frame = requestAnimationFrame(step)
+  }
+  frame = requestAnimationFrame(step)
+}
+function pause() {
+  cancelAnimationFrame(frame)
+  playing.value = false
+}
+function scrub(event) {
+  pause()
+  show(Number(event.target.value))
+}
+async function closeReplay() {
+  pause()
+  replay.value = null
+  shown.value = 0
+  drawAll()
+  await nextTick()
+  replayButton.value?.focus()
+}
+
 onMounted(() => {
   visitor = visitorId('canvas-visitor')
   load()
@@ -172,7 +260,9 @@ onMounted(() => {
   ticker = setInterval(() => (now.value = Date.now()), 250)
 })
 onUnmounted(() => {
+  gone = true
   latestLoad++
+  cancelAnimationFrame(frame)
   stream?.close()
   clearInterval(ticker)
 })
@@ -214,7 +304,7 @@ onUnmounted(() => {
                 aria-hidden="true"
               ></span>
               <span
-                v-if="cell"
+                v-if="cell && !replay"
                 class="canvas-cursor"
                 :style="{ ...position(cell), background: PALETTE[color].hex }"
                 aria-hidden="true"
@@ -223,40 +313,83 @@ onUnmounted(() => {
           </div>
         </div>
         <div class="canvas-tools">
-          <div class="canvas-palette" role="radiogroup" :aria-label="t('canvas.palette')">
-            <label
-              v-for="(option, value) in PALETTE"
-              :key="option.name"
-              class="canvas-swatch"
-              :style="{ background: option.hex }"
-              :title="colorName(value)"
-            >
-              <input
-                v-model="color"
-                type="radio"
-                name="canvas-color"
-                :value="value"
-                :aria-label="colorName(value)"
-              />
-            </label>
-          </div>
-          <div class="canvas-actions">
-            <button
-              type="button"
-              class="button is-primary"
-              data-sound="none"
-              :disabled="!cell || !loaded || placing || wait > 0"
-              @click="place"
-            >
-              <template v-if="wait">{{ t('canvas.wait', { time: clock(wait) }) }}</template>
-              <template v-else>{{ t(cell ? 'canvas.place' : 'canvas.choose') }}</template>
-            </button>
-            <button type="button" class="button" :aria-pressed="zoomed" @click="toggleZoom">
-              <component :is="zoomed ? IconZoomOut : IconZoomIn" :size="20" aria-hidden="true" />
-              <span class="canvas-zoom-label">{{
-                t(zoomed ? 'canvas.zoomOut' : 'canvas.zoomIn')
-              }}</span>
-            </button>
+          <template v-if="!replay">
+            <div class="canvas-palette" role="radiogroup" :aria-label="t('canvas.palette')">
+              <label
+                v-for="(option, value) in PALETTE"
+                :key="option.name"
+                class="canvas-swatch"
+                :style="{ background: option.hex }"
+                :title="colorName(value)"
+              >
+                <input
+                  v-model="color"
+                  type="radio"
+                  name="canvas-color"
+                  :value="value"
+                  :aria-label="colorName(value)"
+                />
+              </label>
+            </div>
+            <div class="canvas-actions">
+              <button
+                type="button"
+                class="button is-primary"
+                data-sound="none"
+                :disabled="!cell || !loaded || placing || wait > 0"
+                @click="place"
+              >
+                <template v-if="wait">{{ t('canvas.wait', { time: clock(wait) }) }}</template>
+                <template v-else>{{ t(cell ? 'canvas.place' : 'canvas.choose') }}</template>
+              </button>
+              <button type="button" class="button" :aria-pressed="zoomed" @click="toggleZoom">
+                <component :is="zoomed ? IconZoomOut : IconZoomIn" :size="20" aria-hidden="true" />
+                <span class="canvas-zoom-label">{{
+                  t(zoomed ? 'canvas.zoomOut' : 'canvas.zoomIn')
+                }}</span>
+              </button>
+              <button
+                ref="replayButton"
+                type="button"
+                class="button"
+                :disabled="!loaded || startingReplay"
+                @click="openReplay"
+              >
+                <IconHistory :size="20" aria-hidden="true" />
+                <span class="canvas-zoom-label">{{ t('canvas.replay') }}</span>
+              </button>
+            </div>
+          </template>
+          <div v-else class="canvas-replay" role="group" :aria-label="t('canvas.replay')">
+            <label for="canvas-moment">{{
+              t('canvas.moment', { shown, total: replay.total })
+            }}</label>
+            <input
+              id="canvas-moment"
+              type="range"
+              min="0"
+              :max="replay.total"
+              :value="shown"
+              @input="scrub"
+            />
+            <div class="canvas-replay-actions">
+              <button
+                ref="playButton"
+                type="button"
+                class="button is-primary"
+                @click="playing ? pause() : play()"
+              >
+                <component
+                  :is="playing ? IconPlayerPause : IconPlayerPlay"
+                  :size="20"
+                  class="mr-2"
+                  aria-hidden="true"
+                />{{ t(playing ? 'canvas.pause' : 'canvas.play') }}
+              </button>
+              <button type="button" class="button" @click="closeReplay">
+                {{ t('canvas.closeReplay') }}
+              </button>
+            </div>
           </div>
           <p class="canvas-result" aria-live="polite">
             <span v-if="error" class="is-error">{{ t(error) }}</span>
@@ -390,6 +523,19 @@ onUnmounted(() => {
   display: grid;
   gap: 1rem;
 }
+.canvas-replay {
+  display: grid;
+  gap: 1rem;
+}
+.canvas-replay input {
+  width: 100%;
+  accent-color: var(--px-ember, var(--site-accent));
+}
+.canvas-replay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
 .canvas-zoom-label {
   margin-left: 0.5rem;
 }
@@ -429,7 +575,7 @@ onUnmounted(() => {
     box-shadow: 0 0 0 2px var(--px-line, var(--site-border));
   }
   .canvas-actions {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
   .canvas-zoom-label {
     position: absolute;

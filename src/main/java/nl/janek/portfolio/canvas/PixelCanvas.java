@@ -4,8 +4,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -24,6 +26,8 @@ public class PixelCanvas {
   public static final int SIZE = 64;
   public static final int COLORS = 16;
   static final Duration COOLDOWN = Duration.ofMinutes(1);
+  // A replay covers the latest pixels; older ones are already in the picture it starts with.
+  static final int REPLAY_LIMIT = 10_000;
   private static final char EMPTY = '.';
   private final JdbcClient jdbc;
   private final StringRedisTemplate redis;
@@ -37,15 +41,39 @@ public class PixelCanvas {
 
   /** The picture, row by row: one character per cell, a hexadecimal color or a dot when empty. */
   public String cells() {
+    return cells(Long.MAX_VALUE);
+  }
+
+  private String cells(long beforeId) {
     char[] cells = new char[SIZE * SIZE];
     Arrays.fill(cells, EMPTY);
-    jdbc.sql("SELECT DISTINCT ON (y, x) x, y, color FROM canvas_pixels ORDER BY y, x, id DESC")
+    jdbc.sql(
+            """
+            SELECT DISTINCT ON (y, x) x, y, color FROM canvas_visible_pixels
+            WHERE id < :before ORDER BY y, x, id DESC
+            """)
+        .param("before", beforeId)
         .query(
             rs -> {
               cells[rs.getInt("y") * SIZE + rs.getInt("x")] =
                   Character.forDigit(rs.getInt("color"), COLORS);
             });
     return new String(cells);
+  }
+
+  /** How the picture was drawn: where the replay starts and then every pixel in order. */
+  public History history() {
+    var steps =
+        jdbc.sql(
+                """
+                SELECT * FROM (
+                  SELECT * FROM canvas_visible_pixels ORDER BY id DESC LIMIT :limit
+                ) latest ORDER BY id
+                """)
+            .param("limit", REPLAY_LIMIT)
+            .query(Pixel.class)
+            .list();
+    return new History(cells(steps.isEmpty() ? 0 : steps.getFirst().id()), steps);
   }
 
   /** Seconds until this visitor may place a pixel again, or 0. */
@@ -103,6 +131,10 @@ public class PixelCanvas {
       throw new IllegalStateException(impossible);
     }
   }
+
+  public record Pixel(long id, int x, int y, int color, Instant placedAt) {}
+
+  public record History(String start, List<Pixel> steps) {}
 
   /** The stored pixel's id, or null when the visitor had to wait; and the wait from now on. */
   public record Placement(Long id, long waitSeconds) {}

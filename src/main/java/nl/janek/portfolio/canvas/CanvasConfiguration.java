@@ -1,5 +1,6 @@
 package nl.janek.portfolio.canvas;
 
+import java.util.List;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,7 +17,9 @@ class CanvasConfiguration {
       RedisConnectionFactory connections, CanvasLive live) {
     var container = new RedisMessageListenerContainer();
     container.setConnectionFactory(connections);
-    container.addMessageListener(live, ChannelTopic.of(CanvasLive.CHANNEL));
+    container.addMessageListener(
+        live,
+        List.of(ChannelTopic.of(CanvasLive.CHANNEL), ChannelTopic.of(CanvasLive.REDRAW_CHANNEL)));
     return container;
   }
 }

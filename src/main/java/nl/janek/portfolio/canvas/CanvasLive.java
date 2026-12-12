@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Component
 public class CanvasLive implements MessageListener {
   static final String CHANNEL = "portfolio:canvas";
+  static final String REDRAW_CHANNEL = "portfolio:canvas:redraw";
   private static final Logger log = LoggerFactory.getLogger(CanvasLive.class);
   private final StringRedisTemplate redis;
   private final LiveClients clients = new LiveClients();
@@ -35,12 +36,24 @@ public class CanvasLive implements MessageListener {
     }
   }
 
+  /** Moderation can change any number of cells, so open pages fetch the whole picture again. */
+  void announceRedraw() {
+    try {
+      redis.convertAndSend(REDRAW_CHANNEL, "{}");
+    } catch (RuntimeException error) {
+      log.warn("Could not announce the changed canvas", error);
+    }
+  }
+
   SseEmitter open() {
     return clients.open();
   }
 
   @Override
   public void onMessage(Message message, byte[] pattern) {
-    clients.send("pixel", new String(message.getBody(), StandardCharsets.UTF_8));
+    var channel = new String(message.getChannel(), StandardCharsets.UTF_8);
+    clients.send(
+        REDRAW_CHANNEL.equals(channel) ? "redraw" : "pixel",
+        new String(message.getBody(), StandardCharsets.UTF_8));
   }
 }

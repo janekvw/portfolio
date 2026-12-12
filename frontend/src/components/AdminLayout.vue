@@ -8,6 +8,7 @@ import {
   IconLayoutDashboard,
   IconMessages,
   IconNotebook,
+  IconPalette,
   IconSettings,
 } from '../icons.js'
 import JanekWordmark from './JanekWordmark.vue'
@@ -119,6 +120,13 @@ const { t, locale } = useI18n({ useScope: 'global' })
             :class="{ 'is-active': route.name === 'admin-guestbook' }"
             :aria-current="route.name === 'admin-guestbook' ? 'page' : undefined"
             ><IconMessages :size="19" aria-hidden="true" />{{ t('guestbook.label') }}</RouterLink
+          >
+          <RouterLink
+            :to="{ name: 'admin-canvas' }"
+            class="admin-menu-item"
+            :class="{ 'is-active': route.name === 'admin-canvas' }"
+            :aria-current="route.name === 'admin-canvas' ? 'page' : undefined"
+            ><IconPalette :size="19" aria-hidden="true" />{{ t('canvas.name') }}</RouterLink
           >
         </nav>
         <div class="admin-sidebar-note">

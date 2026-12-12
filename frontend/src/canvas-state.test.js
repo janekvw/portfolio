@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cellAt, clock, createPicture, PALETTE, SIZE } from './canvas-state.js'
+import {
+  cellAt,
+  clock,
+  createPicture,
+  createReplay,
+  PALETTE,
+  replayDuration,
+  SIZE,
+} from './canvas-state.js'
 
 const empty = '.'.repeat(SIZE * SIZE)
 
@@ -31,6 +39,26 @@ test('a pixel that arrives during a load is not lost', () => {
   picture.load(`4${empty.slice(1)}`)
   assert.equal(picture.colorAt(5, 5), 9)
   assert.equal(picture.colorAt(0, 0), 4)
+})
+
+test('a replay shows any moment, forwards and backwards', () => {
+  const replay = createReplay({ start: `4${empty.slice(1)}`, steps: [9, 16 + 2, 3] })
+  assert.equal(replay.total, 3)
+  assert.equal(replay.colorAt(0, 0), 4)
+  replay.seek(3)
+  assert.equal(replay.colorAt(0, 0), 3)
+  assert.equal(replay.colorAt(1, 0), 2)
+  replay.seek(1)
+  assert.equal(replay.colorAt(0, 0), 9)
+  assert.equal(replay.colorAt(1, 0), null)
+  replay.seek(0)
+  assert.equal(replay.colorAt(0, 0), 4)
+})
+
+test('a replay takes between 1.5 and 20 seconds', () => {
+  assert.equal(replayDuration(1), 1500)
+  assert.equal(replayDuration(100), 6000)
+  assert.equal(replayDuration(10_000), 20_000)
 })
 
 test('finds the cell under the pointer and stays inside the canvas', () => {

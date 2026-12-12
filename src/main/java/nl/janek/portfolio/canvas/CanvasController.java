@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 import nl.janek.portfolio.canvas.PixelCanvas.Placement;
 import nl.janek.portfolio.ratelimit.RedisRateLimit;
@@ -47,6 +48,30 @@ public class CanvasController {
                 visitor == null ? 0 : canvas.waitSeconds(visitor)));
   }
 
+  /** The drawing as a film. A step is one number, cell * 16 + color, to keep the answer small. */
+  @GetMapping("/history")
+  public ResponseEntity<Replay> history(HttpServletRequest request) {
+    long blocked =
+        limits.retryAfter(
+            "portfolio:canvas:history:", request.getRemoteAddr(), PER_ADDRESS, WINDOW);
+    if (blocked > 0)
+      return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+          .header("Retry-After", Long.toString(blocked))
+          .build();
+    var history = canvas.history();
+    return ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .body(
+            new Replay(
+                history.start(),
+                history.steps().stream()
+                    .map(
+                        step ->
+                            (step.y() * PixelCanvas.SIZE + step.x()) * PixelCanvas.COLORS
+                                + step.color())
+                    .toList()));
+  }
+
   /** 201 with the stored pixel's id, or 429 with the seconds left to wait. */
   @PostMapping(path = "/pixels", consumes = "application/json")
   public ResponseEntity<Placement> place(
@@ -64,7 +89,7 @@ public class CanvasController {
         .body(placement);
   }
 
-  /** Sends a "pixel" event for every pixel any visitor places. */
+  /** Sends "pixel" for every placed pixel and "redraw" when moderation changed the picture. */
   @GetMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   public ResponseEntity<SseEmitter> stream() {
     return ResponseEntity.ok()
@@ -81,6 +106,8 @@ public class CanvasController {
   }
 
   public record Canvas(int size, String cells, long waitSeconds) {}
+
+  public record Replay(String start, List<Integer> steps) {}
 
   // Boxed numbers: a missing field is then an error instead of silently becoming 0.
   public record PixelRequest(

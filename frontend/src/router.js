@@ -38,6 +38,12 @@ const router = createRouter({
       meta: { title: 'guestbook.panelTitle', admin: true, requiresAdmin: true },
     },
     {
+      path: '/admin/canvas',
+      name: 'admin-canvas',
+      component: () => import('./views/AdminCanvasView.vue'),
+      meta: { title: 'canvas.panelTitle', admin: true, requiresAdmin: true },
+    },
+    {
       path: '/admin',
       name: 'admin-projects',
       component: () => import('./views/AdminProjectsView.vue'),

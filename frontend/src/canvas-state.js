@@ -23,6 +23,9 @@ export const PALETTE = [
 
 const index = (x, y) => y * SIZE + x
 
+const decode = (text) =>
+  Array.from(text, (cell) => (cell === '.' ? null : Number.parseInt(cell, 16)))
+
 // The picture in this browser. Pixels arrive live while the whole picture may still be
 // loading, and messages can overtake each other: the highest id on a cell wins.
 export function createPicture() {
@@ -46,7 +49,7 @@ export function createPicture() {
     // One character per cell, row by row: a hexadecimal color, or a dot when empty.
     load(text) {
       if (text.length !== cells.length) throw new Error('Unexpected canvas size')
-      cells = Array.from(text, (cell) => (cell === '.' ? null : Number.parseInt(cell, 16)))
+      cells = decode(text)
       for (const pixel of sinceLoad) cells[index(pixel.x, pixel.y)] = pixel.color
     },
     // True when the pixel changed the picture.
@@ -56,6 +59,43 @@ export function createPicture() {
       return changed
     },
   }
+}
+
+// The drawing as a film. Every step is one number, cell * 16 + color, as the server sends it.
+export function createReplay({ start, steps }) {
+  const first = decode(start)
+  let cells = [...first]
+  let shown = 0
+  return {
+    total: steps.length,
+    colorAt: (x, y) => cells[index(x, y)],
+    // Shows the picture after this many pixels. Only going back starts over.
+    seek(count) {
+      if (count < shown) {
+        cells = [...first]
+        shown = 0
+      }
+      for (; shown < Math.min(count, steps.length); shown++)
+        cells[steps[shown] >> 4] = steps[shown] & 15
+    },
+  }
+}
+
+// How long a replay runs: quick for a few pixels, and never a long sit for thousands.
+export const replayDuration = (total) => Math.min(20_000, Math.max(1500, total * 60))
+
+// Paints a whole picture; an empty cell shows the paper behind the canvas.
+export function paint(canvas, colorAt) {
+  const context = canvas?.getContext('2d')
+  if (!context) return
+  context.clearRect(0, 0, SIZE, SIZE)
+  for (let y = 0; y < SIZE; y++)
+    for (let x = 0; x < SIZE; x++) {
+      const color = colorAt(x, y)
+      if (color === null) continue
+      context.fillStyle = PALETTE[color].hex
+      context.fillRect(x, y, 1, 1)
+    }
 }
 
 // The cell under a pointer, for a canvas of any size on the screen.
