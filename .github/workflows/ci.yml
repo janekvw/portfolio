@@ -113,6 +113,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false
       matrix:
         include:
           - name: app
@@ -144,6 +145,11 @@ jobs:
           build-args: ${{ matrix.name == 'web' && format('VITE_TURNSTILE_SITE_KEY={0}', vars.TURNSTILE_SITE_KEY) || '' }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,scope=${{ matrix.name }},mode=max
+      - name: Show why the build failed
+        if: failure()
+        run: |
+          docker buildx history logs 2>&1 | grep -iE 'error|fail|denied|too many' | tail -n 8 | cut -c1-400 |
+            while read -r line; do echo "::error::$line"; done
 
   # These jobs may change the repository. They run no code from the pull request.
   merge-update:
