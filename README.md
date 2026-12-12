@@ -170,16 +170,21 @@ References: [Mailpit Docker setup](https://mailpit.axllent.org/docs/install/dock
 [Turnstile testing keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/),
 [server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
 
-### Docker image
+### Docker images
 
-`docker build -t portfolio-app .` builds the Spring application. The image contains no
-passwords and no frontend: pass the settings as environment variables and serve the
-frontend separately. Uploaded images are stored in `/data/uploads`, which needs a volume.
+| Image | Build | Contains |
+| --- | --- | --- |
+| Application | `docker build -t portfolio-app .` | Spring, without passwords |
+| Web server | `docker build -t portfolio-web frontend` | The Vue pages and Caddy |
 
-### Frontend hosting
+Caddy serves the pages, passes `/api` on to Spring and arranges HTTPS. Its settings are in
+[Caddyfile](frontend/Caddyfile).
 
-Production hosting must serve `index.html` for frontend routes such as
-`/projects/1`, while keeping `/api` requests routed to Spring and serving static
-assets normally. Vite already handles this frontend fallback in development.
-Use `npm run build` to generate the frontend in `frontend/dist/`.
+- **Application:** takes its settings as environment variables. Uploaded images are stored in
+  `/data/uploads`, which needs a volume. Behind Caddy, set `SERVER_FORWARD_HEADERS_STRATEGY=native`;
+  otherwise all visitors share one request limit.
+- **Web server:** set `SITE_ADDRESS` to the domain name for HTTPS. `/data` needs a volume for the
+  certificates. Pass the captcha's public key while building:
+  `--build-arg VITE_TURNSTILE_SITE_KEY=...`.
+
 Stop either development server with Ctrl+C in its terminal.
