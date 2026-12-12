@@ -594,6 +594,43 @@
     "quests": "Quests: {done} of {total} complete",
     "close": "Close"
   },
+  "canvas": {
+    "name": "Pixel canvas",
+    "pageTitle": "Pixel canvas | Janek",
+    "heading": "Draw along.",
+    "description": "One canvas for everyone. Place a pixel every minute.",
+    "label": "Shared canvas, 64 by 64 cells",
+    "keys": "Use the arrow keys to choose a cell and Enter to place your pixel.",
+    "cell": "Column {column}, row {row}",
+    "palette": "Color",
+    "choose": "Choose a cell",
+    "place": "Place pixel",
+    "wait": "Next pixel in {time}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "placed": "Placed!",
+    "tooSoon": "You have to wait a little longer.",
+    "error": "Your pixel was not placed. Try again.",
+    "loadError": "The canvas could not be loaded.",
+    "colors": {
+      "ink": "Dark blue",
+      "purple": "Purple",
+      "lavender": "Lavender",
+      "grey": "Grey",
+      "white": "White",
+      "red": "Red",
+      "pink": "Pink",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "lime": "Light green",
+      "blue": "Blue",
+      "sky": "Light blue",
+      "brown": "Brown",
+      "fur": "Light brown",
+      "sand": "Sand"
+    }
+  },
   "pack": {
     "number": "Howl #{number} for the pack",
     "others": "Another wolf howls along | {count} other wolves howl along"

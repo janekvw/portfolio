@@ -1,19 +1,14 @@
 package nl.janek.portfolio.howl;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import nl.janek.portfolio.live.LiveClients;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
@@ -30,13 +25,9 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 public class PackHowls implements MessageListener {
   static final String TOTAL = "portfolio:howls:total";
   static final String CHANNEL = "portfolio:howls";
-  // Bounds open connections per process; the count may briefly exceed it under a race.
-  static final int MAX_CLIENTS = 200;
-  // Closing now and then lets the browser reconnect, which also drops connections a proxy lost.
-  static final Duration TIMEOUT = Duration.ofMinutes(5);
   private static final Logger log = LoggerFactory.getLogger(PackHowls.class);
   private final StringRedisTemplate redis;
-  private final Set<SseEmitter> clients = ConcurrentHashMap.newKeySet();
+  private final LiveClients clients = new LiveClients();
 
   public PackHowls(StringRedisTemplate redis) {
     this.redis = redis;
@@ -63,19 +54,7 @@ public class PackHowls implements MessageListener {
   }
 
   public SseEmitter open() {
-    if (clients.size() >= MAX_CLIENTS)
-      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
-    var emitter = new SseEmitter(TIMEOUT.toMillis());
-    clients.add(emitter);
-    emitter.onCompletion(() -> clients.remove(emitter));
-    emitter.onTimeout(emitter::complete);
-    emitter.onError(error -> clients.remove(emitter));
-    try {
-      emitter.send(SseEmitter.event().reconnectTime(3000).comment("connected"));
-    } catch (IOException error) {
-      clients.remove(emitter);
-    }
-    return emitter;
+    return clients.open();
   }
 
   /** A howl from Redis, made on any web process: tell every visitor connected to this one. */
@@ -84,14 +63,7 @@ public class PackHowls implements MessageListener {
     String[] parts = new String(message.getBody(), StandardCharsets.UTF_8).split(" ");
     if (parts.length != 2) return;
     // Both parts came from howl(): a UUID and a number, so the JSON needs no escaping.
-    String data = "{\"id\":\"%s\",\"total\":%s}".formatted(parts[0], parts[1]);
-    for (var client : clients) {
-      try {
-        client.send(SseEmitter.event().name("howl").data(data));
-      } catch (IOException | IllegalStateException gone) {
-        clients.remove(client);
-      }
-    }
+    clients.send("howl", "{\"id\":\"%s\",\"total\":%s}".formatted(parts[0], parts[1]));
   }
 
   public record Howl(UUID id, long total) {}

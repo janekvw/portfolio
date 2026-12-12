@@ -91,6 +91,13 @@ public class ChatKnowledge {
         "Leave a short message for Janek and read what other visitors wrote.",
         "Laat een kort bericht achter en lees wat andere bezoekers schreven.",
         "guest ?book|gastenboek|leave a (message|note)|groet"),
+    CANVAS(
+        "/canvas",
+        "Pixel canvas",
+        "Pixeldoek",
+        "Draw together with other visitors, one pixel at a time.",
+        "Teken samen met andere bezoekers, pixel voor pixel.",
+        "canvas|pixel|draw|pixeldoek|doek"),
     HOME(
         "/",
         "Home",

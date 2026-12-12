@@ -41,3 +41,6 @@ export { default as IconHeart } from '@tabler/icons-vue/dist/esm/icons/IconHeart
 export { default as IconTrophy } from '@tabler/icons-vue/dist/esm/icons/IconTrophy.mjs'
 export { default as IconUser } from '@tabler/icons-vue/dist/esm/icons/IconUser.mjs'
 export { default as IconX } from '@tabler/icons-vue/dist/esm/icons/IconX.mjs'
+export { default as IconPalette } from '@tabler/icons-vue/dist/esm/icons/IconPalette.mjs'
+export { default as IconZoomIn } from '@tabler/icons-vue/dist/esm/icons/IconZoomIn.mjs'
+export { default as IconZoomOut } from '@tabler/icons-vue/dist/esm/icons/IconZoomOut.mjs'

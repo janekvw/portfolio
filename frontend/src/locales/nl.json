@@ -594,6 +594,43 @@
     "quests": "Quests: {done} van {total} voltooid",
     "close": "Sluiten"
   },
+  "canvas": {
+    "name": "Pixeldoek",
+    "pageTitle": "Pixeldoek | Janek",
+    "heading": "Teken mee.",
+    "description": "Eén doek voor iedereen. Plaats elke minuut een pixel.",
+    "label": "Gedeeld doek van 64 bij 64 vakjes",
+    "keys": "Kies een vakje met de pijltjestoetsen en plaats je pixel met Enter.",
+    "cell": "Kolom {column}, rij {row}",
+    "palette": "Kleur",
+    "choose": "Kies een vakje",
+    "place": "Plaats pixel",
+    "wait": "Volgende pixel over {time}",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "placed": "Geplaatst!",
+    "tooSoon": "Je moet nog even wachten.",
+    "error": "Je pixel is niet geplaatst. Probeer het opnieuw.",
+    "loadError": "Het doek kon niet worden geladen.",
+    "colors": {
+      "ink": "Donkerblauw",
+      "purple": "Paars",
+      "lavender": "Lavendel",
+      "grey": "Grijs",
+      "white": "Wit",
+      "red": "Rood",
+      "pink": "Roze",
+      "orange": "Oranje",
+      "yellow": "Geel",
+      "green": "Groen",
+      "lime": "Lichtgroen",
+      "blue": "Blauw",
+      "sky": "Lichtblauw",
+      "brown": "Bruin",
+      "fur": "Lichtbruin",
+      "sand": "Zand"
+    }
+  },
   "pack": {
     "number": "Huil #{number} van de roedel",
     "others": "Een andere wolf huilt mee | {count} andere wolven huilen mee"

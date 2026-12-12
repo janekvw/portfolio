@@ -98,6 +98,12 @@ const router = createRouter({
       meta: { title: 'guestbook.pageTitle' },
     },
     {
+      path: '/canvas',
+      name: 'canvas',
+      component: publicPages.canvas,
+      meta: { title: 'canvas.pageTitle' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('./views/NotFoundView.vue'),

@@ -26,7 +26,15 @@ const messages = ref([])
 const pending = ref(false)
 const error = ref('')
 let controller
-const allowedPaths = new Set(['/', '/about', '/projects', '/journal', '/contact', '/guestbook'])
+const allowedPaths = new Set([
+  '/',
+  '/about',
+  '/projects',
+  '/journal',
+  '/contact',
+  '/guestbook',
+  '/canvas',
+])
 
 async function show() {
   open.value = true

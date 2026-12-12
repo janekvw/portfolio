@@ -55,6 +55,7 @@ public class AdminSecurity {
                     "/api/reads/**",
                     "/api/reactions/**",
                     "/api/howls",
+                    "/api/canvas/pixels",
                     "/api/chat"))
         .requestCache(cache -> cache.disable())
         .addFilterBefore(

@@ -22,6 +22,7 @@ import {
   IconCompass,
   IconChevronDown,
   IconMessages,
+  IconPalette,
 } from '../icons.js'
 
 const { t, locale } = useI18n({ useScope: 'global' })
@@ -86,6 +87,7 @@ const explore = [
   { label: 'nav.projects', name: 'projects', icon: IconBriefcase },
   { label: 'journal.label', name: 'journal', icon: IconNotebook },
   { label: 'guestbook.label', name: 'guestbook', icon: IconMessages },
+  { label: 'canvas.name', name: 'canvas', icon: IconPalette },
 ]
 const exploreSelected = computed(() => explore.some(isSelected))
 
