@@ -1,7 +1,9 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import CountryFlag from '../components/CountryFlag.vue'
 import { playHowl, playSound } from '../sound'
+import { visitorId } from '../visitor-id'
 import { createRun, TICKS_PER_SECOND } from '../wolf-run'
 import { drawScene, VIEW_HEIGHT } from '../wolf-run-art'
 import { createGameMusic } from '../wolf-run-music'
@@ -9,6 +11,9 @@ import { createGameMusic } from '../wolf-run-music'
 const MAX_TOGGLES = 20_000
 const NAME_KEY = 'wolf-run-name'
 const BEST_KEY = 'wolf-run-best'
+const FLAG_KEY = 'wolf-run-flag'
+// Tells players with the same name apart.
+const PLAYER_KEY = 'wolf-run-player'
 const { t, locale } = useI18n({ useScope: 'global' })
 const stage = ref(null)
 const screen = ref(null)
@@ -20,6 +25,9 @@ const best = ref(0)
 const name = ref('')
 // The run the server started; without one the game still works, but keeps no score.
 const runId = ref(null)
+// The country the server sees, if any, and whether the player wants to show its flag.
+const country = ref(null)
+const flag = ref(true)
 const saving = ref(false)
 const saveError = ref('')
 const saved = ref(null)
@@ -40,6 +48,10 @@ let observer
 const music = createGameMusic(() => run.speed)
 
 const canSave = computed(() => state.value === 'over' && runId.value && !saved.value)
+const isMine = (entry) =>
+  saved.value &&
+  entry.number === saved.value.number &&
+  entry.name.toLowerCase() === saved.value.name.toLowerCase()
 const number = (value) => new Intl.NumberFormat(locale.value).format(value)
 
 function stored(key) {
@@ -102,6 +114,7 @@ async function start() {
   }
   if (gone) return
   runId.value = course.id
+  country.value = course.country ?? null
   run = createRun(course.seed)
   held = false
   queue = []
@@ -163,7 +176,13 @@ async function save() {
     const response = await fetch('/api/game/scores', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ run: runId.value, name: name.value, toggles }),
+      body: JSON.stringify({
+        run: runId.value,
+        player: visitorId(PLAYER_KEY),
+        name: name.value,
+        flag: Boolean(country.value) && flag.value,
+        toggles,
+      }),
       signal: AbortSignal.timeout(15000),
     })
     if (response.status === 400) {
@@ -175,6 +194,7 @@ async function save() {
     scores.value = saved.value.scores
     scoresFailed.value = false
     store(NAME_KEY, name.value)
+    if (country.value) store(FLAG_KEY, flag.value)
     if (saved.value.rank <= 10) playHowl()
     await nextTick()
     stage.value?.focus({ preventScroll: true })
@@ -226,6 +246,7 @@ function onVisibility() {
 
 onMounted(() => {
   name.value = stored(NAME_KEY)?.slice(0, 12) ?? ''
+  flag.value = stored(FLAG_KEY) !== 'false'
   best.value = Number.parseInt(stored(BEST_KEY), 10) || 0
   observer = new ResizeObserver(resize)
   observer.observe(stage.value)
@@ -303,13 +324,22 @@ onUnmounted(() => {
             {{ t('game.save') }}
           </button>
         </div>
+        <label v-if="country" class="checkbox game-flag mt-3">
+          <input v-model="flag" type="checkbox" />
+          {{ t('game.flag') }}
+          <CountryFlag :code="country" />
+        </label>
         <p v-if="saveError" id="game-save-error" class="game-error mt-3" role="alert">
           {{ t(saveError) }}
         </p>
       </form>
       <p v-else-if="state === 'over' && !runId" class="mt-5">{{ t('game.offline') }}</p>
       <p v-if="saved" class="game-saved mt-5" role="status">
-        {{ t('game.saved', { rank: saved.rank }) }}
+        {{
+          saved.number > 1
+            ? t('game.savedNumber', { name: `${saved.name} #${saved.number}`, rank: saved.rank })
+            : t('game.saved', { rank: saved.rank })
+        }}
       </p>
 
       <section class="mt-6" aria-labelledby="game-scores">
@@ -324,13 +354,15 @@ onUnmounted(() => {
         <ol v-else-if="scores" class="game-scores">
           <li
             v-for="(entry, index) in scores"
-            :key="entry.name"
-            :class="{
-              'is-mine': saved && entry.name.toLowerCase() === name.toLowerCase(),
-            }"
+            :key="`${entry.name}#${entry.number}`"
+            :class="{ 'is-mine': isMine(entry) }"
           >
             <span class="game-rank" aria-hidden="true">{{ index + 1 }}</span>
-            <span class="game-name">{{ entry.name }}</span>
+            <span class="game-name">
+              {{ entry.name }}
+              <span v-if="entry.number > 1" class="game-number">#{{ entry.number }}</span>
+              <CountryFlag v-if="entry.country" :code="entry.country" class="ml-2" />
+            </span>
             <span>{{ number(entry.score) }}</span>
           </li>
         </ol>
@@ -426,6 +458,14 @@ onUnmounted(() => {
 }
 .game-rank {
   color: var(--px-ember, var(--site-accent));
+}
+.game-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.game-number {
+  opacity: 0.75;
 }
 .game-name {
   overflow-wrap: anywhere;

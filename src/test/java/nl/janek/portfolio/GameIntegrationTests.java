@@ -9,9 +9,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,12 +31,15 @@ import tools.jackson.databind.json.JsonMapper;
     properties = {
       "jobs.worker.enabled=false",
       "analytics.flush.enabled=false",
-      "journal.publisher.interval-ms=3600000"
+      "journal.publisher.interval-ms=3600000",
+      "game.country.header=CF-IPCountry"
     })
 @AutoConfigureMockMvc
 @Import(PortfolioApplicationTests.DatabaseConfiguration.class)
 class GameIntegrationTests {
   record Recorded(int seed, List<Integer> toggles, int score, int ticks) {}
+
+  private static final UUID PLAYER = UUID.randomUUID();
 
   @Autowired JdbcTemplate jdbc;
   @Autowired StringRedisTemplate redis;
@@ -122,6 +128,60 @@ class GameIntegrationTests {
   }
 
   @Test
+  void playersWithTheSameNameGetANumber() throws Exception {
+    var other = UUID.randomUUID();
+    play(PLAYER, "Luna").andExpect(jsonPath("$.number").value(1));
+    play(other, "LUNA")
+        .andExpect(jsonPath("$.name").value("LUNA"))
+        .andExpect(jsonPath("$.number").value(2))
+        .andExpect(jsonPath("$.scores.length()").value(2));
+    // Both keep their number, and another name starts again at one.
+    play(PLAYER, "luna").andExpect(jsonPath("$.number").value(1));
+    play(other, "Luna")
+        .andExpect(jsonPath("$.number").value(2))
+        .andExpect(jsonPath("$.scores.length()").value(2));
+    play(other, "Roedel").andExpect(jsonPath("$.number").value(1));
+    // The identifier itself is not kept.
+    assertThat(jdbc.queryForList("SELECT DISTINCT player FROM game_scores", String.class))
+        .hasSize(2)
+        .allMatch(player -> player.matches("[0-9a-f]{64}"));
+  }
+
+  @Test
+  void theFirstPlayerTakesOverScoresFromBeforeTheNumbers() throws Exception {
+    store("Luna", 900);
+    play(PLAYER, "Luna")
+        .andExpect(jsonPath("$.number").value(1))
+        .andExpect(jsonPath("$.scores.length()").value(1));
+    play(UUID.randomUUID(), "Luna").andExpect(jsonPath("$.number").value(2));
+  }
+
+  @Test
+  void newPlayersAtTheSameMomentGetDifferentNumbers() throws Exception {
+    try (var threads = Executors.newFixedThreadPool(8)) {
+      var plays = new ArrayList<Callable<ResultActions>>();
+      for (int i = 0; i < 8; i++) plays.add(() -> play(UUID.randomUUID(), "Luna"));
+      for (var result : threads.invokeAll(plays)) result.get().andExpect(status().isCreated());
+    }
+    assertThat(jdbc.queryForList("SELECT number FROM game_scores", Integer.class))
+        .containsExactlyInAnyOrder(1, 2, 3, 4, 5, 6, 7, 8);
+  }
+
+  @Test
+  void showsTheCountryTheNetworkReportsUnlessThePlayerDeclines() throws Exception {
+    mvc.perform(post("/api/game/runs").header("CF-IPCountry", "BE"))
+        .andExpect(jsonPath("$.country").value("BE"));
+    // Unknown, Tor, nonsense and no header at all.
+    for (var odd : List.of("XX", "T1", "<b>", ""))
+      mvc.perform(post("/api/game/runs").header("CF-IPCountry", odd))
+          .andExpect(jsonPath("$.country").isEmpty());
+    mvc.perform(post("/api/game/runs")).andExpect(jsonPath("$.country").isEmpty());
+
+    play(PLAYER, "Luna", true, "BE").andExpect(jsonPath("$.scores[0].country").value("BE"));
+    play(PLAYER, "Wolf", false, "BE").andExpect(jsonPath("$.scores[1].country").isEmpty());
+  }
+
+  @Test
   void onlyTheOwnerRemovesAScore() throws Exception {
     store("Rude", 900);
     long id = jdbc.queryForObject("SELECT id FROM game_scores", Long.class);
@@ -157,11 +217,33 @@ class GameIntegrationTests {
         score);
   }
 
+  private ResultActions play(UUID player, String name) throws Exception {
+    return play(player, name, false, "NL");
+  }
+
+  private ResultActions play(UUID player, String name, boolean flag, String country)
+      throws Exception {
+    var run = recorded()[0];
+    var id = UUID.randomUUID();
+    started(id, run.seed(), run.ticks());
+    return finish(id, player, name, flag, country, run.toggles());
+  }
+
   private ResultActions finish(UUID id, String name, List<Integer> toggles) throws Exception {
+    return finish(id, PLAYER, name, false, "NL", toggles);
+  }
+
+  private ResultActions finish(
+      UUID id, UUID player, String name, boolean flag, String country, List<Integer> toggles)
+      throws Exception {
     return mvc.perform(
         post("/api/game/scores")
+            .header("CF-IPCountry", country)
             .contentType("application/json")
             .content(
-                "{\"run\":\"%s\",\"name\":\"%s\",\"toggles\":%s}".formatted(id, name, toggles)));
+                """
+                {"run":"%s","player":"%s","name":"%s","flag":%s,"toggles":%s}
+                """
+                    .formatted(id, player, name, flag, toggles)));
   }
 }

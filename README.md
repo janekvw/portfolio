@@ -165,6 +165,8 @@ Before production, create a Turnstile widget restricted to your website hostname
 - Configure trusted proxy handling before deploying behind a reverse proxy. We
   deliberately ignore forwarded headers now to prevent spoofed IP bypasses.
   Locally Vite proxies requests, so local browsers share the proxy's IP quota.
+- For flags on the high score list, turn on IP geolocation in Cloudflare and set
+  `GAME_COUNTRY_HEADER=CF-IPCountry`. Without it the list shows no flags.
 - Decide on message retention and notification retries before opening the inbox
   publicly. An authenticated admin inbox can be added later.
 

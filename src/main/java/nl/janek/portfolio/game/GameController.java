@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Size;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
-import nl.janek.portfolio.game.Highscores.Run;
 import nl.janek.portfolio.game.Highscores.Score;
 import nl.janek.portfolio.ratelimit.RedisRateLimit;
 import org.springframework.http.CacheControl;
@@ -24,10 +23,12 @@ public class GameController {
   static final int SCORES_PER_ADDRESS = 20;
   private static final Duration WINDOW = Duration.ofMinutes(1);
   private final Highscores highscores;
+  private final VisitorCountry countries;
   private final RedisRateLimit limits;
 
-  public GameController(Highscores highscores, RedisRateLimit limits) {
+  public GameController(Highscores highscores, VisitorCountry countries, RedisRateLimit limits) {
     this.highscores = highscores;
+    this.countries = countries;
     this.limits = limits;
   }
 
@@ -39,11 +40,12 @@ public class GameController {
   /** Starts a run: the browser builds its course from the seed. */
   @PostMapping("/runs")
   @ResponseStatus(HttpStatus.CREATED)
-  public Run start(
+  public Started start(
       @RequestHeader(value = "Sec-Fetch-Site", required = false) String site,
       HttpServletRequest request) {
     check(site, request, "portfolio:game:limit:runs:", RUNS_PER_ADDRESS);
-    return highscores.start();
+    var run = highscores.start();
+    return new Started(run.id(), run.seed(), countries.of(request));
   }
 
   /** The browser sends what the player did; the answer is the score the server computed. */
@@ -54,10 +56,14 @@ public class GameController {
       @RequestHeader(value = "Sec-Fetch-Site", required = false) String site,
       HttpServletRequest request) {
     check(site, request, "portfolio:game:limit:scores:", SCORES_PER_ADDRESS);
-    var outcome = highscores.finish(body.run(), body.name(), body.toggles());
+    // The browser only says whether to show the flag, not which one.
+    String country = body.flag() ? countries.of(request) : null;
+    var outcome =
+        highscores.finish(body.run(), body.player(), body.name(), country, body.toggles());
     if (outcome.problem() != null)
       throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT);
-    return new Saved(outcome.score(), outcome.rank(), highscores.best());
+    return new Saved(
+        outcome.name(), outcome.number(), outcome.score(), outcome.rank(), highscores.best());
   }
 
   private void check(String site, HttpServletRequest request, String prefix, int limit) {
@@ -66,14 +72,19 @@ public class GameController {
       throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
   }
 
+  /** The country lets the form show which flag would appear; null when it is not known. */
+  public record Started(UUID id, int seed, String country) {}
+
   public record FinishedRun(
       @NotNull UUID run,
+      @NotNull UUID player,
       @NotNull @Pattern(regexp = "[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]{0,11}") String name,
+      boolean flag,
       @NotNull @Size(max = 20_000) List<@NotNull Integer> toggles) {
     public FinishedRun {
       name = name == null ? null : name.strip();
     }
   }
 
-  public record Saved(int score, int rank, List<Score> scores) {}
+  public record Saved(String name, int number, int score, int rank, List<Score> scores) {}
 }

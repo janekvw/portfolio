@@ -23,8 +23,9 @@ async function run(action) {
     busy.value = false
   }
 }
+const label = ({ name, number }) => (number > 1 ? `${name} #${number}` : name)
 function remove(entry) {
-  if (!window.confirm(t('game.admin.confirm', { name: entry.name, score: entry.score }))) return
+  if (!window.confirm(t('game.admin.confirm', { name: label(entry), score: entry.score }))) return
   run(() => adminRequest(`scores/${entry.id}`, { method: 'DELETE' }))
 }
 
@@ -50,7 +51,7 @@ onMounted(() => run())
           </thead>
           <tbody>
             <tr v-for="entry in scores" :key="entry.id">
-              <td>{{ entry.name }}</td>
+              <td>{{ label(entry) }}</td>
               <td>{{ entry.score }}</td>
               <td>{{ dateFormat.format(new Date(entry.createdAt)) }}</td>
               <td class="has-text-right">
@@ -58,7 +59,7 @@ onMounted(() => run())
                   type="button"
                   class="button is-small is-danger is-outlined"
                   :disabled="busy"
-                  :aria-label="t('game.admin.deleteNamed', { name: entry.name })"
+                  :aria-label="t('game.admin.deleteNamed', { name: label(entry) })"
                   @click="remove(entry)"
                 >
                   {{ t('game.admin.delete') }}
