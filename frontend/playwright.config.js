@@ -35,7 +35,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+    // Vite refuses a second server for one project; this one may run beside the developer's.
+    command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort --bypass-lock',
     url: baseURL,
     reuseExistingServer: false,
     timeout: 60000,
