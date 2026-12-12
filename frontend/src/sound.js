@@ -54,6 +54,12 @@ function startAudio() {
   return true
 }
 
+// The shared audio context, started by the visitor's own click, or null without audio.
+export function audioContext() {
+  if (typeof AudioContext === 'undefined' || !startAudio()) return null
+  return context
+}
+
 export function playSound(name) {
   const notes = tunes[name]
   if (!notes || !soundEnabled() || typeof AudioContext === 'undefined') return

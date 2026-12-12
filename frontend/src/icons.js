@@ -48,3 +48,4 @@ export { default as IconHistory } from '@tabler/icons-vue/dist/esm/icons/IconHis
 export { default as IconPlayerPause } from '@tabler/icons-vue/dist/esm/icons/IconPlayerPause.mjs'
 export { default as IconPlayerPlay } from '@tabler/icons-vue/dist/esm/icons/IconPlayerPlay.mjs'
 export { default as IconDeviceGamepad2 } from '@tabler/icons-vue/dist/esm/icons/IconDeviceGamepad2.mjs'
+export { default as IconPlayerStop } from '@tabler/icons-vue/dist/esm/icons/IconPlayerStop.mjs'

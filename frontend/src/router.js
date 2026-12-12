@@ -122,6 +122,12 @@ const router = createRouter({
       meta: { title: 'game.pageTitle' },
     },
     {
+      path: '/arcade/melody-maker',
+      name: 'melody',
+      component: () => import('./views/MelodyView.vue'),
+      meta: { title: 'melody.pageTitle' },
+    },
+    {
       path: '/canvas',
       name: 'canvas',
       component: publicPages.canvas,

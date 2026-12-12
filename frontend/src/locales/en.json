@@ -680,7 +680,8 @@
     "description": "No coins needed.",
     "visit": "Visit the arcade",
     "game": "Jump through the forest and get your name on the list.",
-    "canvas": "Draw with everyone, one pixel at a time."
+    "canvas": "Draw with everyone, one pixel at a time.",
+    "melody": "Color in a tune and share it."
   },
   "game": {
     "name": "Wolf Run",
@@ -710,6 +711,37 @@
       "delete": "Delete",
       "deleteNamed": "Delete the score of {name}",
       "confirm": "Delete the score of {name} ({score})?"
+    }
+  },
+  "melody": {
+    "name": "Melody maker",
+    "pageTitle": "Melody maker | Janek",
+    "heading": "Make the wolf dance.",
+    "description": "Color in some cells and press play. There are no wrong notes.",
+    "grid": "Notes and drums, 16 steps",
+    "keys": "Use the arrow keys to move and space to switch a cell on or off.",
+    "cell": "{row}, step {step}",
+    "play": "Play",
+    "stop": "Stop",
+    "surprise": "Surprise me",
+    "clear": "Clear",
+    "share": "Copy link",
+    "copied": "Link copied. Whoever opens it hears this melody.",
+    "copyThis": "Copy this link",
+    "brokenLink": "This link does not hold a melody, so here is another one.",
+    "tempo": "Tempo: {tempo}",
+    "wave": "Sound",
+    "muted": "Sound is off. Turn it on with the speaker button.",
+    "noAudio": "This browser cannot play the melody.",
+    "waves": {
+      "square": "Game console",
+      "triangle": "Flute",
+      "sawtooth": "Buzzer"
+    },
+    "drums": {
+      "hat": "Hi-hat",
+      "snare": "Snare",
+      "kick": "Bass drum"
     }
   }
 }

@@ -3,13 +3,29 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { createPicture, paint, SIZE } from '../canvas-state'
+import { firstMelody, ROWS, STEPS } from '../melody'
 import { createRun } from '../wolf-run'
 import { drawScene, VIEW_HEIGHT } from '../wolf-run-art'
 
 const { t } = useI18n({ useScope: 'global' })
 const gameScreen = ref(null)
 const canvasScreen = ref(null)
+const melody = firstMelody()
 const controller = new AbortController()
+// The row colors of the melody maker.
+const rowColors = [
+  '#e0607e',
+  '#e8871e',
+  '#f4c542',
+  '#6cc177',
+  '#3fa7a0',
+  '#4f8fd8',
+  '#7d72e0',
+  '#b868c8',
+  '#cfc9e6',
+  '#ecca9c',
+  '#b9794a',
+]
 
 onMounted(async () => {
   // A still of the game: a wolf on its way to the first obstacles.
@@ -51,6 +67,26 @@ onUnmounted(() => controller.abort())
           <span class="cabinet-controls" aria-hidden="true"><i></i><b></b><b></b></span>
           <span class="cabinet-text">{{ t('arcade.canvas') }}</span>
         </RouterLink>
+        <RouterLink :to="{ name: 'melody' }" class="cabinet is-melody" data-sound="confirm">
+          <h2 class="cabinet-marquee">{{ t('melody.name') }}</h2>
+          <span class="cabinet-screen">
+            <svg :viewBox="`-1 -1 ${STEPS + 2} ${ROWS + 2}`" aria-hidden="true">
+              <template v-for="(row, y) in melody.cells" :key="y">
+                <rect
+                  v-for="(on, x) in row"
+                  :key="x"
+                  :x="x + 0.08"
+                  :y="y + 0.08"
+                  width="0.84"
+                  height="0.84"
+                  :fill="on ? rowColors[y] : '#30285e'"
+                />
+              </template>
+            </svg>
+          </span>
+          <span class="cabinet-controls" aria-hidden="true"><i></i><b></b><b></b></span>
+          <span class="cabinet-text">{{ t('arcade.melody') }}</span>
+        </RouterLink>
       </div>
     </div>
   </main>
@@ -59,9 +95,8 @@ onUnmounted(() => controller.abort())
 <style scoped>
 .cabinets {
   display: grid;
-  gap: 3rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  max-width: 52rem;
+  gap: 2.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
 }
 /* A cabinet keeps its own colors in both themes, like a machine in a room. */
 .cabinet {
@@ -82,6 +117,10 @@ onUnmounted(() => controller.abort())
 .cabinet.is-canvas {
   --body: #2c6a6a;
   --sign: #6cc177;
+}
+.cabinet.is-melody {
+  --body: #8a3a5e;
+  --sign: #ff9db5;
 }
 .cabinet:hover,
 .cabinet:focus-visible {
@@ -107,6 +146,10 @@ onUnmounted(() => controller.abort())
 }
 .cabinet-screen.is-paper {
   background: #e9e4f7;
+}
+.cabinet-screen svg {
+  width: 100%;
+  height: 100%;
 }
 .cabinet-screen canvas {
   height: 100%;

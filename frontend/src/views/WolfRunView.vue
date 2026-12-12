@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { playHowl, playSound } from '../sound'
 import { createRun, TICKS_PER_SECOND } from '../wolf-run'
 import { drawScene, VIEW_HEIGHT } from '../wolf-run-art'
+import { createGameMusic } from '../wolf-run-music'
 
 const MAX_TOGGLES = 20_000
 const NAME_KEY = 'wolf-run-name'
@@ -36,6 +37,7 @@ let endedAt = 0
 let collected = 0
 let gone = false
 let observer
+const music = createGameMusic(() => run.speed)
 
 const canSave = computed(() => state.value === 'over' && runId.value && !saved.value)
 const number = (value) => new Intl.NumberFormat(locale.value).format(value)
@@ -109,6 +111,7 @@ async function start() {
   score.value = 0
   before = performance.now()
   state.value = 'playing'
+  if (!document.hidden) music.start()
   frame = requestAnimationFrame(loop)
 }
 
@@ -139,6 +142,7 @@ function loop(now) {
 function end() {
   state.value = 'over'
   endedAt = performance.now()
+  music.stop()
   playSound('crash')
   if (run.score > best.value) {
     best.value = run.score
@@ -214,6 +218,12 @@ function onPointer(event) {
   press()
 }
 
+// The run itself waits while the tab is hidden, so the music does too.
+function onVisibility() {
+  if (document.hidden) music.stop()
+  else if (state.value === 'playing') music.start()
+}
+
 onMounted(() => {
   name.value = stored(NAME_KEY)?.slice(0, 12) ?? ''
   best.value = Number.parseInt(stored(BEST_KEY), 10) || 0
@@ -226,16 +236,19 @@ onMounted(() => {
   window.addEventListener('pointerup', release)
   window.addEventListener('pointercancel', release)
   window.addEventListener('blur', release)
+  document.addEventListener('visibilitychange', onVisibility)
 })
 onUnmounted(() => {
   gone = true
   cancelAnimationFrame(frame)
+  music.stop()
   observer?.disconnect()
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('keyup', onKeyup)
   window.removeEventListener('pointerup', release)
   window.removeEventListener('pointercancel', release)
   window.removeEventListener('blur', release)
+  document.removeEventListener('visibilitychange', onVisibility)
 })
 </script>
 

@@ -102,9 +102,9 @@ public class ChatKnowledge {
         "/arcade",
         "Arcade",
         "Speelhal",
-        "Play Wolf Run, a small game with a high score list, or draw on the pixel canvas.",
-        "Speel Wolvenren, een klein spel met een scorelijst, of teken op het pixeldoek.",
-        "arcade|games?\\b|play\\b|wolf run|high ?score|speelhal|spel\\b|spelen|spelletje|wolvenren|scorelijst"),
+        "Play Wolf Run, make an 8-bit melody or draw on the pixel canvas.",
+        "Speel Wolvenren, maak een 8-bit melodie of teken op het pixeldoek.",
+        "arcade|games?\\b|play\\b|wolf run|high ?score|speelhal|spel\\b|spelen|spelletje|wolvenren|scorelijst|melod|deuntje|music|muziek"),
     HOME(
         "/",
         "Home",

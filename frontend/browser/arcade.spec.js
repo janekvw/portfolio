@@ -95,7 +95,7 @@ test('a refused name can be corrected', async ({ page }) => {
   await expect(nameField(page)).toHaveValue('<b>')
 })
 
-test('the arcade leads to both machines', async ({ page }) => {
+test('the arcade leads to every machine', async ({ page }) => {
   await serveGame(page)
   await page.route(
     (url) => url.pathname === '/api/canvas',
@@ -120,4 +120,7 @@ test('the arcade leads to both machines', async ({ page }) => {
   await page.goBack()
   await page.getByRole('link', { name: /^Pixel canvas/ }).click()
   await expect(page).toHaveURL(/\/canvas$/)
+  await page.goBack()
+  await page.getByRole('link', { name: /^Melody maker/ }).click()
+  await expect(page).toHaveURL(/\/arcade\/melody-maker$/)
 })

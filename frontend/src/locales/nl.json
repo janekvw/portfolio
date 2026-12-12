@@ -680,7 +680,8 @@
     "description": "Muntjes zijn niet nodig.",
     "visit": "Naar de speelhal",
     "game": "Spring door het bos en zet je naam op de lijst.",
-    "canvas": "Teken met iedereen mee, pixel voor pixel."
+    "canvas": "Teken met iedereen mee, pixel voor pixel.",
+    "melody": "Kleur een deuntje in en deel het."
   },
   "game": {
     "name": "Wolvenren",
@@ -710,6 +711,37 @@
       "delete": "Verwijderen",
       "deleteNamed": "Score van {name} verwijderen",
       "confirm": "Score van {name} ({score}) verwijderen?"
+    }
+  },
+  "melody": {
+    "name": "Melodiemaker",
+    "pageTitle": "Melodiemaker | Janek",
+    "heading": "Laat de wolf dansen.",
+    "description": "Kleur vakjes in en druk op afspelen. Foute noten bestaan hier niet.",
+    "grid": "Noten en drums, 16 stappen",
+    "keys": "Beweeg met de pijltjestoetsen en zet een vakje aan of uit met spatie.",
+    "cell": "{row}, stap {step}",
+    "play": "Afspelen",
+    "stop": "Stoppen",
+    "surprise": "Verras me",
+    "clear": "Leegmaken",
+    "share": "Link kopiëren",
+    "copied": "Link gekopieerd. Wie hem opent, hoort deze melodie.",
+    "copyThis": "Kopieer deze link",
+    "brokenLink": "In deze link zit geen melodie, dus hier is een andere.",
+    "tempo": "Tempo: {tempo}",
+    "wave": "Klank",
+    "muted": "Het geluid staat uit. Zet het aan met de luidsprekerknop.",
+    "noAudio": "Deze browser kan de melodie niet afspelen.",
+    "waves": {
+      "square": "Spelcomputer",
+      "triangle": "Fluit",
+      "sawtooth": "Zoemer"
+    },
+    "drums": {
+      "hat": "Hi-hat",
+      "snare": "Snare",
+      "kick": "Basdrum"
     }
   }
 }

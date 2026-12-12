@@ -93,7 +93,7 @@ function isSelected(item) {
   return (
     route.name === item.name ||
     (route.name === 'project' && item.name === 'projects') ||
-    (['canvas', 'wolf-run'].includes(route.name) && item.name === 'arcade')
+    (['canvas', 'wolf-run', 'melody'].includes(route.name) && item.name === 'arcade')
   )
 }
 let resizeObserver
