@@ -170,6 +170,12 @@ References: [Mailpit Docker setup](https://mailpit.axllent.org/docs/install/dock
 [Turnstile testing keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/),
 [server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
 
+### Docker image
+
+`docker build -t portfolio-app .` builds the Spring application. The image contains no
+passwords and no frontend: pass the settings as environment variables and serve the
+frontend separately. Uploaded images are stored in `/data/uploads`, which needs a volume.
+
 ### Frontend hosting
 
 Production hosting must serve `index.html` for frontend routes such as

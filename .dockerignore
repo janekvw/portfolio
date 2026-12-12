@@ -9,3 +9,10 @@ uploads
 .env
 .env.*
 **/__pycache__
+.github
+.vscode
+.claude
+docs
+agent-eval
+*.md
+*.log
