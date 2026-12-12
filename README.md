@@ -158,8 +158,8 @@ Before production, create a Turnstile widget restricted to your website hostname
 - Set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_AUTH`, and
   `MAIL_TLS` for your SMTP provider, plus `CONTACT_MAIL_FROM` and `CONTACT_MAIL_TO`.
   Visitor addresses are used only as Reply-To, never as the sender or recipient.
-- Configure trusted proxy handling before deploying behind a reverse proxy. We
-  deliberately ignore forwarded headers now to prevent spoofed IP bypasses.
+- Forwarded headers are ignored by default to prevent spoofed IP bypasses. The server's
+  compose file turns them on, because there Caddy sets the visitor's real address.
   Locally Vite proxies requests, so local browsers share the proxy's IP quota.
 - For flags on the high score list, turn on IP geolocation in Cloudflare and set
   `GAME_COUNTRY_HEADER=CF-IPCountry`. Without it the list shows no flags.
@@ -180,11 +180,12 @@ References: [Mailpit Docker setup](https://mailpit.axllent.org/docs/install/dock
 Caddy serves the pages, passes `/api` on to Spring and arranges HTTPS. Its settings are in
 [Caddyfile](frontend/Caddyfile).
 
-- **Application:** takes its settings as environment variables. Uploaded images are stored in
-  `/data/uploads`, which needs a volume. Behind Caddy, set `SERVER_FORWARD_HEADERS_STRATEGY=native`;
-  otherwise all visitors share one request limit.
-- **Web server:** set `SITE_ADDRESS` to the domain name for HTTPS. `/data` needs a volume for the
-  certificates. Pass the captcha's public key while building:
-  `--build-arg VITE_TURNSTILE_SITE_KEY=...`.
+[deploy/compose.yaml](deploy/compose.yaml) runs both on a server, together with PostgreSQL and
+Redis. Copy [deploy/.env.example](deploy/.env.example) to `.env` next to it, fill it in and run
+`docker compose up -d --wait`. Never run `docker compose down -v` there: it deletes the database
+and the uploaded images.
+
+The captcha's public key is needed while building the web server:
+`--build-arg VITE_TURNSTILE_SITE_KEY=...`.
 
 Stop either development server with Ctrl+C in its terminal.

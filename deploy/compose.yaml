@@ -1,0 +1,132 @@
+# Runs the whole site on the server. Passwords and settings come from the .env file next to it.
+# For local development use the compose.yaml in the root of the project instead.
+name: portfolio-live
+
+# Shared by every service: restart after a crash or reboot, and never fill the disk with logs.
+x-service: &service
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  # The only service that can be reached from the internet.
+  web:
+    <<: *service
+    image: ghcr.io/janekvw/portfolio-web:${VERSION:-latest}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
+    volumes:
+      - certificates:/data
+      - caddy_config:/config
+    networks: [internet, site]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 128m
+    depends_on:
+      app: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  app:
+    <<: *service
+    image: ghcr.io/janekvw/portfolio-app:${VERSION:-latest}
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/portfolio
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      REDIS_HOST: redis
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-janek}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      # Login cookies only over HTTPS, and the visitor's own address for the request limits.
+      SESSION_COOKIE_SECURE: "true"
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      GAME_COUNTRY_HEADER: CF-IPCountry
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      TURNSTILE_HOSTNAME: ${TURNSTILE_HOSTNAME:-}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_AUTH: "true"
+      MAIL_TLS: "true"
+      CONTACT_MAIL_FROM: ${CONTACT_MAIL_FROM:-website@example.test}
+      CONTACT_MAIL_TO: ${CONTACT_MAIL_TO:-inbox@example.test}
+    volumes:
+      - uploads:/data/uploads
+    networks: [site, data]
+    read_only: true
+    tmpfs: ["/tmp:size=128m"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    stop_grace_period: 30s
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      # Reads from the database, so it only succeeds when the site really works.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/projects"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+      start_interval: 3s
+
+  db:
+    <<: *service
+    image: postgres:18
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+      # Only used the first time, when the database is created.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql
+    networks: [data]
+    mem_limit: 512m
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    <<: *service
+    image: redis:8.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis:/data
+    networks: [data]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  # With IPv6, or every visitor over IPv6 would appear to have the same address.
+  internet:
+    enable_ipv6: true
+  site:
+  # No way in or out: only the application can reach the database and Redis.
+  data:
+    internal: true
+
+volumes:
+  certificates:
+  caddy_config:
+  uploads:
+  database:
+  redis:
