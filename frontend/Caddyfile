@@ -17,6 +17,13 @@
 		abort
 	}
 
+	# One address for the whole site: www.example.com moves to example.com. The captcha also
+	# checks the address it was solved on.
+	@www header_regexp www Host ^www\.(.+)$
+	handle @www {
+		redir https://{re.www.1}{uri} permanent
+	}
+
 	handle /api/* {
 		reverse_proxy {$API_ADDRESS:app:8080} {
 			# Spring limits requests per visitor, so it needs the visitor's address and not ours.
