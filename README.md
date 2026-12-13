@@ -179,6 +179,9 @@ References: [Mailpit Docker setup](https://mailpit.axllent.org/docs/install/dock
 
 Caddy serves the pages, passes `/api` on to Spring and arranges HTTPS. Its settings are in
 [Caddyfile](frontend/Caddyfile).
+On the server Caddy only accepts connections from Cloudflare, so a visitor cannot skip it by
+using the server's address. A new server therefore needs its DNS records unproxied (grey) until
+Caddy has its first certificate.
 
 [deploy/compose.yaml](deploy/compose.yaml) runs both on a server, together with PostgreSQL and
 Redis. Copy [deploy/.env.example](deploy/.env.example) to `.env` next to it, fill it in and run
