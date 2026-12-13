@@ -1,0 +1,63 @@
+name: Deploy
+
+on:
+  # From CI, right after a person's change has been tested and built.
+  workflow_call:
+  # By hand, from the Actions tab: puts the newest master live.
+  workflow_dispatch:
+  # Every night at 03:30 Dutch winter time (04:30 in summer). Updates that Dependabot merged during
+  # the day go live now, so they restart the site at most once a night. Without changes it does nothing.
+  schedule:
+    - cron: "30 2 * * *"
+
+permissions:
+  contents: read
+
+env:
+  SITE: https://janekvw.nl
+
+jobs:
+  deploy:
+    name: Put the site live
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Never stop a deploy halfway; a second one waits for the first.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      # The key may only run the deploy script on the server. The server's own key is checked too,
+      # so GitHub cannot be tricked into talking to another machine.
+      - name: Prepare the SSH connection
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+
+      - name: Start this version on the server
+        run: ssh -i ~/.ssh/deploy -o BatchMode=yes -o ConnectTimeout=20 "deploy@$HOST" "$VERSION"
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          VERSION: ${{ github.sha }}
+
+      # Through Cloudflare, the way visitors reach it.
+      - name: Check the site from outside
+        id: check
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            curl -fsS -o /dev/null --max-time 10 "$SITE/" &&
+              curl -fsS -o /dev/null --max-time 10 "$SITE/api/projects" && exit 0
+            sleep 10
+          done
+          echo "::error::$SITE does not answer after the deploy."
+          exit 1
+
+      - name: Go back to the previous version
+        if: failure() && steps.check.outcome == 'failure'
+        run: ssh -i ~/.ssh/deploy -o BatchMode=yes -o ConnectTimeout=20 "deploy@$HOST" rollback
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}

@@ -13,9 +13,11 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces an older run of a pull request. On master runs wait their turn instead,
+# so a deploy is never stopped halfway.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   backend:
@@ -150,6 +152,17 @@ jobs:
         run: |
           docker buildx history logs 2>&1 | grep -iE 'error|fail|denied|too many' | tail -n 8 | cut -c1-400 |
             while read -r line; do echo "::error::$line"; done
+
+  # A person's change goes live right away. Updates merged by Dependabot (started by
+  # github-actions[bot]) and the weekly rebuild wait for the nightly deploy.
+  deploy:
+    name: Deploy
+    needs: [images]
+    if: >-
+      github.event_name == 'push'
+      || (github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]')
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
 
   # These jobs may change the repository. They run no code from the pull request.
   merge-update:

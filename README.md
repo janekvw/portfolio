@@ -191,4 +191,22 @@ and the uploaded images.
 The captcha's public key is needed while building the web server:
 `--build-arg VITE_TURNSTILE_SITE_KEY=...`.
 
+### Deploying
+
+[deploy.yml](.github/workflows/deploy.yml) puts a version live with
+[deploy/deploy.sh](deploy/deploy.sh). It runs after a person's push to `master` once the images
+are built, by hand from the Actions tab, and every night for the updates Dependabot merged that
+day. The script fetches that commit's compose file and images, waits until everything is healthy
+and otherwise starts the previous version again. It keeps the running version as `VERSION` in
+`.env`. By hand on the server: `sudo -u deploy portfolio-deploy <commit sha>` or `rollback`.
+
+GitHub logs in as the user `deploy`, whose key may only run that script. It needs, under
+Settings > Secrets and variables > Actions:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `DEPLOY_SSH_KEY` | secret | the private key of the deploy user |
+| `DEPLOY_HOST` | variable | the server's IP address |
+| `DEPLOY_KNOWN_HOSTS` | variable | `<IP address> <the server's /etc/ssh/ssh_host_ed25519_key.pub>` |
+
 Stop either development server with Ctrl+C in its terminal.
