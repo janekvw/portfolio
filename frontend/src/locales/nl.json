@@ -595,8 +595,8 @@
     "close": "Sluiten"
   },
   "canvas": {
-    "name": "Pixeldoek",
-    "pageTitle": "Pixeldoek | Janek",
+    "name": "Pixel canvas",
+    "pageTitle": "Pixel canvas | Janek",
     "heading": "Teken mee.",
     "description": "Eén doek voor iedereen. Plaats elke minuut een pixel.",
     "label": "Gedeeld doek van 64 bij 64 vakjes",
@@ -637,7 +637,7 @@
     "closeReplay": "Sluiten",
     "replayEmpty": "Er is nog niets getekend.",
     "replayError": "Het terugspelen is niet gelukt. Probeer het opnieuw.",
-    "panelTitle": "Pixeldoek-CMS | Janek",
+    "panelTitle": "Canvas CMS | Janek",
     "admin": {
       "description": "Kies een vakje om te zien wie er tekende, of ga terug naar een eerder moment. Alles hier kun je ongedaan maken.",
       "moment": "Moment",
@@ -674,20 +674,20 @@
     "thanks": "De wolf is blij!"
   },
   "arcade": {
-    "name": "Speelhal",
-    "pageTitle": "Speelhal | Janek",
+    "name": "Arcade",
+    "pageTitle": "Arcade | Janek",
     "heading": "Kies een kast.",
     "description": "Muntjes zijn niet nodig.",
-    "visit": "Naar de speelhal",
+    "visit": "Naar de arcade",
     "game": "Spring door het bos en zet je naam op de lijst.",
     "canvas": "Teken met iedereen mee, pixel voor pixel.",
     "melody": "Kleur een deuntje in en deel het."
   },
   "game": {
-    "name": "Wolvenren",
-    "pageTitle": "Wolvenren | Janek",
+    "name": "Wolf Run",
+    "pageTitle": "Wolf Run | Janek",
     "panelTitle": "Scorelijst-CMS | Janek",
-    "heading": "Wolvenren",
+    "heading": "Wolf Run",
     "description": "Spring met spatie of een tik. Houd vast voor een hogere sprong en ren onder de uilen door.",
     "start": "Start",
     "again": "Opnieuw",
@@ -716,8 +716,8 @@
     }
   },
   "melody": {
-    "name": "Melodiemaker",
-    "pageTitle": "Melodiemaker | Janek",
+    "name": "Melody maker",
+    "pageTitle": "Melody maker | Janek",
     "heading": "Laat de wolf dansen.",
     "description": "Kleur vakjes in en druk op afspelen. Foute noten bestaan hier niet.",
     "grid": "Noten en drums, 16 stappen",

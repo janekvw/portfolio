@@ -94,16 +94,16 @@ public class ChatKnowledge {
     CANVAS(
         "/canvas",
         "Pixel canvas",
-        "Pixeldoek",
+        "Pixel canvas",
         "Draw together with other visitors, one pixel at a time.",
         "Teken samen met andere bezoekers, pixel voor pixel.",
         "canvas|pixel|draw|pixeldoek|doek"),
     ARCADE(
         "/arcade",
         "Arcade",
-        "Speelhal",
+        "Arcade",
         "Play Wolf Run, make an 8-bit melody or draw on the pixel canvas.",
-        "Speel Wolvenren, maak een 8-bit melodie of teken op het pixeldoek.",
+        "Speel Wolf Run, maak een 8-bit melodie of teken op het pixel canvas.",
         "arcade|games?\\b|play\\b|wolf run|high ?score|speelhal|spel\\b|spelen|spelletje|wolvenren|scorelijst|melod|deuntje|music|muziek"),
     HOME(
         "/",
