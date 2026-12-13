@@ -1,0 +1,11 @@
+# Every night at 01:30 UTC (02:30 Dutch winter time), an hour before the nightly deploy. If the
+# server was off at that moment, the backup runs as soon as it is on again.
+[Unit]
+Description=Nightly backup of the portfolio
+
+[Timer]
+OnCalendar=*-*-* 01:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -209,4 +209,21 @@ Settings > Secrets and variables > Actions:
 | `DEPLOY_HOST` | variable | the server's IP address |
 | `DEPLOY_KNOWN_HOSTS` | variable | `<IP address> <the server's /etc/ssh/ssh_host_ed25519_key.pub>` |
 
+### Backups
+
+Every night at 01:30 UTC [backup.sh](deploy/backup.sh) copies the database and the uploaded
+images to `/srv/portfolio/backups` and keeps a week of them. It runs from
+[portfolio-backup.timer](deploy/portfolio-backup.timer); `systemctl list-timers` shows the next run.
+The copies stay on the server, so they help after a mistake, not when the server is lost; the
+hosting provider's own snapshots cover that. Keep `.env` in a password manager: it is not copied.
+
+To put a copy back, from `/srv/portfolio` (pick the files by their date):
+
+```bash
+docker compose stop app
+docker compose exec -T db pg_restore -U portfolio -d portfolio --clean --if-exists < backups/database-<date>.dump
+docker run --rm -i -v portfolio-live_uploads:/data postgres:18 tar -C /data -xzf - < backups/uploads-<date>.tar.gz
+docker compose start app
+```
+
 Stop either development server with Ctrl+C in its terminal.
