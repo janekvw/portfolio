@@ -24,7 +24,9 @@
 		redir https://{re.www.1}{uri} permanent
 	}
 
-	handle /api/* {
+	# Spring answers the API and the two files search engines look for first.
+	@app path /api/* /robots.txt /sitemap.xml
+	handle @app {
 		reverse_proxy {$API_ADDRESS:app:8080} {
 			# Spring limits requests per visitor, so it needs the visitor's address and not ours.
 			header_up X-Forwarded-For {client_ip}
@@ -56,11 +58,29 @@
 			file_server
 		}
 
-		# Vue handles addresses like /projects/1, so they all get the same page.
+		# The addresses of the Vue router get its page. frontend/src/routes.test.js keeps this list in
+		# step with frontend/src/router.js. Which project or story exists only Vue knows.
+		@route path / /about /projects /projects/* /contact /journal /journal/* /guestbook /arcade /arcade/wolf-run /arcade/melody-maker /canvas /admin /admin/*
+		handle @route {
+			header Cache-Control "no-cache"
+			rewrite * /index.html
+			file_server
+		}
+
+		@file file
+		handle @file {
+			header Cache-Control "no-cache"
+			file_server
+		}
+
+		# Any other address gets the same page, which shows "not found", with status 404. Otherwise
+		# search engines would list addresses that do not exist.
 		handle {
 			header Cache-Control "no-cache"
-			try_files {path} /index.html
-			file_server
+			rewrite * /index.html
+			file_server {
+				status 404
+			}
 		}
 	}
 }

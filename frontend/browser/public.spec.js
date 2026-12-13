@@ -88,6 +88,8 @@ test('missing project offers a route back to the list', async ({ page }) => {
   await page.route('**/api/projects/99999', (route) => route.fulfill({ status: 404, json: {} }))
   await page.goto('/projects/99999')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Project not found')
+  // Search engines must not list a project that does not exist.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
   await page.getByRole('link', { name: 'Back to projects', exact: true }).click()
   await expect(page).toHaveURL(/\/projects$/)
   await expect(page.getByRole('link', { name: 'A personal workbench', exact: true })).toBeVisible()
@@ -141,6 +143,7 @@ test('contact form prevents invalid submissions and displays server field errors
 test('unknown addresses show a game over screen with ways to continue', async ({ page }) => {
   await page.goto('/old-page')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Game over\s*Page not found/)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
   await expect(
     page.getByText('The level /old-page does not exist.', { exact: false }),
   ).toBeVisible()
@@ -151,6 +154,35 @@ test('unknown addresses show a game over screen with ways to continue', async ({
   await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Yes, back to home', exact: true }).click()
   await expect(page).toHaveURL(/\/$/)
+})
+
+test('every page tells search engines what it is about', async ({ page }) => {
+  const description = page.locator('meta[name="description"]')
+  await page.goto('/about')
+  await expect(description).toHaveAttribute(
+    'content',
+    'Meet Janek and learn about his development background.',
+  )
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+
+  // A project describes itself, in the visitor's language.
+  await page.goto('/projects/41')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A personal workbench')
+  await expect(description).toHaveAttribute('content', 'Built with care.')
+  await openMenu(page)
+  await page.getByRole('button', { name: 'Nederlands', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Een eigen werkbank')
+  await expect(description).toHaveAttribute('content', 'Gebouwd met aandacht.')
+
+  // Leaving a page that does not exist makes the next one listable again.
+  await page.goto('/old-page')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+  await page.getByRole('link', { name: 'Ja, terug naar home', exact: true }).click()
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+  await expect(description).toHaveAttribute(
+    'content',
+    'Een introductie, huidige interesses en een selectie van werk.',
+  )
 })
 
 test('about page prints as a clean paper version', async ({ page }) => {

@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import nl.janek.portfolio.media.MediaImage;
 import nl.janek.portfolio.media.MediaImageRepository;
+import nl.janek.portfolio.seo.PublicContentChanged;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -17,10 +19,13 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdminProjectController {
   private final ProjectRepository projects;
   private final MediaImageRepository images;
+  private final ApplicationEventPublisher events;
 
-  public AdminProjectController(ProjectRepository projects, MediaImageRepository images) {
+  public AdminProjectController(
+      ProjectRepository projects, MediaImageRepository images, ApplicationEventPublisher events) {
     this.projects = projects;
     this.images = images;
+    this.events = events;
   }
 
   @GetMapping
@@ -34,7 +39,9 @@ public class AdminProjectController {
     var project = new ProjectEntity(request.title(), request.description(), request.technologies());
     project.update(request);
     project.setImages(resolveImages(request));
-    return projects.saveAndFlush(project);
+    var saved = projects.saveAndFlush(project);
+    events.publishEvent(new PublicContentChanged());
+    return saved;
   }
 
   @PutMapping("/{id}")
@@ -43,13 +50,16 @@ public class AdminProjectController {
     var project = find(id);
     project.update(request);
     project.setImages(resolveImages(request));
-    return projects.saveAndFlush(project);
+    var saved = projects.saveAndFlush(project);
+    events.publishEvent(new PublicContentChanged());
+    return saved;
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable long id) {
     projects.delete(find(id));
+    events.publishEvent(new PublicContentChanged());
   }
 
   private ProjectEntity find(long id) {

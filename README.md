@@ -209,6 +209,15 @@ Settings > Secrets and variables > Actions:
 | `DEPLOY_HOST` | variable | the server's IP address |
 | `DEPLOY_KNOWN_HOSTS` | variable | `<IP address> <the server's /etc/ssh/ssh_host_ed25519_key.pub>` |
 
+### Search engines
+
+Spring serves `/robots.txt` and `/sitemap.xml` ([seo](src/main/java/nl/janek/portfolio/seo)). The
+sitemap lists the fixed pages, every project and every published journal entry. It is kept in
+memory and rebuilt after a `PublicContentChanged` event, which the project CMS and the journal
+publication job send. Caddy answers addresses the Vue router does not know with status 404; a
+unit test keeps its list of routes equal to [router.js](frontend/src/router.js). Pages set their
+own description, and the CMS and missing pages ask search engines not to list them.
+
 ### Backups
 
 Every night at 01:30 UTC [backup.sh](deploy/backup.sh) copies the database and the uploaded

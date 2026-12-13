@@ -8,6 +8,7 @@ import ReactionBar from '../components/ReactionBar.vue'
 import ReadCounter from '../components/ReadCounter.vue'
 import MarkdownContent from '../components/MarkdownContent.vue'
 import { fetchPublicContent } from '../public-content'
+import { setPageMeta } from '../page-meta'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -46,6 +47,7 @@ async function load() {
     if (response.status === 404) {
       missing.value = true
       document.title = t('journal.notFoundTitle')
+      setPageMeta({ noindex: true })
       return
     }
     if (!response.ok) throw new Error('journal')
@@ -53,6 +55,7 @@ async function load() {
     if (current.signal.aborted) return
     entry.value = data
     document.title = `${data.title} | Janek`
+    setPageMeta({ description: data.summary })
   } catch {
     if (!current.signal.aborted) error.value = true
   } finally {

@@ -139,6 +139,17 @@
     "loadError": "Verification could not load. Check your connection or content blocker and retry.",
     "retry": "Retry verification"
   },
+  "descriptions": {
+    "default": "Janek's developer portfolio and projects.",
+    "home": "An introduction, current interests and a selection of work.",
+    "about": "Meet Janek and learn about his development background.",
+    "projects": "Projects and the problem, approach and outcome behind each one.",
+    "contact": "Use the contact form to send Janek a message.",
+    "journal": "Published stories and notes from behind the scenes.",
+    "guestbook": "Leave a short message for Janek and read what other visitors wrote.",
+    "arcade": "Play Wolf Run, make an 8-bit melody or draw on the pixel canvas.",
+    "canvas": "Draw together with other visitors, one pixel at a time."
+  },
   "titles": {
     "home": "Janek | Developer",
     "about": "About | Janek",

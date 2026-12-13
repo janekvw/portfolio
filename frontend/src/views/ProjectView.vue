@@ -7,6 +7,7 @@ import ResponsiveImage from '../components/ResponsiveImage.vue'
 import ReactionBar from '../components/ReactionBar.vue'
 import ReadCounter from '../components/ReadCounter.vue'
 import { fetchPublicContent } from '../public-content'
+import { setPageMeta } from '../page-meta'
 
 const { t, locale } = useI18n({ useScope: 'global' })
 
@@ -39,6 +40,7 @@ async function loadProject() {
     if (response.status === 404 || response.status === 400) {
       notFound.value = true
       document.title = t('titles.projectMissing')
+      setPageMeta({ noindex: true })
       return
     }
     if (!response.ok) throw new Error(`Request failed: ${response.status}`)
@@ -46,6 +48,7 @@ async function loadProject() {
     if (currentRequest.signal.aborted) return
     project.value = data
     document.title = `${data.title} | Janek`
+    setPageMeta({ description: data.description })
   } catch {
     if (!currentRequest.signal.aborted) {
       error.value = 'project.error'

@@ -16,6 +16,9 @@ export default defineConfig({
     },
     proxy: {
       '/api': 'http://localhost:8080',
+      // Keep the browser's address, so the links in these files point to this server.
+      '/robots.txt': { target: 'http://localhost:8080', changeOrigin: false },
+      '/sitemap.xml': { target: 'http://localhost:8080', changeOrigin: false },
     },
   },
 })

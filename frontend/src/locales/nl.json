@@ -139,6 +139,17 @@
     "loadError": "De verificatie kon niet worden geladen. Controleer je verbinding of contentblokker en probeer het opnieuw.",
     "retry": "Probeer de verificatie opnieuw"
   },
+  "descriptions": {
+    "default": "Het ontwikkelaarsportfolio en de projecten van Janek.",
+    "home": "Een introductie, huidige interesses en een selectie van werk.",
+    "about": "Leer Janek en zijn achtergrond als ontwikkelaar kennen.",
+    "projects": "Projecten met het probleem, de aanpak en het resultaat.",
+    "contact": "Stuur Janek een bericht via het contactformulier.",
+    "journal": "Gepubliceerde verhalen en notities van achter de schermen.",
+    "guestbook": "Laat een kort bericht achter en lees wat andere bezoekers schreven.",
+    "arcade": "Speel Wolf Run, maak een 8-bit melodie of teken op het pixel canvas.",
+    "canvas": "Teken samen met andere bezoekers, pixel voor pixel."
+  },
   "titles": {
     "home": "Janek | Developer",
     "about": "Over mij | Janek",
